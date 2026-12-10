@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Plus, Search, Users, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
@@ -57,7 +58,7 @@ export default function HouseholdsPage() {
     inactive: rows.filter(row => row.status_pendataan === 'nonaktif').length,
   }), [rows])
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase) return
     setSaving(true)
