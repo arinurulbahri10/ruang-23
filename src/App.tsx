@@ -34,7 +34,7 @@ const funds = [
   { name: 'Dana Sosial', amount: '—', tone: 'green', mark: 'SO' },
 ]
 
-function App() {
+function Dashboard() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -175,5 +175,7 @@ function App() {
   )
 }
 
-export default App
-\n\nexport default function App() {\n  return <SessionGate><Dashboard /></SessionGate>\n}\n
+
+export default function App() {
+  return <SessionGate><Dashboard /></SessionGate>
+}
