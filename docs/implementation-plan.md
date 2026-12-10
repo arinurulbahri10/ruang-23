@@ -43,7 +43,7 @@
 - [x] Household list, search, create form, and record-status updates connected to Supabase.
 - [x] Dashboard connected to live financial, household, dues, and archive summaries.
 - [x] Dues period draft, household recipient selection, publish via transactional RPC, and period closure UI.\n- [x] Payment entry UI with Tunai/QRIS account mapping, multi-bill allocation, and database RPC posting.\n- [ ] Receipt detail/export and reversal request/approval UI.
-- [ ] Four cash pockets with cash/bank balances UI.
+- [x] Four cash pockets with cash/bank balances UI.\n- [x] Cash book transaction entry, same-pocket cash/bank transfer, and recent ledger UI via transactional RPCs.
 - [ ] Financial reports.
 - [ ] Document archive and invitation generator.
 - [ ] Announcements, officers, and settings.
