@@ -35,21 +35,24 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); return; }
     setLoading(true); setError("");
-    const [tx, category, pocket, account] = await Promise.all([
-      supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,nama_pencatat,kantong_dana,kanal,created_at").order("tanggal_transaksi", { ascending: false }).order("created_at", { ascending: false }).limit(1000),
-      supabase.from("kategori_kas").select("id,nama,arah,is_active").eq("is_active", true).order("nama"),
-      supabase.from("kantong_dana").select("id,nama,kode,is_active").order("nama"),
-      supabase.from("akun_kas").select("id,nama_tampilan,kanal,kantong_dana_id,is_active").order("nama_tampilan"),
-    ]);
-    const failed = tx.error || category.error || pocket.error || account.error;
-    if (failed) setError("Data Buku Kas belum dapat dimuat. Periksa koneksi dan hak akses.");
-    else {
-      setRows((tx.data ?? []) as Tx[]);
-      setCats((category.data ?? []) as Cat[]);
-      setPockets((pocket.data ?? []) as Pocket[]);
-      setAccounts((account.data ?? []) as Account[]);
-    }
-    setLoading(false);
+    try {
+      const [tx, category, pocket, account] = await Promise.all([
+        supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,nama_pencatat,kantong_dana,kanal,created_at").order("tanggal_transaksi", { ascending: false }).order("created_at", { ascending: false }).limit(1000),
+        supabase.from("kategori_kas").select("id,nama,arah,is_active").eq("is_active", true).order("nama"),
+        supabase.from("kantong_dana").select("id,nama,kode,is_active").order("nama"),
+        supabase.from("akun_kas").select("id,nama_tampilan,kanal,kantong_dana_id,is_active").order("nama_tampilan"),
+      ]);
+      const failed = tx.error || category.error || pocket.error || account.error;
+      if (failed) setError("Data Buku Kas belum dapat dimuat. Periksa koneksi dan hak akses.");
+      else {
+        setRows((tx.data ?? []) as Tx[]);
+        setCats((category.data ?? []) as Cat[]);
+        setPockets((pocket.data ?? []) as Pocket[]);
+        setAccounts((account.data ?? []) as Account[]);
+      }
+    } catch {
+      setError("Koneksi terputus saat memuat Buku Kas. Silakan muat ulang halaman.");
+    } finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -80,17 +83,20 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
       return;
     }
     setSaving(true); setError(""); setNotice("");
-    const { error: saveError } = await supabase.rpc("catat_transaksi_kas", {
-      p_tanggal: date, p_arah: direction, p_nominal: nominal, p_akun_kas_id: selectedAccount.id,
-      p_kategori_kas_id: categoryId, p_deskripsi: description.trim(), p_request_id: crypto.randomUUID(),
-    });
-    if (saveError) setError(saveError.message || "Transaksi gagal disimpan.");
-    else {
-      setNotice("Transaksi kas berhasil dicatat.");
-      setAmount(""); setDescription(""); setDate(today()); setShowForm(false);
-      await load();
-    }
-    setSaving(false);
+    try {
+      const { error: saveError } = await supabase.rpc("catat_transaksi_kas", {
+        p_tanggal: date, p_arah: direction, p_nominal: nominal, p_akun_kas_id: selectedAccount.id,
+        p_kategori_kas_id: categoryId, p_deskripsi: description.trim(), p_request_id: crypto.randomUUID(),
+      });
+      if (saveError) setError(saveError.message || "Transaksi gagal disimpan.");
+      else {
+        setNotice("Transaksi kas berhasil dicatat.");
+        setAmount(""); setDescription(""); setDate(today()); setShowForm(false);
+        await load();
+      }
+    } catch {
+      setError("Transaksi belum dapat diproses karena koneksi bermasalah. Periksa riwayat sebelum mencoba lagi.");
+    } finally { setSaving(false); }
   }
 
   return <section className="page-section">
