@@ -18,7 +18,8 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const [section, setSection] = useState<string>("home");
   const [settings, setSettings] = useState<RTSettings | null>(null);
   const [audit, setAudit] = useState<AuditRow[]>([]);
-  const [users, setUsers] = useState<{ id: string; display_name: string | null; is_active: boolean; role: string | null }[]>([]);
+  const [users, setUsers] = useState<{ id: string; display_name: string | null; is_active: boolean; roles: string[] }[]>([]);
+  const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
   const [officers, setOfficers] = useState<{ id: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }[]>([]);
   const [officerDraft, setOfficerDraft] = useState<{ id?: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }>({ kode_jabatan: "", jabatan: "", nama_pengurus: "", urutan: 1, tampil_tanda_tangan: true, is_active: true });
   const [displayName, setDisplayName] = useState("");
@@ -97,8 +98,39 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       supabase.from("user_roles").select("user_id,role"),
     ]);
     if (p.error || r.error) { setError("Daftar pengguna hanya dapat dibaca oleh akun yang berwenang."); return; }
-    const roleMap = new Map((r.data ?? []).map((x) => [x.user_id, x.role]));
-    setUsers((p.data ?? []).map((x) => ({ ...x, role: roleMap.get(x.id) ?? null })));
+    const roleMap = new Map<string, string[]>();
+    (r.data ?? []).forEach((x) => roleMap.set(x.user_id, [...(roleMap.get(x.user_id) ?? []), x.role]));
+    setUsers((p.data ?? []).map((x) => ({ ...x, roles: roleMap.get(x.id) ?? [] })));
+  }
+  async function grantRole(targetUserId: string) {
+    if (!supabase || !isSuper) return;
+    const selectedRole = roleDrafts[targetUserId];
+    if (!selectedRole) return;
+    setBusy(true); setError(""); setMessage("");
+    const { error } = await supabase.from("user_roles").insert({ user_id: targetUserId, role: selectedRole, assigned_by: userId });
+    setBusy(false);
+    if (error) setError("Peran tidak berhasil ditambahkan. Mungkin peran tersebut sudah dimiliki akun ini.");
+    else { setMessage("Peran berhasil ditambahkan."); await loadUsers(); }
+  }
+  async function revokeRole(targetUserId: string, targetRole: string) {
+    if (!supabase || !isSuper) return;
+    if (targetUserId === userId && targetRole === "super_admin") {
+      setError("Peran Super Admin akun yang sedang digunakan tidak dapat dicabut dari halaman ini."); return;
+    }
+    setBusy(true); setError(""); setMessage("");
+    const { error } = await supabase.from("user_roles").delete().eq("user_id", targetUserId).eq("role", targetRole);
+    setBusy(false);
+    if (error) setError("Peran belum berhasil dicabut.");
+    else { setMessage("Peran berhasil dicabut."); await loadUsers(); }
+  }
+  async function toggleUserActive(targetUserId: string, active: boolean) {
+    if (!supabase || !isSuper) return;
+    if (targetUserId === userId && !active) { setError("Akun yang sedang digunakan tidak dapat dinonaktifkan dari sini."); return; }
+    setBusy(true); setError(""); setMessage("");
+    const { error } = await supabase.from("profiles").update({ is_active: active }).eq("id", targetUserId);
+    setBusy(false);
+    if (error) setError("Status akun belum berhasil diperbarui.");
+    else { setMessage(active ? "Akun diaktifkan." : "Akun dinonaktifkan."); await loadUsers(); }
   }
   async function loadProfile() {
     if (!supabase) return;
@@ -154,9 +186,17 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       <p className="small-note">Data ini digunakan sebagai referensi nama dan jabatan pada dokumen resmi. Penghapusan tidak disediakan agar riwayat dokumen tetap aman; nonaktifkan pengurus yang sudah tidak menjabat.</p>
     </section>}
     {section === "users" && <section className="settings-card">
-      {!isSuper && <p className="small-note">Daftar akun hanya dapat dibaca sesuai kebijakan akses database.</p>}
-      <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>Nama akun</th><th>Peran</th><th>Status</th></tr></thead><tbody>{users.map((u) => <tr key={u.id}><td>{u.display_name || "Belum ada nama"}{u.id === userId ? " · Anda" : ""}</td><td>{u.role ?? "Belum ditetapkan"}</td><td>{u.is_active ? "Aktif" : "Nonaktif"}</td></tr>)}</tbody></table></div>
-      <p className="small-note">Pembuatan akun, reset kata sandi pengguna lain, dan izin khusus per modul memerlukan alur administrasi Auth yang aman. Bagian tersebut belum diaktifkan agar tidak melewati RLS atau mengekspos kredensial.</p>
+      {!isSuper && <p className="small-note">Daftar akun hanya dapat dibaca sesuai kebijakan akses database. Perubahan peran dan status hanya tersedia untuk Super Admin.</p>}
+      <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>Nama akun</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{users.map((u) => <tr key={u.id}>
+        <td>{u.display_name || "Belum ada nama"}{u.id === userId ? " · Anda" : ""}</td>
+        <td><div className="settings-role-list">{u.roles.map((r) => <span key={r}>{r}{isSuper && !(u.id === userId && r === "super_admin") && <button type="button" disabled={busy} aria-label={`Cabut peran ${r}`} onClick={() => void revokeRole(u.id, r)}>×</button>}</span>)}{!u.roles.length && "Belum ditetapkan"}</div>
+          {isSuper && <div className="settings-role-add"><select aria-label="Pilih peran" value={roleDrafts[u.id] ?? ""} onChange={(e) => setRoleDrafts((v) => ({ ...v, [u.id]: e.target.value }))}><option value="">Tambah peran…</option>{["super_admin","ketua_rt","bendahara","sekretaris","admin_petugas"].filter((r) => !u.roles.includes(r)).map((r) => <option key={r} value={r}>{r}</option>)}</select><button type="button" disabled={busy || !roleDrafts[u.id]} onClick={() => void grantRole(u.id)}>Tambah</button></div>}
+        </td>
+        <td>{u.is_active ? "Aktif" : "Nonaktif"}</td>
+        <td>{isSuper && <button className="text-button" type="button" disabled={busy || u.id === userId} onClick={() => void toggleUserActive(u.id, !u.is_active)}>{u.is_active ? "Nonaktifkan" : "Aktifkan"}</button>}</td>
+      </tr>)}</tbody></table></div>
+      <p className="small-note">Super Admin dapat menambah atau mencabut peran yang sudah ada dan mengaktifkan/menonaktifkan akun. Akun yang sedang digunakan dilindungi dari penonaktifan dan pencabutan peran Super Admin.</p>
+      <p className="small-note">Pembuatan akun baru dan reset kata sandi pengguna lain belum diaktifkan. Keduanya membutuhkan Edge Function administratif dengan verifikasi JWT dan role Super Admin; jangan pernah menaruh service-role key di browser. Izin per modul juga belum tersedia pada skema saat ini.</p>
     </section>}
     {section === "audit" && <section className="settings-card"><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></section>}
     {section === "profile" && <section className="settings-card"><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama pengurus" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>Simpan Profil</button></div><div className="settings-divider" /><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 8 karakter" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 8} onClick={() => void changePassword()}>Ubah Kata Sandi</button></div><p className="small-note">Perubahan kata sandi berlaku untuk akun yang sedang masuk.</p></section>}
