@@ -36,7 +36,7 @@ const emptyForm: FamilyForm = {
 
 const canManage = ["super_admin", "ketua_rt", "sekretaris", "admin_petugas"];
 
-export default function KeluargaPage({ role, onBack }: { role: string | null; onBack: () => void }) {
+export default function KeluargaPage({ role, onBack, onSignOut }: { role: string | null; onBack: () => void; onSignOut: () => void }) {
   const [families, setFamilies] = useState<FamilyRow[]>([]);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<FamilyForm>(emptyForm);
@@ -113,20 +113,21 @@ export default function KeluargaPage({ role, onBack }: { role: string | null; on
       return;
     }
 
-    const duplicateQuery = supabase
+    const { data: sameHouseholds, error: duplicateError } = await supabase
       .from("keluarga")
-      .select("id")
-      .ilike("kepala_keluarga", name)
-      .ilike("blok", block)
+      .select("id,kepala_keluarga,blok")
       .eq("nomor_rumah", houseNumber);
-    const { data: duplicates, error: duplicateError } = await duplicateQuery;
 
     if (duplicateError) {
       setError("Pemeriksaan data ganda gagal. Data belum disimpan.");
       setSaving(false);
       return;
     }
-    if ((duplicates ?? []).some((row) => row.id !== editingId)) {
+    if ((sameHouseholds ?? []).some((row) =>
+      row.id !== editingId &&
+      row.kepala_keluarga.trim().toLocaleLowerCase("id") === name.toLocaleLowerCase("id") &&
+      row.blok.trim().toUpperCase() === block
+    )) {
       setError("Data dengan nama kepala keluarga, blok, dan nomor rumah yang sama sudah ada.");
       setSaving(false);
       return;
@@ -143,11 +144,19 @@ export default function KeluargaPage({ role, onBack }: { role: string | null; on
     };
 
     const result = editingId
-      ? await supabase.from("keluarga").update(payload).eq("id", editingId)
-      : await supabase.from("keluarga").insert(payload);
+      ? await supabase.from("keluarga").update(payload).eq("id", editingId).select("id").maybeSingle()
+      : await supabase.from("keluarga").insert(payload).select("id").single();
 
     if (result.error) {
-      setError(result.error.message.includes("keluarga") ? "Data belum tersimpan. Periksa hak akses atau validasi database." : "Data keluarga gagal disimpan.");
+      setError(result.error.code === "23505"
+        ? "Data keluarga dengan nama, blok, dan nomor rumah tersebut sudah terdaftar."
+        : "Data keluarga gagal disimpan. Periksa hak akses dan validasi database.");
+      setSaving(false);
+      return;
+    }
+
+    if (!result.data?.id) {
+      setError("Tidak ada data yang berubah. Periksa kembali hak akses akun.");
       setSaving(false);
       return;
     }
@@ -162,8 +171,9 @@ export default function KeluargaPage({ role, onBack }: { role: string | null; on
 
   return (
     <section className="page-section">
+      {!canManage.includes(role ?? "") && <p className="alert error" role="alert">Akun ini belum memiliki hak akses untuk modul Keluarga. Hubungi Super Admin.</p>}
       <div className="page-heading">
-        <button className="back-button" type="button" onClick={onBack}>← Beranda</button>
+        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
         <p className="eyebrow">DATA WARGA</p>
         <h2>Keluarga</h2>
         <p className="muted">Kelola kepala keluarga dan data hunian RT 02 RW 03.</p>
@@ -174,6 +184,7 @@ export default function KeluargaPage({ role, onBack }: { role: string | null; on
         <div><strong>{families.filter((item) => item.status_hunian === "tetap" && item.status_pendataan === "aktif").length}</strong><span>Tetap</span></div>
         <div><strong>{families.filter((item) => item.status_hunian === "kontrak" && item.status_pendataan === "aktif").length}</strong><span>Kontrak</span></div>
         <div><strong>{families.filter((item) => item.status_pendataan === "pindah").length}</strong><span>Pindah</span></div>
+        <div><strong>{families.filter((item) => item.status_pendataan === "nonaktif").length}</strong><span>Nonaktif</span></div>
       </div>
 
       <div className="family-toolbar">
