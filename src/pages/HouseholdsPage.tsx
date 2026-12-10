@@ -86,7 +86,7 @@ export default function HouseholdsPage() {
   }
 
   return (
-    <div className="page-wrap">
+    <div className="households-page">
       <section className="welcome-row">
         <div><p className="eyebrow">ADMINISTRASI WARGA</p><h1>Data Keluarga</h1><p className="subheading">Kelola kepala keluarga dan informasi hunian RT 02 · RW 03.</p></div>
         <button className="primary-button" onClick={() => setShowForm(value => !value)}><Plus size={17} /> Tambah Keluarga</button>
