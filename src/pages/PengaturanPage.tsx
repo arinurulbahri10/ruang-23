@@ -51,6 +51,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const [permissionUserId, setPermissionUserId] = useState("");
   const [modulePermissions, setModulePermissions] = useState<ModulePermission[]>([]);
   const [busy, setBusy] = useState(false);
+  const [sectionLoading, setSectionLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const isSuper = role === "super_admin";
@@ -69,9 +70,12 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
 
   async function loadSettings() {
     if (!supabase) return;
+    setSectionLoading(true); setSettings(null);
     const { data, error } = await supabase.from("pengaturan_rt").select("nama_portal,tagline,rt,rw,kelurahan,kecamatan,kabupaten,provinsi,alamat_surat,kontak_rt").eq("singleton", true).maybeSingle();
+    setSectionLoading(false);
     if (error) { setError("Pengaturan RT belum dapat dibaca. Periksa hak akses."); return; }
-    if (data) setSettings(data as RTSettings);
+    if (!data) { setError("Data identitas RT belum tersedia. Hubungi Super Admin."); return; }
+    setSettings(data as RTSettings);
   }
   async function saveSettings() {
     if (!supabase || !settings || !isSuper || !canEditSettings) return;
@@ -83,7 +87,9 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function loadOfficers() {
     if (!supabase) return;
+    setSectionLoading(true); setOfficers([]);
     const { data, error } = await supabase.from("susunan_pengurus_rt").select("id,kode_jabatan,jabatan,nama_pengurus,urutan,tampil_tanda_tangan,is_active").order("urutan", { ascending: true });
+    setSectionLoading(false);
     if (error) { setError("Susunan pengurus belum dapat dimuat. Periksa hak akses akun."); return; }
     setOfficers((data ?? []) as typeof officers);
   }
@@ -117,16 +123,18 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function loadAudit() {
     if (!supabase) return;
+    setSectionLoading(true); setAudit([]);
     const [logs, people] = await Promise.all([
       supabase.from("audit_logs").select("id,event_key,entity_table,reason,created_at,actor_user_id").order("created_at", { ascending: false }).limit(100),
       supabase.from("profiles").select("id,display_name"),
     ]);
-    if (logs.error || people.error) { setError("Riwayat aktivitas tidak dapat dimuat untuk akun ini."); return; }
+    if (logs.error || people.error) { setSectionLoading(false); setError("Riwayat aktivitas tidak dapat dimuat untuk akun ini."); return; }
     const names = new Map((people.data ?? []).map((person) => [person.id, person.display_name]));
     setAudit((logs.data ?? []).map((item) => ({
       ...item,
       actor_name: item.actor_user_id ? names.get(item.actor_user_id) ?? null : null,
     })) as AuditRow[]);
+    setSectionLoading(false);
   }
   async function loadModulePermissions(targetUserId: string) {
     const requestId = ++permissionRequestId.current;
@@ -153,15 +161,17 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     setMessage("Pengaturan izin modul berhasil disimpan.");
   }
   async function loadUsers() {
-    if (!supabase) return;
+    if (!supabase || !isSuper) return;
+    setSectionLoading(true); setUsers([]);
     const [p, r] = await Promise.all([
       supabase.from("profiles").select("id,display_name,is_active").order("created_at", { ascending: true }),
       supabase.from("user_roles").select("user_id,role"),
     ]);
-    if (p.error || r.error) { setError("Daftar pengguna hanya dapat dibaca oleh akun yang berwenang."); return; }
+    if (p.error || r.error) { setSectionLoading(false); setError("Daftar pengguna hanya dapat dibaca oleh akun yang berwenang."); return; }
     const roleMap = new Map<string, AppRole[]>();
     (r.data ?? []).forEach((x) => roleMap.set(x.user_id, [...(roleMap.get(x.user_id) ?? []), x.role]));
     setUsers((p.data ?? []).map((x) => ({ ...x, roles: roleMap.get(x.id) ?? [] })));
+    setSectionLoading(false);
   }
   async function callAdminUserFunction(payload: Record<string, unknown>) {
     if (!supabase || !isSuper) return false;
@@ -228,6 +238,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function loadProfile() {
     if (!supabase) return;
+    setSectionLoading(true); setAvatarUrl(""); setAvatarPath(null);
     const [profileResult, authResult] = await Promise.all([
       supabase.from("profiles").select("display_name,avatar_path").eq("id", userId).maybeSingle(),
       supabase.auth.getUser(),
@@ -238,6 +249,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     setAvatarPath(path);
     if (path) { const { data } = await supabase.storage.from("ruang23-profil").createSignedUrl(path, 3600); setAvatarUrl(data?.signedUrl ?? ""); }
     else setAvatarUrl("");
+    setSectionLoading(false);
   }
   async function uploadAvatar(file: File) {
     if (!supabase) return;
@@ -288,7 +300,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     <div className="module-heading"><p className="eyebrow">KONFIGURASI RUANG KERJA</p><h2>{current?.title ?? "Pengaturan"}</h2><p className="muted">{current?.desc ?? "Kelola identitas RT, akses pengurus, keamanan, dan preferensi aplikasi."}</p></div>
     {error && <p className="alert error" role="alert">{error}</p>}{message && <p className="alert success" role="status">{message}</p>}
     {section === "home" && <div className="settings-menu-grid">{visibleSections.map((item) => <button key={item.id} type="button" className="settings-menu-item" onClick={() => { setSection(item.id); setError(""); setMessage(""); }}><span className="settings-menu-number">{item.icon}</span><span><strong>{item.title}</strong><small>{item.desc}</small></span><b>↗</b></button>)}</div>}
-    {section === "rt" && <section className="settings-card">{settingsPermissionLoading ? <p className="muted">Memeriksa izin…</p> : !canViewSettings ? <p className="small-note">Akun ini belum memiliki izin melihat Pengaturan RT.</p> : <>
+    {section === "rt" && <section className="settings-card">{settingsPermissionLoading ? <p className="muted">Memeriksa izin…</p> : !canViewSettings ? <p className="small-note">Akun ini belum memiliki izin melihat Pengaturan RT.</p> : sectionLoading ? <p className="muted">Memuat identitas RT…</p> : <>
       {!isSuper && <p className="small-note">Hanya Super Admin yang dapat mengubah identitas RT. Akun lain dapat melihat pengaturan.</p>}
       {settings ? <div className="settings-form-grid">
         {([["nama_portal","Nama portal"],["tagline","Tagline"],["rt","Nomor RT"],["rw","Nomor RW"],["kelurahan","Kelurahan"],["kecamatan","Kecamatan"],["kabupaten","Kabupaten"],["provinsi","Provinsi"],["alamat_surat","Alamat surat"],["kontak_rt","Kontak RT"]] as const).map(([key,label]) => <label key={key} className="settings-field"><span>{label}</span><input disabled={!isSuper} value={settings[key] ?? ""} onChange={(e) => setSettings((v) => v ? { ...v, [key]: e.target.value } : v)} /></label>)}
@@ -296,7 +308,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       {isSuper && <div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !settings} onClick={() => void saveSettings()}>{busy ? "Menyimpan…" : "Simpan Pengaturan RT"}</button></div>}
       <p className="small-note">Susunan nama dan jabatan pengurus tetap dikelola pada data pengurus yang sudah tersedia; perubahan struktur database tidak dilakukan dari halaman ini.</p>
     </> }</section>}
-    {section === "officers" && <section className="settings-card">{settingsPermissionLoading ? <p className="muted">Memeriksa izin…</p> : !canViewSettings ? <p className="small-note">Akun ini belum memiliki izin melihat susunan pengurus.</p> : <>
+    {section === "officers" && <section className="settings-card">{settingsPermissionLoading ? <p className="muted">Memeriksa izin…</p> : !canViewSettings ? <p className="small-note">Akun ini belum memiliki izin melihat susunan pengurus.</p> : sectionLoading ? <p className="muted">Memuat susunan pengurus…</p> : <>
       {(isSuper || (role === "sekretaris" && (officerDraft.id ? canEditSettings : canAddSettings))) ? <>
         <h3>{officerDraft.id ? "Ubah Pengurus" : "Tambah Pengurus"}</h3>
         <div className="settings-form-grid">
@@ -313,7 +325,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       {!officers.length && <p className="muted">Belum ada susunan pengurus yang tercatat.</p>}
       <p className="small-note">Data ini digunakan sebagai referensi nama dan jabatan pada dokumen resmi. Penghapusan tidak disediakan agar riwayat dokumen tetap aman; nonaktifkan pengurus yang sudah tidak menjabat.</p>
     </> }</section>}
-    {section === "users" && <section className="settings-card">{!isSuper ? <p className="small-note">Pengelolaan akun dan hak akses hanya tersedia untuk Super Admin.</p> : <>
+    {section === "users" && <section className="settings-card">{!isSuper ? <p className="small-note">Pengelolaan akun dan hak akses hanya tersedia untuk Super Admin.</p> : sectionLoading ? <p className="muted">Memuat daftar akun pengurus…</p> : <>
       {isSuper && <div className="settings-user-create"><h3>Tambah Akun Pengurus</h3><div className="settings-form-grid"><label className="settings-field"><span>Nama pengurus</span><input value={createName} onChange={(e) => setCreateName(e.target.value)} placeholder="Nama lengkap" /></label><label className="settings-field"><span>Email login</span><input type="email" value={createEmail} onChange={(e) => setCreateEmail(e.target.value)} placeholder="nama@email.com" /></label><label className="settings-field"><span>Kata sandi awal</span><input type="password" autoComplete="new-password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} placeholder="Minimal 12 karakter" /></label><label className="settings-field"><span>Peran awal</span><select value={createRole} onChange={(e) => setCreateRole(e.target.value as AppRole)}>{(["ketua_rt","bendahara","sekretaris","admin_petugas","super_admin"] as AppRole[]).map((r) => <option key={r} value={r}>{r}</option>)}</select></label></div><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !createName.trim() || !createEmail.trim() || createPassword.length < 12} onClick={() => void createUser()}>{busy ? "Membuat akun…" : "Buat Akun Pengurus"}</button></div><p className="small-note">Akun dibuat aktif. Bagikan kata sandi awal melalui saluran aman.</p></div>}
       {!isSuper && <p className="small-note">Daftar akun hanya dapat dibaca sesuai kebijakan akses database. Perubahan peran dan status hanya tersedia untuk Super Admin.</p>}
       <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>Nama akun</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{users.map((u) => <tr key={u.id}>
@@ -328,8 +340,8 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       <p className="small-note">Pembuatan akun dan reset kata sandi menggunakan Edge Function dengan verifikasi JWT dan pemeriksaan Super Admin aktif. Service-role key hanya berada di server. Izin modul ditegakkan oleh kebijakan RLS pada tabel terkait. Hak Super Admin tetap penuh; izin akun lain mengikuti pengaturan per modul.</p>
       {isSuper && <div className="settings-user-create"><h3>Hak Akses per Modul</h3><label className="settings-field"><span>Pilih akun pengurus</span><select value={permissionUserId} onChange={(e) => { setPermissionUserId(e.target.value); void loadModulePermissions(e.target.value); }}><option value="">Pilih akun…</option>{users.map((u) => <option key={u.id} value={u.id}>{u.display_name || u.id} · {u.roles.join(", ") || "Tanpa peran"}</option>)}</select></label>{permissionUserId && (permissionsLoading ? <p className="small-note">Memuat izin akun…</p> : <><div className="settings-permission-grid">{modulePermissions.map((p) => <div className="settings-permission-row" key={p.module_key}><strong>{permissionModules.find((m) => m.key === p.module_key)?.label}</strong><div>{permissionActions.map(([key,label]) => <label key={key}><input type="checkbox" checked={p[key]} onChange={(e) => setModulePermissions((rows) => rows.map((row) => row.module_key !== p.module_key ? row : key === "can_view" && !e.target.checked ? { ...row, can_view: false, can_add: false, can_edit: false, can_delete: false, can_correct: false, can_approve: false, can_export: false } : { ...row, [key]: e.target.checked, ...(key !== "can_view" && e.target.checked ? { can_view: true } : {}) }))} />{label}</label>)}</div></div>)}</div><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || permissionsLoading || !modulePermissions.length} onClick={() => void saveModulePermissions()}>{busy ? "Menyimpan…" : "Simpan Hak Akses"}</button></div><p className="small-note">Izin disimpan per akun dan modul serta ditegakkan oleh RLS pada tabel terkait. Super Admin selalu memiliki akses penuh. Akun non-Super Admin tanpa pengaturan izin modul akan ditolak sampai hak aksesnya ditetapkan oleh Super Admin. Setiap tindakan otomatis mensyaratkan izin Lihat.</p></>)}</div>}
     </> }</section>}
-    {section === "audit" && <section className="settings-card">{!["super_admin","ketua_rt","bendahara","sekretaris"].includes(role ?? "") ? <p className="small-note">Akun ini belum memiliki izin melihat riwayat aktivitas.</p> : <><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.actor_name ? " · oleh " + item.actor_name : ""}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></>}</section>}
-    {section === "profile" && <section className="settings-card"><h3>Foto Profil</h3><div className="profile-avatar-editor"><div className="profile-avatar-preview">{avatarUrl ? <img src={avatarUrl} alt="Foto profil saat ini" /> : <span>{(displayName.trim()[0] || accountEmail[0] || "P").toUpperCase()}</span>}</div><div className="profile-avatar-actions"><label className="secondary-button profile-upload-button" htmlFor="profile-avatar-file">{busy ? "Memproses…" : avatarPath ? "Ganti Foto" : "Unggah Foto"}</label><input id="profile-avatar-file" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadAvatar(file); e.currentTarget.value = ""; }} /><small>JPG, PNG, atau WebP · Maksimal 2 MB</small>{avatarPath && <button className="text-button" type="button" disabled={busy} onClick={() => void removeAvatar()}>Hapus foto</button>}</div></div><div className="settings-divider" /><h3>Informasi Akun</h3><label className="settings-field"><span>Email login</span><input value={accountEmail} readOnly disabled /></label><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama lengkap pengurus" maxLength={80} /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>{busy ? "Menyimpan…" : "Simpan Profil"}</button></div><div className="settings-divider" /><h3>Keamanan Akun</h3><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 12 karakter" /></label><label className="settings-field"><span>Ulangi kata sandi baru</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ketik ulang kata sandi baru" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 12 || newPassword !== confirmPassword} onClick={() => void changePassword()}>{busy ? "Memproses…" : "Ubah Kata Sandi"}</button></div><p className="small-note">Email login ditampilkan sebagai informasi akun. Untuk keamanan, perubahan email belum disediakan. Kata sandi baru minimal 12 karakter dan harus dikonfirmasi.</p></section>}
+    {section === "audit" && <section className="settings-card">{!["super_admin","ketua_rt","bendahara","sekretaris"].includes(role ?? "") ? <p className="small-note">Akun ini belum memiliki izin melihat riwayat aktivitas.</p> : sectionLoading ? <p className="muted">Memuat riwayat aktivitas…</p> : <><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.actor_name ? " · oleh " + item.actor_name : ""}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></>}</section>}
+    {section === "profile" && <section className="settings-card">{sectionLoading ? <p className="muted">Memuat profil akun…</p> : <><h3>Foto Profil</h3><div className="profile-avatar-editor"><div className="profile-avatar-preview">{avatarUrl ? <img src={avatarUrl} alt="Foto profil saat ini" /> : <span>{(displayName.trim()[0] || accountEmail[0] || "P").toUpperCase()}</span>}</div><div className="profile-avatar-actions"><label className="secondary-button profile-upload-button" htmlFor="profile-avatar-file">{busy ? "Memproses…" : avatarPath ? "Ganti Foto" : "Unggah Foto"}</label><input id="profile-avatar-file" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadAvatar(file); e.currentTarget.value = ""; }} /><small>JPG, PNG, atau WebP · Maksimal 2 MB</small>{avatarPath && <button className="text-button" type="button" disabled={busy} onClick={() => void removeAvatar()}>Hapus foto</button>}</div></div><div className="settings-divider" /><h3>Informasi Akun</h3><label className="settings-field"><span>Email login</span><input value={accountEmail} readOnly disabled /></label><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama lengkap pengurus" maxLength={80} /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>{busy ? "Menyimpan…" : "Simpan Profil"}</button></div><div className="settings-divider" /><h3>Keamanan Akun</h3><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 12 karakter" /></label><label className="settings-field"><span>Ulangi kata sandi baru</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ketik ulang kata sandi baru" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 12 || newPassword !== confirmPassword} onClick={() => void changePassword()}>{busy ? "Memproses…" : "Ubah Kata Sandi"}</button></div><p className="small-note">Email login ditampilkan sebagai informasi akun. Untuk keamanan, perubahan email belum disediakan. Kata sandi baru minimal 12 karakter dan harus dikonfirmasi.</p></>}</section>}
     {section === "appearance" && <section className="settings-card"><p>Preferensi tampilan tersedia pada halaman khusus.</p><button className="primary-button" type="button" onClick={onOpenAppearance}>Buka Pengaturan Tampilan</button></section>}
     <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
   </main>;
