@@ -37,7 +37,7 @@ export default function IuranPage({ role, onBack, onSignOut }: { role: string | 
     setLoading(true);
     setError("");
     const [typeResult, categoryResult, familyResult, periodResult] = await Promise.all([
-      supabase.from("jenis_iuran").select("id,kode,nama,tipe,kategori_kas_id,is_active").eq("is_active", true).order("nama"),
+      supabase.from("jenis_iuran").select("id,kode,nama,tipe,kategori_kas_id,is_active").order("nama"),
       supabase.from("kategori_kas").select("id,nama").eq("arah", "income").eq("is_active", true).order("nama"),
       supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah,status,status_pendataan").eq("status", "active").eq("status_pendataan", "aktif").order("blok").order("nomor_rumah"),
       supabase.from("periode_iuran").select("id,jenis_iuran_id,nama_periode,tanggal_mulai,tanggal_akhir,jatuh_tempo,nominal,status,catatan,jenis_iuran(nama)").order("created_at", { ascending: false }),
@@ -56,6 +56,7 @@ export default function IuranPage({ role, onBack, onSignOut }: { role: string | 
   useEffect(() => { void load(); }, [load]);
 
   const activePeriod = periods.find((item) => item.id === selectedPeriod) ?? null;
+  const activeTypes = types.filter((item) => item.is_active);
   const filteredHouseholds = useMemo(() => {
     const needle = search.trim().toLocaleLowerCase("id");
     if (!needle) return households;
@@ -76,7 +77,7 @@ export default function IuranPage({ role, onBack, onSignOut }: { role: string | 
   function startCreate() {
     setSelectedPeriod(null);
     setSelectedHouseholds(households.map((item) => item.id));
-    setForm({ ...emptyForm, jenis_iuran_id: types[0]?.id ?? "" });
+    setForm({ ...emptyForm, jenis_iuran_id: activeTypes[0]?.id ?? "" });
     setShowForm(true);
     setError("");
     setNotice("");
@@ -210,7 +211,7 @@ export default function IuranPage({ role, onBack, onSignOut }: { role: string | 
       </div>
 
       <div className="family-summary iuran-summary">
-        <div><strong>{types.length}</strong><span>Jenis aktif</span></div>
+        <div><strong>{activeTypes.length}</strong><span>Jenis aktif</span></div>
         <div><strong>{periods.filter((p) => p.status === "draft").length}</strong><span>Draf</span></div>
         <div><strong>{periods.filter((p) => p.status === "published").length}</strong><span>Terbit</span></div>
         <div><strong>{households.length}</strong><span>Keluarga aktif</span></div>
@@ -225,9 +226,9 @@ export default function IuranPage({ role, onBack, onSignOut }: { role: string | 
         {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
       </section>
 
-      <div className="section-heading iuran-list-heading"><div><p className="eyebrow">PENGELOLAAN</p><h2>Periode iuran</h2></div>{draftRoles.includes(role as Role) && <button className="primary-button" type="button" onClick={startCreate} disabled={types.length === 0}>+ Buat periode</button>}</div>
+      <div className="section-heading iuran-list-heading"><div><p className="eyebrow">PENGELOLAAN</p><h2>Periode iuran</h2></div>{draftRoles.includes(role as Role) && <button className="primary-button" type="button" onClick={startCreate} disabled={activeTypes.length === 0}>+ Buat periode</button>}</div>
 
-      {types.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Siapkan jenis iuran terlebih dahulu melalui pengaturan keuangan.</p>}
+      {activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
       {loading ? <div className="empty-state">Memuat data iuran…</div> : periods.length === 0 ? <div className="empty-state">Belum ada periode iuran. Buat draf periode pertama untuk memulai.</div> : (
         <div className="period-list">{periods.map((period) => (
           <button key={period.id} className={`period-card ${selectedPeriod === period.id ? "selected" : ""}`} type="button" onClick={() => void openPeriod(period)}>
@@ -242,7 +243,7 @@ export default function IuranPage({ role, onBack, onSignOut }: { role: string | 
         <form className="family-form iuran-form" onSubmit={handleSave}>
           <div className="section-heading"><h3>{selectedPeriod ? "Ubah draf periode" : "Buat draf periode"}</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}>Tutup</button></div>
           <div className="form-grid">
-            <label>Jenis iuran<select value={form.jenis_iuran_id} onChange={(e) => setForm({ ...form, jenis_iuran_id: e.target.value })} required><option value="">Pilih jenis iuran</option>{types.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.tipe === "monthly" ? "Bulanan" : "Insidental"}</option>)}</select></label>
+            <label>Jenis iuran<select value={form.jenis_iuran_id} onChange={(e) => setForm({ ...form, jenis_iuran_id: e.target.value })} required><option value="">Pilih jenis iuran</option>{activeTypes.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.tipe === "monthly" ? "Bulanan" : "Insidental"}</option>)}</select></label>
             <label>Nama periode<input value={form.nama_periode} onChange={(e) => setForm({ ...form, nama_periode: e.target.value })} placeholder="Contoh: Januari 2027" required /></label>
             <label>Tanggal mulai<input type="date" value={form.tanggal_mulai} onChange={(e) => setForm({ ...form, tanggal_mulai: e.target.value })} required /></label>
             <label>Tanggal akhir<input type="date" value={form.tanggal_akhir} onChange={(e) => setForm({ ...form, tanggal_akhir: e.target.value })} required /></label>
