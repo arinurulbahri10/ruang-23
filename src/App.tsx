@@ -64,20 +64,21 @@ function Dashboard() {
       setLoading(true)
       setError('')
       const [
-        profileResult, pocketResult, accountResult, ledgerResult,
+        profileResult, pocketResult, accountResult, ledgerResult, summaryResult,
         familyResult, periodResult, billResult, archiveResult,
       ] = await Promise.all([
         supabase.from('profiles').select('display_name').eq('id', (await supabase.auth.getUser()).data.user?.id ?? '').maybeSingle(),
         supabase.from('v_ringkasan_kantong_dana').select('kantong_dana_id,kode,nama,saldo_akhir,is_initialized').order('kode'),
         supabase.from('v_saldo_akun_kas').select('akun_kas_id,kantong_dana_id,kanal,saldo_akhir,is_initialized'),
-        supabase.from('v_buku_kas').select('id,tanggal_transaksi,arah,nominal,deskripsi,kategori,kantong_dana,nama_pencatat').order('tanggal_transaksi', { ascending: false }).order('created_at', { ascending: false }).limit(6),
+        supabase.from('v_buku_kas').select('id,tanggal_transaksi,arah,nominal,deskripsi,kategori,kantong_dana,nama_pencatat,created_at').order('tanggal_transaksi', { ascending: false }).order('created_at', { ascending: false }).limit(6),
+        supabase.from('v_ringkasan_mutasi_kas').select('total_pemasukan,total_pengeluaran').maybeSingle(),
         supabase.from('keluarga').select('id', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('periode_iuran').select('id', { count: 'exact', head: true }).eq('status', 'published'),
         supabase.from('v_ringkasan_tagihan').select('status_tagihan'),
         supabase.from('arsip_dokumen').select('id', { count: 'exact', head: true }),
       ])
       if (!active) return
-      const results = [profileResult, pocketResult, accountResult, ledgerResult, familyResult, periodResult, billResult, archiveResult]
+      const results = [profileResult, pocketResult, accountResult, ledgerResult, summaryResult, familyResult, periodResult, billResult, archiveResult]
       const failed = results.find(result => result.error)
       if (failed?.error) {
         setError('Sebagian ringkasan belum dapat dimuat. Periksa koneksi dan hak akses database.')
@@ -95,8 +96,8 @@ function Dashboard() {
         }
       })
       const allMovements = ledgerResult.data ?? []
-      const totalIncome = allMovements.filter(row => row.arah === 'income').reduce((sum, row) => sum + Number(row.nominal), 0)
-      const totalExpense = allMovements.filter(row => row.arah === 'expense').reduce((sum, row) => sum + Number(row.nominal), 0)
+      const totalIncome = Number(summaryResult.data?.total_pemasukan ?? 0)
+      const totalExpense = Number(summaryResult.data?.total_pengeluaran ?? 0)
       setData({
         displayName: profileResult.data?.display_name ?? 'Pengurus',
         funds, income: totalIncome, expense: totalExpense,
@@ -185,12 +186,12 @@ function Dashboard() {
             <div className="fund-grid">
               {(data?.funds ?? []).map(fund => {
                 const style = fundStyles[fund.kode] ?? { tone: 'blue', mark: '23' }
-                const initialized = fund.tunaiInitialized || fund.bankInitialized
+                const initialized = fund.initialized
                 return <article className="fund-card" key={fund.id}>
                   <div className={`fund-mark ${style.tone}`}>{style.mark}</div>
                   <span className="fund-name">{fund.nama}</span>
                   <strong>{loading ? '—' : initialized ? rupiah(fund.saldo) : 'Belum diatur'}</strong>
-                  <span className="fund-detail">{fund.tunaiInitialized ? `Tunai ${rupiah(fund.tunai)}` : 'Tunai —'} · {fund.bankInitialized ? `Bank ${rupiah(fund.bank)}` : 'Bank —'}</span>
+                  <span className="fund-detail">{fund.tunaiInitialized ? `Tunai ${rupiah(fund.tunai)}` : 'Tunai belum diatur'} · {fund.bankInitialized ? `Bank ${rupiah(fund.bank)}` : 'Bank belum diatur'}</span>
                 </article>
               })}
             </div>
