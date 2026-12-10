@@ -99,7 +99,7 @@ export default function App() {
       if (!alive) return;
       if (profileResult.error || roleResult.error || !profileResult.data) {
         setError("Profil atau peran akun belum dapat dibaca. Hubungi Super Admin untuk pemeriksaan akses.");
-        setProfile({ display_name: session.user.email ?? "Pengurus", role: null, is_active: false });
+        setProfile({ display_name: session.user.email ?? "Pengurus", role: null, is_active: false, avatar_url: null });
         return;
       }
       const avatarPath = profileResult.data.avatar_path;
