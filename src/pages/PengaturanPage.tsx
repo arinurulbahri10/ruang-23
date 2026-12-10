@@ -121,16 +121,18 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function loadModulePermissions(targetUserId: string) {
     if (!supabase || !isSuper || !targetUserId) { setModulePermissions([]); return; }
-    const { data, error } = await supabase.from("user_module_permissions").select("module_key,can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export").eq("user_id", targetUserId);
+    const db = supabase as any;
+    const { data, error } = await db.from("user_module_permissions").select("module_key,can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export").eq("user_id", targetUserId);
     if (error) { setError("Pengaturan izin modul belum dapat dimuat."); return; }
-    const rows = (data ?? []) as ModulePermission[];
+    const rows = (data ?? []) as unknown as ModulePermission[];
     setModulePermissions(permissionModules.map((m) => rows.find((r) => r.module_key === m.key) ?? ({ module_key: m.key, can_view: true, can_add: false, can_edit: false, can_delete: false, can_correct: false, can_approve: false, can_export: false })));
   }
   async function saveModulePermissions() {
     if (!supabase || !isSuper || !permissionUserId) return;
     setBusy(true); setError(""); setMessage("");
     const payload = modulePermissions.map((p) => ({ ...p, user_id: permissionUserId, updated_by: userId, updated_at: new Date().toISOString() }));
-    const { error } = await supabase.from("user_module_permissions").upsert(payload, { onConflict: "user_id,module_key" });
+    const db = supabase as any;
+    const { error } = await db.from("user_module_permissions").upsert(payload, { onConflict: "user_id,module_key" });
     setBusy(false);
     if (error) { setError("Izin modul belum tersimpan. Periksa kebijakan akses database."); return; }
     setMessage("Pengaturan izin modul berhasil disimpan.");
