@@ -5,6 +5,18 @@ type AppRole = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_
 type Props = { role: string | null; userId: string; onBack: () => void; onSignOut: () => void; onOpenAppearance: () => void };
 type RTSettings = { nama_portal: string; tagline: string; rt: string; rw: string; kelurahan: string; kecamatan: string; kabupaten: string; provinsi: string; alamat_surat: string | null; kontak_rt: string | null };
 type AuditRow = { id: string; event_key: string; entity_table: string; reason: string | null; created_at: string; actor_user_id: string | null; actor_name?: string | null };
+type ModuleKey = "keluarga" | "iuran" | "pembayaran" | "buku_kas" | "laporan" | "arsip" | "undangan" | "pengaturan";
+type ModulePermission = { module_key: ModuleKey; can_view: boolean; can_add: boolean; can_edit: boolean; can_delete: boolean; can_correct: boolean; can_approve: boolean; can_export: boolean };
+const permissionModules: { key: ModuleKey; label: string }[] = [
+  { key: "keluarga", label: "Data Keluarga" }, { key: "iuran", label: "Iuran & Tagihan" },
+  { key: "pembayaran", label: "Pembayaran" }, { key: "buku_kas", label: "Buku Kas" },
+  { key: "laporan", label: "Laporan" }, { key: "arsip", label: "Arsip" },
+  { key: "undangan", label: "Undangan" }, { key: "pengaturan", label: "Pengaturan" },
+];
+const permissionActions = [
+  ["can_view", "Lihat"], ["can_add", "Tambah"], ["can_edit", "Ubah"],
+  ["can_delete", "Hapus / Batalkan"], ["can_correct", "Koreksi"], ["can_approve", "Setujui / Terbitkan"], ["can_export", "Ekspor"],
+] as const;
 
 const sections = [
   { id: "rt", title: "Pengaturan RT", desc: "Identitas portal, wilayah, alamat surat, dan kontak RT.", icon: "01" },
@@ -31,6 +43,8 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const [createRole, setCreateRole] = useState<AppRole>("admin_petugas");
   const [resetTarget, setResetTarget] = useState<string | null>(null);
   const [resetPassword, setResetPassword] = useState("");
+  const [permissionUserId, setPermissionUserId] = useState("");
+  const [modulePermissions, setModulePermissions] = useState<ModulePermission[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -104,6 +118,22 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       ...item,
       actor_name: item.actor_user_id ? names.get(item.actor_user_id) ?? null : null,
     })) as AuditRow[]);
+  }
+  async function loadModulePermissions(targetUserId: string) {
+    if (!supabase || !isSuper || !targetUserId) { setModulePermissions([]); return; }
+    const { data, error } = await supabase.from("user_module_permissions").select("module_key,can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export").eq("user_id", targetUserId);
+    if (error) { setError("Pengaturan izin modul belum dapat dimuat."); return; }
+    const rows = (data ?? []) as ModulePermission[];
+    setModulePermissions(permissionModules.map((m) => rows.find((r) => r.module_key === m.key) ?? ({ module_key: m.key, can_view: true, can_add: false, can_edit: false, can_delete: false, can_correct: false, can_approve: false, can_export: false })));
+  }
+  async function saveModulePermissions() {
+    if (!supabase || !isSuper || !permissionUserId) return;
+    setBusy(true); setError(""); setMessage("");
+    const payload = modulePermissions.map((p) => ({ ...p, user_id: permissionUserId, updated_by: userId, updated_at: new Date().toISOString() }));
+    const { error } = await supabase.from("user_module_permissions").upsert(payload, { onConflict: "user_id,module_key" });
+    setBusy(false);
+    if (error) { setError("Izin modul belum tersimpan. Periksa kebijakan akses database."); return; }
+    setMessage("Pengaturan izin modul berhasil disimpan.");
   }
   async function loadUsers() {
     if (!supabase) return;
@@ -245,6 +275,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       </tr>)}</tbody></table></div>
       <p className="small-note">Super Admin dapat menambah atau mencabut peran yang sudah ada dan mengaktifkan/menonaktifkan akun. Akun yang sedang digunakan dilindungi dari penonaktifan dan pencabutan peran Super Admin.</p>
       <p className="small-note">Pembuatan akun dan reset kata sandi menggunakan Edge Function dengan verifikasi JWT dan pemeriksaan Super Admin aktif. Service-role key hanya berada di server. Izin per modul akan diterapkan setelah kebijakan RLS per modul disiapkan.</p>
+      {isSuper && <div className="settings-user-create"><h3>Hak Akses per Modul</h3><label className="settings-field"><span>Pilih akun pengurus</span><select value={permissionUserId} onChange={(e) => { setPermissionUserId(e.target.value); void loadModulePermissions(e.target.value); }}><option value="">Pilih akun…</option>{users.map((u) => <option key={u.id} value={u.id}>{u.display_name || u.id} · {u.roles.join(", ") || "Tanpa peran"}</option>)}</select></label>{permissionUserId && <><div className="settings-permission-grid">{modulePermissions.map((p) => <div className="settings-permission-row" key={p.module_key}><strong>{permissionModules.find((m) => m.key === p.module_key)?.label}</strong><div>{permissionActions.map(([key,label]) => <label key={key}><input type="checkbox" checked={p[key]} onChange={(e) => setModulePermissions((rows) => rows.map((row) => row.module_key === p.module_key ? { ...row, [key]: e.target.checked } : row))} />{label}</label>)}</div></div>)}</div><div className="settings-actions"><button className="primary-button" type="button" disabled={busy} onClick={() => void saveModulePermissions()}>{busy ? "Menyimpan…" : "Simpan Hak Akses"}</button></div><p className="small-note">Izin disimpan per akun dan modul. Penguncian akses langsung di seluruh tabel/RPC akan diselesaikan pada tahap penerapan kebijakan RLS berikutnya; jangan gunakan pengaturan ini sebagai satu-satunya kontrol keamanan sebelum tahap itu selesai.</p></>}</div>}
     </section>}
     {section === "audit" && <section className="settings-card"><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.actor_name ? " · oleh " + item.actor_name : ""}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></section>}
     {section === "profile" && <section className="settings-card"><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama pengurus" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>Simpan Profil</button></div><div className="settings-divider" /><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 8 karakter" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 8} onClick={() => void changePassword()}>Ubah Kata Sandi</button></div><p className="small-note">Perubahan kata sandi berlaku untuk akun yang sedang masuk.</p></section>}
