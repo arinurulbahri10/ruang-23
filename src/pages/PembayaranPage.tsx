@@ -7,6 +7,7 @@ type Family = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: 
 type Period = { id: string; nama_periode: string; jenis_iuran: { nama: string } | null };
 type Account = { id: string; nama_tampilan: string };
 type Payment = { id: string; nomor_kwitansi: string; tanggal_bayar: string; nominal: number; catatan: string | null };
+const canRecordRole = (role: string | null) => ["super_admin", "ketua_rt", "bendahara"].includes(role ?? "");
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
 const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
@@ -66,7 +67,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
 
   async function submitPayment(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !canAdd || !selected) return;
+    if (!supabase || !canAdd || !canRecordRole(role) || !selected) return;
     const nominal = Number(amount);
     if (!paymentDate || !Number.isSafeInteger(nominal) || nominal <= 0 || nominal > Number(selected.sisa_tagihan)) {
       setError("Nominal harus berupa angka positif dan tidak melebihi sisa tagihan.");
@@ -109,7 +110,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
 
       <section className="period-detail payment-panel">
         <div className="section-heading"><div><p className="eyebrow">PENCATATAN</p><h3>Catat pembayaran tunai</h3></div><span className="small-note">Bendahara / Ketua RT / Super Admin</span></div>
-        {!canAdd ? <p className="muted">Akun Anda hanya dapat melihat riwayat pembayaran. Pencatatan dilakukan oleh Bendahara, Ketua RT, atau Super Admin.</p> : (
+        {!canAdd || !canRecordRole(role) ? <p className="muted">Akun Anda hanya dapat melihat riwayat pembayaran. Pencatatan dilakukan oleh Bendahara, Ketua RT, atau Super Admin.</p> : (
           <form className="payment-form" onSubmit={submitPayment}>
             <label className="payment-field">Pilih tagihan<select value={selectedBill} onChange={(e) => { setSelectedBill(e.target.value); setAmount(""); }} required><option value="">Pilih tagihan warga</option>{filteredBills.map((bill) => { const family = familyMap.get(bill.keluarga_id); const period = periodMap.get(bill.periode_iuran_id); return <option key={bill.tagihan_iuran_id} value={bill.tagihan_iuran_id}>{family?.kepala_keluarga ?? "Keluarga"} · {period?.nama_periode ?? "Periode"} · Sisa {money(Number(bill.sisa_tagihan))}</option>; })}</select></label>
             <input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Saring nama, blok, nomor rumah, periode…" aria-label="Cari tagihan" />
