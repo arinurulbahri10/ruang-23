@@ -97,7 +97,7 @@ export default function SessionGate({ children }: Props) {
         <p className="auth-eyebrow">AKSES TERBATAS</p>
         <h1>Akun belum memiliki akses</h1>
         <p className="auth-description">Akun berhasil masuk, tetapi belum terdaftar sebagai pengurus aktif RUANG 23. Hubungi super admin untuk aktivasi peran.</p>
-        <button className="auth-submit" onClick={() => void supabase.auth.signOut()}>Keluar</button>
+        <button className="auth-submit" onClick={() => void supabase?.auth.signOut()}>Keluar</button>
       </section>
     </main>
   }
