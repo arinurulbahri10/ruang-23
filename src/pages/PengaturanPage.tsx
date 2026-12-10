@@ -339,12 +339,17 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   async function removeAvatar() {
     if (!supabase || !avatarPath) return;
     setBusy(true); setError(""); setMessage("");
-    const { error } = await supabase.from("profiles").update({ avatar_path: null }).eq("id", userId);
-    if (error) { setBusy(false); setError("Foto profil belum berhasil dihapus."); return; }
-    const { error: storageError } = await supabase.storage.from("ruang23-profil").remove([avatarPath]);
-    setAvatarPath(null); setAvatarUrl(""); setBusy(false);
-    if (storageError) setMessage("Foto sudah dilepas dari profil, tetapi berkas lama belum berhasil dibersihkan dari penyimpanan.");
-    else setMessage("Foto profil berhasil dihapus.");
+    try {
+      const oldPath = avatarPath;
+      const { error } = await supabase.from("profiles").update({ avatar_path: null }).eq("id", userId);
+      if (error) { setError("Foto profil belum berhasil dilepas dari akun."); return; }
+      setAvatarPath(null); setAvatarUrl("");
+      const { error: storageError } = await supabase.storage.from("ruang23-profil").remove([oldPath]);
+      if (storageError) setMessage("Foto sudah dilepas dari profil, tetapi berkas lama belum berhasil dibersihkan dari penyimpanan.");
+      else setMessage("Foto profil berhasil dihapus.");
+    } catch {
+      setError("Koneksi terputus. Periksa kembali foto profil sebelum mengulangi tindakan.");
+    } finally { setBusy(false); }
   }
 
   async function saveProfile() {
@@ -362,10 +367,13 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     if (!supabase || newPassword.length < 12) { setError("Kata sandi baru minimal 12 karakter."); return; }
     if (newPassword !== confirmPassword) { setError("Konfirmasi kata sandi belum sama."); return; }
     setBusy(true); setError(""); setMessage("");
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    setBusy(false);
-    if (error) setError("Kata sandi belum berhasil diubah. Silakan masuk ulang jika sesi sudah kedaluwarsa.");
-    else { setNewPassword(""); setConfirmPassword(""); setMessage("Kata sandi berhasil diperbarui."); }
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) setError("Kata sandi belum berhasil diubah. Silakan masuk ulang jika sesi sudah kedaluwarsa.");
+      else { setNewPassword(""); setConfirmPassword(""); setMessage("Kata sandi berhasil diperbarui."); }
+    } catch {
+      setError("Koneksi terputus. Perubahan kata sandi belum dapat dipastikan. Coba masuk ulang sebelum mengulangi.");
+    } finally { setBusy(false); }
   }
 
   const visibleSections = sections.filter((item) => item.id === "profile" || item.id === "appearance" || (item.id === "users" && isSuper) || (item.id === "audit" && ["super_admin","ketua_rt","bendahara","sekretaris"].includes(role ?? "")) || ((item.id === "rt" || item.id === "officers") && (isSuper || canViewSettings)));
