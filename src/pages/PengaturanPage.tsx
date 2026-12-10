@@ -25,6 +25,12 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const [officerDraft, setOfficerDraft] = useState<{ id?: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }>({ kode_jabatan: "", jabatan: "", nama_pengurus: "", urutan: 1, tampil_tanda_tangan: true, is_active: true });
   const [displayName, setDisplayName] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [createEmail, setCreateEmail] = useState("");
+  const [createName, setCreateName] = useState("");
+  const [createPassword, setCreatePassword] = useState("");
+  const [createRole, setCreateRole] = useState<AppRole>("admin_petugas");
+  const [resetTarget, setResetTarget] = useState<string | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -110,6 +116,30 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     (r.data ?? []).forEach((x) => roleMap.set(x.user_id, [...(roleMap.get(x.user_id) ?? []), x.role]));
     setUsers((p.data ?? []).map((x) => ({ ...x, roles: roleMap.get(x.id) ?? [] })));
   }
+  async function callAdminUserFunction(payload: Record<string, unknown>) {
+    if (!supabase || !isSuper) return false;
+    const { data, error } = await supabase.functions.invoke("admin-user-management", { body: payload });
+    if (error || data?.error) { setError(data?.error ?? error?.message ?? "Permintaan admin gagal."); return false; }
+    return true;
+  }
+  async function createUser() {
+    if (!createName.trim() || !createEmail.trim() || createPassword.length < 12) { setError("Nama, email, dan kata sandi awal minimal 12 karakter wajib diisi."); return; }
+    setBusy(true); setError(""); setMessage("");
+    const ok = await callAdminUserFunction({ action: "create_user", email: createEmail, display_name: createName, password: createPassword, role: createRole });
+    setBusy(false);
+    if (!ok) return;
+    setCreateEmail(""); setCreateName(""); setCreatePassword(""); setCreateRole("admin_petugas");
+    setMessage("Akun pengurus berhasil dibuat."); await loadUsers();
+  }
+  async function resetUserPassword(targetUserId: string) {
+    if (resetPassword.length < 12) { setError("Kata sandi baru minimal 12 karakter."); return; }
+    setBusy(true); setError(""); setMessage("");
+    const ok = await callAdminUserFunction({ action: "reset_password", user_id: targetUserId, password: resetPassword });
+    setBusy(false);
+    if (!ok) return;
+    setResetTarget(null); setResetPassword(""); setMessage("Kata sandi akun berhasil direset.");
+  }
+
   async function grantRole(targetUserId: string) {
     if (!supabase || !isSuper) return;
     const selectedRole = roleDrafts[targetUserId];
@@ -213,7 +243,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
         <td>{isSuper && <button className="text-button" type="button" disabled={busy || u.id === userId} onClick={() => void toggleUserActive(u.id, !u.is_active)}>{u.is_active ? "Nonaktifkan" : "Aktifkan"}</button>}</td>
       </tr>)}</tbody></table></div>
       <p className="small-note">Super Admin dapat menambah atau mencabut peran yang sudah ada dan mengaktifkan/menonaktifkan akun. Akun yang sedang digunakan dilindungi dari penonaktifan dan pencabutan peran Super Admin.</p>
-      <p className="small-note">Pembuatan akun baru dan reset kata sandi pengguna lain belum diaktifkan. Keduanya membutuhkan Edge Function administratif dengan verifikasi JWT dan role Super Admin; jangan pernah menaruh service-role key di browser. Izin per modul juga belum tersedia pada skema saat ini.</p>
+      <p className="small-note">Pembuatan akun dan reset kata sandi menggunakan Edge Function dengan verifikasi JWT dan pemeriksaan Super Admin aktif. Service-role key hanya berada di server. Izin per modul masih memerlukan rancangan backend/RLS terpisah.</p>
     </section>}
     {section === "audit" && <section className="settings-card"><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.actor_name ? " · oleh " + item.actor_name : ""}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></section>}
     {section === "profile" && <section className="settings-card"><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama pengurus" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>Simpan Profil</button></div><div className="settings-divider" /><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 8 karakter" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 8} onClick={() => void changePassword()}>Ubah Kata Sandi</button></div><p className="small-note">Perubahan kata sandi berlaku untuk akun yang sedang masuk.</p></section>}
