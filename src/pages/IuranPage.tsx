@@ -114,10 +114,13 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
     if (!supabase || !canEdit || !["super_admin", "bendahara"].includes(role ?? "") || !editingType) return;
     if (!typeForm.nama.trim() || !typeForm.kategori_kas_id) { setError("Nama jenis dan kategori kas wajib diisi."); return; }
     setSaving(true); setError(""); setNotice("");
-    const { error: updateError } = await supabase.from("jenis_iuran").update({ nama: typeForm.nama.trim(), tipe: typeForm.tipe, kategori_kas_id: typeForm.kategori_kas_id, is_active: typeForm.is_active }).eq("id", editingType);
-    if (updateError) setError(updateError.message || "Jenis iuran gagal diperbarui.");
-    else { setNotice("Jenis iuran berhasil diperbarui."); setEditingType(null); await load(); }
-    setSaving(false);
+    try {
+      const { error: updateError } = await supabase.from("jenis_iuran").update({ nama: typeForm.nama.trim(), tipe: typeForm.tipe, kategori_kas_id: typeForm.kategori_kas_id, is_active: typeForm.is_active }).eq("id", editingType);
+      if (updateError) setError(updateError.message || "Jenis iuran gagal diperbarui.");
+      else { setNotice("Jenis iuran berhasil diperbarui."); setEditingType(null); await load(); }
+    } catch {
+      setError("Koneksi terputus. Perubahan jenis iuran belum dapat dipastikan tersimpan.");
+    } finally { setSaving(false); }
   }
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
@@ -139,6 +142,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
     setSaving(true);
     setError("");
     setNotice("");
+    try {
     const payload = { jenis_iuran_id: form.jenis_iuran_id, nama_periode: form.nama_periode.trim(), tanggal_mulai: form.tanggal_mulai, tanggal_akhir: form.tanggal_akhir, jatuh_tempo: form.jatuh_tempo, nominal: amount, catatan: form.catatan.trim() || null };
     let periodId = selectedPeriod;
     if (periodId) {
@@ -175,8 +179,10 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
     setNotice("Draf periode dan daftar penerima berhasil disimpan.");
     setShowForm(false);
     setSelectedPeriod(periodId);
-    setSaving(false);
     await load();
+    } catch {
+      setError("Koneksi terputus. Draf atau daftar penerima mungkin sudah berubah. Muat ulang periode sebelum mengulangi.");
+    } finally { setSaving(false); }
   }
 
   async function publishPeriod(period: Period) {
@@ -185,25 +191,31 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
     setSaving(true);
     setError("");
     setNotice("");
-    const { error: publishError } = await supabase.rpc("publish_periode_iuran", { p_periode_id: period.id });
-    if (publishError) setError(publishError.message || "Periode gagal diterbitkan.");
-    else {
-      setNotice("Tagihan berhasil diterbitkan. Tagihan dibuat satu kali untuk setiap keluarga penerima.");
-      setSelectedPeriod(null);
-      setSelectedHouseholds([]);
-      await load();
-    }
-    setSaving(false);
+    try {
+      const { error: publishError } = await supabase.rpc("publish_periode_iuran", { p_periode_id: period.id });
+      if (publishError) setError(publishError.message || "Periode gagal diterbitkan.");
+      else {
+        setNotice("Tagihan berhasil diterbitkan. Tagihan dibuat satu kali untuk setiap keluarga penerima.");
+        setSelectedPeriod(null);
+        setSelectedHouseholds([]);
+        await load();
+      }
+    } catch {
+      setError("Koneksi terputus. Status penerbitan belum dapat dipastikan. Muat ulang periode sebelum mencoba lagi.");
+    } finally { setSaving(false); }
   }
 
   async function closePeriod(period: Period) {
     if (!supabase || !publishRoles.includes(role ?? "") || !canApprove) return;
     if (!window.confirm(`Tutup periode “${period.nama_periode}”? Pastikan seluruh proses penagihan periode ini sudah selesai.`)) return;
-    setSaving(true);
-    const { error: closeError } = await supabase.rpc("tutup_periode_iuran", { p_periode_id: period.id });
-    if (closeError) setError(closeError.message || "Periode gagal ditutup.");
-    else { setNotice("Periode berhasil ditutup."); setSelectedPeriod(null); await load(); }
-    setSaving(false);
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const { error: closeError } = await supabase.rpc("tutup_periode_iuran", { p_periode_id: period.id });
+      if (closeError) setError(closeError.message || "Periode gagal ditutup.");
+      else { setNotice("Periode berhasil ditutup."); setSelectedPeriod(null); await load(); }
+    } catch {
+      setError("Koneksi terputus. Status penutupan periode belum dapat dipastikan. Muat ulang sebelum mengulangi.");
+    } finally { setSaving(false); }
   }
 
   const typeName = (id: string) => types.find((item) => item.id === id)?.nama ?? "Jenis iuran";
