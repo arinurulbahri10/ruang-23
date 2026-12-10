@@ -38,21 +38,23 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
     if (!supabase) { setLoading(false); setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi."); return; }
     setLoading(true);
     setError("");
-    const [typeResult, categoryResult, familyResult, periodResult] = await Promise.all([
-      supabase.from("jenis_iuran").select("id,kode,nama,tipe,kategori_kas_id,is_active").order("nama"),
-      supabase.from("kategori_kas").select("id,nama").eq("arah", "income").eq("is_active", true).order("nama"),
-      supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah,status,status_pendataan").eq("status", "active").eq("status_pendataan", "aktif").order("blok").order("nomor_rumah"),
-      supabase.from("periode_iuran").select("id,jenis_iuran_id,nama_periode,tanggal_mulai,tanggal_akhir,jatuh_tempo,nominal,status,catatan,jenis_iuran(nama)").order("created_at", { ascending: false }),
-    ]);
-    const failed = typeResult.error || categoryResult.error || familyResult.error || periodResult.error;
-    if (failed) setError("Data Iuran belum dapat dimuat. Periksa koneksi dan hak akses pengurus.");
-    else {
+    try {
+      const [typeResult, categoryResult, familyResult, periodResult] = await Promise.all([
+        supabase.from("jenis_iuran").select("id,kode,nama,tipe,kategori_kas_id,is_active").order("nama"),
+        supabase.from("kategori_kas").select("id,nama").eq("arah", "income").eq("is_active", true).order("nama"),
+        supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah,status,status_pendataan").eq("status", "active").eq("status_pendataan", "aktif").order("blok").order("nomor_rumah"),
+        supabase.from("periode_iuran").select("id,jenis_iuran_id,nama_periode,tanggal_mulai,tanggal_akhir,jatuh_tempo,nominal,status,catatan,jenis_iuran(nama)").order("created_at", { ascending: false }),
+      ]);
+      const failed = typeResult.error || categoryResult.error || familyResult.error || periodResult.error;
+      if (failed) throw failed;
       setTypes((typeResult.data ?? []) as DuesType[]);
       setCategories((categoryResult.data ?? []) as Category[]);
       setHouseholds((familyResult.data ?? []) as Household[]);
       setPeriods((periodResult.data ?? []) as Period[]);
-    }
-    setLoading(false);
+    } catch {
+      setError("Data Iuran belum dapat dimuat. Periksa koneksi dan hak akses pengurus, lalu coba perbarui.");
+      setTypes([]); setCategories([]); setHouseholds([]); setPeriods([]);
+    } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
