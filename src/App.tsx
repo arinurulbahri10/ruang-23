@@ -75,7 +75,7 @@ function App() {
             <span className="date-label">{currentDate}</span>
             <button className="icon-button" aria-label="Cari"><Search size={18} /></button>
             <button className="icon-button notification-button" aria-label="Notifikasi"><Bell size={18} /><i /></button>
-            <div className="avatar top-avatar">A</div>
+            <button className="avatar top-avatar account-button" title="Keluar dari portal" aria-label="Keluar dari portal" onClick={() => void supabase?.auth.signOut()}>A</button>
           </div>
         </header>
 
@@ -176,3 +176,4 @@ function App() {
 }
 
 export default App
+\n\nexport default function App() {\n  return <SessionGate><Dashboard /></SessionGate>\n}\n
