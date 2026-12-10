@@ -69,13 +69,16 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }, [section, canViewSettings]);
 
   async function loadSettings() {
-    if (!supabase) return;
-    setSectionLoading(true); setSettings(null);
-    const { data, error } = await supabase.from("pengaturan_rt").select("nama_portal,tagline,rt,rw,kelurahan,kecamatan,kabupaten,provinsi,alamat_surat,kontak_rt").eq("singleton", true).maybeSingle();
-    setSectionLoading(false);
-    if (error) { setError("Pengaturan RT belum dapat dibaca. Periksa hak akses."); return; }
-    if (!data) { setError("Data identitas RT belum tersedia. Hubungi Super Admin."); return; }
-    setSettings(data as RTSettings);
+    if (!supabase) { setError("Koneksi database belum tersedia."); return; }
+    setSectionLoading(true); setSettings(null); setError("");
+    try {
+      const { data, error } = await supabase.from("pengaturan_rt").select("nama_portal,tagline,rt,rw,kelurahan,kecamatan,kabupaten,provinsi,alamat_surat,kontak_rt").eq("singleton", true).maybeSingle();
+      if (error) { setError("Pengaturan RT belum dapat dibaca. Periksa hak akses."); return; }
+      if (!data) { setError("Data identitas RT belum tersedia. Hubungi Super Admin."); return; }
+      setSettings(data as RTSettings);
+    } catch {
+      setError("Koneksi terputus saat memuat Pengaturan RT. Silakan coba lagi.");
+    } finally { setSectionLoading(false); }
   }
   async function saveSettings() {
     if (!supabase || !settings || !isSuper || !canEditSettings) return;
@@ -86,12 +89,15 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     else setMessage("Pengaturan RT berhasil disimpan.");
   }
   async function loadOfficers() {
-    if (!supabase) return;
-    setSectionLoading(true); setOfficers([]);
-    const { data, error } = await supabase.from("susunan_pengurus_rt").select("id,kode_jabatan,jabatan,nama_pengurus,urutan,tampil_tanda_tangan,is_active").order("urutan", { ascending: true });
-    setSectionLoading(false);
-    if (error) { setError("Susunan pengurus belum dapat dimuat. Periksa hak akses akun."); return; }
-    setOfficers((data ?? []) as typeof officers);
+    if (!supabase) { setError("Koneksi database belum tersedia."); return; }
+    setSectionLoading(true); setOfficers([]); setError("");
+    try {
+      const { data, error } = await supabase.from("susunan_pengurus_rt").select("id,kode_jabatan,jabatan,nama_pengurus,urutan,tampil_tanda_tangan,is_active").order("urutan", { ascending: true });
+      if (error) { setError("Susunan pengurus belum dapat dimuat. Periksa hak akses akun."); return; }
+      setOfficers((data ?? []) as typeof officers);
+    } catch {
+      setError("Koneksi terputus saat memuat susunan pengurus. Silakan coba lagi.");
+    } finally { setSectionLoading(false); }
   }
   function resetOfficerDraft() {
     setOfficerDraft({ kode_jabatan: "", jabatan: "", nama_pengurus: "", urutan: officers.length + 1, tampil_tanda_tangan: true, is_active: true });
@@ -123,31 +129,39 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function loadAudit() {
     if (!supabase) return;
-    setSectionLoading(true); setAudit([]);
-    const [logs, people] = await Promise.all([
-      supabase.from("audit_logs").select("id,event_key,entity_table,reason,created_at,actor_user_id").order("created_at", { ascending: false }).limit(100),
-      supabase.from("profiles").select("id,display_name"),
-    ]);
-    if (logs.error || people.error) { setSectionLoading(false); setError("Riwayat aktivitas tidak dapat dimuat untuk akun ini."); return; }
-    const names = new Map((people.data ?? []).map((person) => [person.id, person.display_name]));
-    setAudit((logs.data ?? []).map((item) => ({
-      ...item,
-      actor_name: item.actor_user_id ? names.get(item.actor_user_id) ?? null : null,
-    })) as AuditRow[]);
-    setSectionLoading(false);
+    setSectionLoading(true); setAudit([]); setError("");
+    try {
+      const [logs, people] = await Promise.all([
+        supabase.from("audit_logs").select("id,event_key,entity_table,reason,created_at,actor_user_id").order("created_at", { ascending: false }).limit(100),
+        supabase.from("profiles").select("id,display_name"),
+      ]);
+      if (logs.error || people.error) { setError("Riwayat aktivitas tidak dapat dimuat untuk akun ini."); return; }
+      const names = new Map((people.data ?? []).map((person) => [person.id, person.display_name]));
+      setAudit((logs.data ?? []).map((item) => ({
+        ...item,
+        actor_name: item.actor_user_id ? names.get(item.actor_user_id) ?? null : null,
+      })) as AuditRow[]);
+    } catch {
+      setError("Koneksi terputus saat memuat riwayat aktivitas. Silakan coba lagi.");
+    } finally { setSectionLoading(false); }
   }
   async function loadModulePermissions(targetUserId: string) {
     const requestId = ++permissionRequestId.current;
     if (!supabase || !isSuper || !targetUserId) { setModulePermissions([]); setPermissionsLoading(false); return; }
     setPermissionsLoading(true);
     setModulePermissions([]);
-    const db = supabase as any;
-    const { data, error } = await db.from("user_module_permissions").select("module_key,can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export").eq("user_id", targetUserId);
-    if (requestId !== permissionRequestId.current) return;
-    if (error) { setPermissionsLoading(false); setError("Pengaturan izin modul belum dapat dimuat."); return; }
-    const rows = (data ?? []) as unknown as ModulePermission[];
-    setModulePermissions(permissionModules.map((m) => rows.find((r) => r.module_key === m.key) ?? ({ module_key: m.key, can_view: false, can_add: false, can_edit: false, can_delete: false, can_correct: false, can_approve: false, can_export: false })));
-    setPermissionsLoading(false);
+    try {
+      const db = supabase as any;
+      const { data, error } = await db.from("user_module_permissions").select("module_key,can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export").eq("user_id", targetUserId);
+      if (requestId !== permissionRequestId.current) return;
+      if (error) { setError("Pengaturan izin modul belum dapat dimuat."); return; }
+      const rows = (data ?? []) as unknown as ModulePermission[];
+      setModulePermissions(permissionModules.map((m) => rows.find((r) => r.module_key === m.key) ?? ({ module_key: m.key, can_view: false, can_add: false, can_edit: false, can_delete: false, can_correct: false, can_approve: false, can_export: false })));
+    } catch {
+      if (requestId === permissionRequestId.current) setError("Koneksi terputus saat memuat izin modul.");
+    } finally {
+      if (requestId === permissionRequestId.current) setPermissionsLoading(false);
+    }
   }
   async function saveModulePermissions() {
     if (!supabase || !isSuper || !permissionUserId) return;
@@ -162,16 +176,19 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function loadUsers() {
     if (!supabase || !isSuper) return;
-    setSectionLoading(true); setUsers([]);
-    const [p, r] = await Promise.all([
-      supabase.from("profiles").select("id,display_name,is_active").order("created_at", { ascending: true }),
-      supabase.from("user_roles").select("user_id,role"),
-    ]);
-    if (p.error || r.error) { setSectionLoading(false); setError("Daftar pengguna hanya dapat dibaca oleh akun yang berwenang."); return; }
-    const roleMap = new Map<string, AppRole[]>();
-    (r.data ?? []).forEach((x) => roleMap.set(x.user_id, [...(roleMap.get(x.user_id) ?? []), x.role]));
-    setUsers((p.data ?? []).map((x) => ({ ...x, roles: roleMap.get(x.id) ?? [] })));
-    setSectionLoading(false);
+    setSectionLoading(true); setUsers([]); setError("");
+    try {
+      const [p, r] = await Promise.all([
+        supabase.from("profiles").select("id,display_name,is_active").order("created_at", { ascending: true }),
+        supabase.from("user_roles").select("user_id,role"),
+      ]);
+      if (p.error || r.error) { setError("Daftar pengguna hanya dapat dibaca oleh akun yang berwenang."); return; }
+      const roleMap = new Map<string, AppRole[]>();
+      (r.data ?? []).forEach((x) => roleMap.set(x.user_id, [...(roleMap.get(x.user_id) ?? []), x.role]));
+      setUsers((p.data ?? []).map((x) => ({ ...x, roles: roleMap.get(x.id) ?? [] })));
+    } catch {
+      setError("Koneksi terputus saat memuat daftar pengguna. Silakan coba lagi.");
+    } finally { setSectionLoading(false); }
   }
   async function callAdminUserFunction(payload: Record<string, unknown>) {
     if (!supabase || !isSuper) return false;
@@ -238,26 +255,28 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function loadProfile() {
     if (!supabase) return;
-    setSectionLoading(true); setAvatarUrl(""); setAvatarPath(null);
-    const [profileResult, authResult] = await Promise.all([
-      supabase.from("profiles").select("display_name,avatar_path").eq("id", userId).maybeSingle(),
-      supabase.auth.getUser(),
-    ]);
-    if (profileResult.error || authResult.error || !authResult.data.user) {
-      setSectionLoading(false);
-      setError("Profil akun belum dapat dimuat. Periksa sesi dan hak akses akun.");
-      return;
-    }
-    setDisplayName(profileResult.data?.display_name ?? "");
-    setAccountEmail(authResult.data.user.email ?? "");
-    const path = profileResult.data?.avatar_path ?? null;
-    setAvatarPath(path);
-    if (path) {
-      const { data, error: avatarError } = await supabase.storage.from("ruang23-profil").createSignedUrl(path, 3600);
-      if (avatarError) setError("Profil berhasil dimuat, tetapi foto profil belum dapat ditampilkan.");
-      setAvatarUrl(data?.signedUrl ?? "");
-    } else setAvatarUrl("");
-    setSectionLoading(false);
+    setSectionLoading(true); setAvatarUrl(""); setAvatarPath(null); setError("");
+    try {
+      const [profileResult, authResult] = await Promise.all([
+        supabase.from("profiles").select("display_name,avatar_path").eq("id", userId).maybeSingle(),
+        supabase.auth.getUser(),
+      ]);
+      if (profileResult.error || authResult.error || !authResult.data.user) {
+        setError("Profil akun belum dapat dimuat. Periksa sesi dan hak akses akun.");
+        return;
+      }
+      setDisplayName(profileResult.data?.display_name ?? "");
+      setAccountEmail(authResult.data.user.email ?? "");
+      const path = profileResult.data?.avatar_path ?? null;
+      setAvatarPath(path);
+      if (path) {
+        const { data, error: avatarError } = await supabase.storage.from("ruang23-profil").createSignedUrl(path, 3600);
+        if (avatarError) setError("Profil berhasil dimuat, tetapi foto profil belum dapat ditampilkan.");
+        setAvatarUrl(data?.signedUrl ?? "");
+      } else setAvatarUrl("");
+    } catch {
+      setError("Koneksi terputus saat memuat profil. Silakan coba lagi.");
+    } finally { setSectionLoading(false); }
   }
   async function uploadAvatar(file: File) {
     if (!supabase) return;
