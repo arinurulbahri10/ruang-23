@@ -347,3 +347,28 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .archive-file-info strong{overflow-wrap:anywhere;color:var(--navy);font-size:12px}
 .archive-file-info small{color:var(--muted);font-size:10px;line-height:1.4}
 @media(max-width:520px){.archive-toolbar{align-items:stretch}.archive-toolbar label{flex:1}.archive-toolbar select{width:100%;min-width:0}.archive-row{gap:8px}.archive-file-info strong{font-size:11px}}
+
+/* Invitation generator */
+.invitation-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.invitation-form{display:grid;gap:12px;margin-top:0}
+.invitation-form>label{display:grid;gap:6px;color:#334155;font-size:11px;font-weight:700}
+.invitation-form input,.invitation-form textarea{width:100%;min-height:42px;padding:10px 11px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#0f172a;font:inherit;font-size:12px}
+.invitation-form textarea{resize:vertical;line-height:1.6}
+.invitation-form .form-grid{margin:0}
+.invitation-preview{padding:16px;border:1px solid var(--line);border-radius:16px;background:#eaf0f8}
+.invitation-paper{min-height:560px;padding:30px 25px;background:#fff;box-shadow:0 4px 20px rgb(15 23 42 / 7%);color:#1e293b;font-family:Georgia,serif;font-size:12px;line-height:1.65}
+.invitation-paper header{text-align:center}
+.invitation-paper header strong{font-size:10px;letter-spacing:.08em}
+.invitation-paper header h3{margin:5px 0;color:#172554;font-family:inherit;font-size:19px}
+.invitation-paper header small{color:#64748b;font-size:10px}
+.invitation-paper hr{height:3px;margin:15px 0 22px;border:0;background:#172554}
+.invitation-paper h4{text-align:center;font-size:14px;letter-spacing:.08em}
+.invitation-paper p{margin:12px 0}
+.invitation-paper dl{display:grid;gap:6px;margin:16px 0 18px}
+.invitation-paper dl>div{display:grid;grid-template-columns:100px 1fr;gap:8px}
+.invitation-paper dt{font-weight:700}
+.invitation-paper dd{margin:0}
+.invitation-body{white-space:pre-line}
+.invitation-sign{display:grid;justify-items:start;gap:4px;margin:35px 0 0 52%;font-size:11px}
+.invitation-sign b{margin-top:42px;text-decoration:underline}
+@media(max-width:760px){.invitation-layout{grid-template-columns:1fr}.invitation-preview{padding:10px}.invitation-paper{min-height:0;padding:22px 17px}.invitation-form .form-actions{display:grid;grid-template-columns:1fr}.invitation-form .form-actions button{width:100%}}
