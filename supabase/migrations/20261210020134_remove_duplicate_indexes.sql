@@ -1,0 +1,5 @@
+drop index if exists public.idx_fk_anggota_keluarga_anggota_keluarga_keluarga_id_fkey;
+drop index if exists public.idx_fk_pembayaran_iuran_pembayaran_iuran_akun_kas_id_fkey;
+drop index if exists public.idx_fk_periode_iuran_periode_iuran_jenis_iuran_id_fkey;
+drop index if exists public.idx_fk_tagihan_iuran_tagihan_iuran_periode_iuran_id_fkey;
+drop index if exists public.idx_fk_transaksi_kas_transaksi_kas_akun_kas_id_fkey;
