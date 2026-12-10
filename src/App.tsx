@@ -4,6 +4,7 @@ import type { Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import KeluargaPage from "./pages/KeluargaPage";
 import IuranPage from "./pages/IuranPage";
+import PembayaranPage from "./pages/PembayaranPage";
 
 const modules = [
   { title: "Keluarga", description: "Data kepala keluarga, blok, nomor rumah, dan status hunian" },
@@ -157,10 +158,10 @@ export default function App() {
     );
   }
 
-  if (activeModule === "Keluarga" || activeModule === "Iuran") {
+  if (activeModule === "Keluarga" || activeModule === "Iuran" || activeModule === "Pembayaran") {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
     if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
-    return <main className="app-shell">{activeModule === "Keluarga" ? <KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : <IuranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />}</main>;
+    return <main className="app-shell">{activeModule === "Keluarga" ? <KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : {activeModule === "Iuran" ? <IuranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : <PembayaranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />}}</main>;
   }
 
   return (
@@ -184,11 +185,11 @@ export default function App() {
         </div>
         <div className="module-grid">
           {modules.map((module, index) => (
-            <button className="module-card module-action" type="button" key={module.title} onClick={() => module.title === "Keluarga" || module.title === "Iuran" ? setActiveModule(module.title) : setNotice(`${module.title} sedang disiapkan dan belum dibuka.`)}>
+            <button className="module-card module-action" type="button" key={module.title} onClick={() => module.title === "Keluarga" || module.title === "Iuran" || module.title === "Pembayaran" ? setActiveModule(module.title) : setNotice(`${module.title} sedang disiapkan dan belum dibuka.`)}>
               <span className="module-index">{String(index + 1).padStart(2, "0")}</span>
               <h3>{module.title}</h3>
               <p>{module.description}</p>
-              <span className="module-status">{module.title === "Keluarga" || module.title === "Iuran" ? "Buka modul" : "Tahap pembangunan"}</span>
+              <span className="module-status">{module.title === "Keluarga" || module.title === "Iuran" || module.title === "Pembayaran" ? "Buka modul" : "Tahap pembangunan"}</span>
             </button>
           ))}
         </div>
