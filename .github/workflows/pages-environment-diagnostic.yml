@@ -1,0 +1,28 @@
+name: Pages Environment Diagnostic (RUANG 23)
+
+on:
+  push:
+    branches:
+      - "diagnostic/runner-test"
+    paths:
+      - ".github/workflows/pages-environment-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  pages-environment-check:
+    name: Check Pages permissions and environment
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    timeout-minutes: 5
+    steps:
+      - name: Confirm environment runner allocation
+        run: |
+          echo "GitHub Pages environment job started."
+          echo "Runner OS: $RUNNER_OS"
+          echo "GitHub Pages permission-scoped runner allocation succeeded."
