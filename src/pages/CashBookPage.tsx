@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Plus, RefreshCw, Search, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Plus, Search, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type Account={id:string;kantong_dana_id:string;kanal:'tunai'|'bank';nama_tampilan:string}
