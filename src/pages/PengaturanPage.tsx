@@ -7,10 +7,11 @@ type AuditRow = { id: string; event_key: string; entity_table: string; reason: s
 
 const sections = [
   { id: "rt", title: "Pengaturan RT", desc: "Identitas portal, wilayah, alamat surat, dan kontak RT.", icon: "01" },
-  { id: "users", title: "Pengguna & Hak Akses", desc: "Daftar akun pengurus, peran, dan status akses.", icon: "02" },
-  { id: "audit", title: "Riwayat Aktivitas", desc: "Jejak perubahan administrasi dan aktivitas sistem.", icon: "03" },
-  { id: "profile", title: "Profil & Keamanan", desc: "Informasi akun dan penggantian kata sandi.", icon: "04" },
-  { id: "appearance", title: "Pengaturan Tampilan", desc: "Tema, ukuran teks, dan warna aksen.", icon: "05" },
+  { id: "officers", title: "Susunan Pengurus", desc: "Kelola nama, jabatan, urutan, dan tanda tangan pengurus RT.", icon: "02" },
+  { id: "users", title: "Pengguna & Hak Akses", desc: "Daftar akun pengurus, peran, dan status akses.", icon: "03" },
+  { id: "audit", title: "Riwayat Aktivitas", desc: "Jejak perubahan administrasi dan aktivitas sistem.", icon: "04" },
+  { id: "profile", title: "Profil & Keamanan", desc: "Informasi akun dan penggantian kata sandi.", icon: "05" },
+  { id: "appearance", title: "Pengaturan Tampilan", desc: "Tema, ukuran teks, dan warna aksen.", icon: "06" },
 ] as const;
 
 export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpenAppearance }: Props) {
@@ -18,6 +19,8 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const [settings, setSettings] = useState<RTSettings | null>(null);
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [users, setUsers] = useState<{ id: string; display_name: string | null; is_active: boolean; role: string | null }[]>([]);
+  const [officers, setOfficers] = useState<{ id: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }[]>([]);
+  const [officerDraft, setOfficerDraft] = useState<{ id?: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }>({ kode_jabatan: "", jabatan: "", nama_pengurus: "", urutan: 1, tampil_tanda_tangan: true, is_active: true });
   const [displayName, setDisplayName] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,6 +31,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   useEffect(() => {
     if (!supabase) return;
     if (section === "rt") void loadSettings();
+    if (section === "officers") void loadOfficers();
     if (section === "audit") void loadAudit();
     if (section === "users") void loadUsers();
     if (section === "profile") void loadProfile();
@@ -46,6 +50,39 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     setBusy(false);
     if (error) setError("Perubahan belum tersimpan. Pastikan akun memiliki hak Super Admin.");
     else setMessage("Pengaturan RT berhasil disimpan.");
+  }
+  async function loadOfficers() {
+    if (!supabase) return;
+    const { data, error } = await supabase.from("susunan_pengurus_rt").select("id,kode_jabatan,jabatan,nama_pengurus,urutan,tampil_tanda_tangan,is_active").order("urutan", { ascending: true });
+    if (error) { setError("Susunan pengurus belum dapat dimuat. Periksa hak akses akun."); return; }
+    setOfficers((data ?? []) as typeof officers);
+  }
+  function resetOfficerDraft() {
+    setOfficerDraft({ kode_jabatan: "", jabatan: "", nama_pengurus: "", urutan: officers.length + 1, tampil_tanda_tangan: true, is_active: true });
+  }
+  async function saveOfficer() {
+    if (!supabase || !(isSuper || role === "sekretaris")) return;
+    if (!officerDraft.kode_jabatan.trim() || !officerDraft.jabatan.trim() || !officerDraft.nama_pengurus.trim()) {
+      setError("Kode jabatan, jabatan, dan nama pengurus wajib diisi."); return;
+    }
+    setBusy(true); setError(""); setMessage("");
+    const payload = {
+      kode_jabatan: officerDraft.kode_jabatan.trim().toUpperCase(),
+      jabatan: officerDraft.jabatan.trim(),
+      nama_pengurus: officerDraft.nama_pengurus.trim(),
+      urutan: Math.max(1, Number(officerDraft.urutan) || 1),
+      tampil_tanda_tangan: officerDraft.tampil_tanda_tangan,
+      is_active: officerDraft.is_active,
+      updated_by: userId,
+    };
+    const result = officerDraft.id
+      ? await supabase.from("susunan_pengurus_rt").update(payload).eq("id", officerDraft.id)
+      : await supabase.from("susunan_pengurus_rt").insert({ ...payload, created_by: userId });
+    setBusy(false);
+    if (result.error) { setError("Data pengurus belum tersimpan. Periksa kembali hak akses dan isian."); return; }
+    setMessage("Susunan pengurus berhasil disimpan.");
+    resetOfficerDraft();
+    await loadOfficers();
   }
   async function loadAudit() {
     if (!supabase) return;
@@ -98,6 +135,23 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       </div> : <p className="muted">Memuat pengaturan RT…</p>}
       {isSuper && <div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !settings} onClick={() => void saveSettings()}>{busy ? "Menyimpan…" : "Simpan Pengaturan RT"}</button></div>}
       <p className="small-note">Susunan nama dan jabatan pengurus tetap dikelola pada data pengurus yang sudah tersedia; perubahan struktur database tidak dilakukan dari halaman ini.</p>
+    </section>}
+    {section === "officers" && <section className="settings-card">
+      {(isSuper || role === "sekretaris") ? <>
+        <h3>{officerDraft.id ? "Ubah Pengurus" : "Tambah Pengurus"}</h3>
+        <div className="settings-form-grid">
+          <label className="settings-field"><span>Kode jabatan</span><input value={officerDraft.kode_jabatan} onChange={(e) => setOfficerDraft((v) => ({ ...v, kode_jabatan: e.target.value }))} placeholder="KETUA_RT" /></label>
+          <label className="settings-field"><span>Nama jabatan</span><input value={officerDraft.jabatan} onChange={(e) => setOfficerDraft((v) => ({ ...v, jabatan: e.target.value }))} placeholder="Ketua RT" /></label>
+          <label className="settings-field"><span>Nama pengurus</span><input value={officerDraft.nama_pengurus} onChange={(e) => setOfficerDraft((v) => ({ ...v, nama_pengurus: e.target.value }))} placeholder="Nama lengkap" /></label>
+          <label className="settings-field"><span>Urutan tampil</span><input type="number" min="1" value={officerDraft.urutan} onChange={(e) => setOfficerDraft((v) => ({ ...v, urutan: Number(e.target.value) }))} /></label>
+          <label className="settings-field settings-check"><span><input type="checkbox" checked={officerDraft.tampil_tanda_tangan} onChange={(e) => setOfficerDraft((v) => ({ ...v, tampil_tanda_tangan: e.target.checked }))} /> Tampilkan area tanda tangan</span></label>
+          <label className="settings-field settings-check"><span><input type="checkbox" checked={officerDraft.is_active} onChange={(e) => setOfficerDraft((v) => ({ ...v, is_active: e.target.checked }))} /> Pengurus aktif</span></label>
+        </div>
+        <div className="settings-actions"><button className="primary-button" type="button" disabled={busy} onClick={() => void saveOfficer()}>{busy ? "Menyimpan…" : officerDraft.id ? "Simpan Perubahan" : "Tambah Pengurus"}</button>{officerDraft.id && <button className="secondary-button" type="button" onClick={resetOfficerDraft}>Batal</button>}</div>
+      </> : <p className="small-note">Hanya Super Admin dan Sekretaris yang dapat mengubah susunan pengurus.</p>}
+      <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>Urutan</th><th>Jabatan</th><th>Nama</th><th>Status</th><th></th></tr></thead><tbody>{officers.map((o) => <tr key={o.id}><td>{o.urutan}</td><td>{o.jabatan}<small>{o.kode_jabatan}</small></td><td>{o.nama_pengurus}</td><td>{o.is_active ? "Aktif" : "Nonaktif"}</td><td>{(isSuper || role === "sekretaris") && <button className="text-button" type="button" onClick={() => setOfficerDraft({ ...o })}>Ubah</button>}</td></tr>)}</tbody></table></div>
+      {!officers.length && <p className="muted">Belum ada susunan pengurus yang tercatat.</p>}
+      <p className="small-note">Data ini digunakan sebagai referensi nama dan jabatan pada dokumen resmi. Penghapusan tidak disediakan agar riwayat dokumen tetap aman; nonaktifkan pengurus yang sudah tidak menjabat.</p>
     </section>}
     {section === "users" && <section className="settings-card">
       {!isSuper && <p className="small-note">Daftar akun hanya dapat dibaca sesuai kebijakan akses database.</p>}
