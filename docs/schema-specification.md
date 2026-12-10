@@ -48,6 +48,7 @@ Status: implementation specification draft. This file must be reconciled with th
 ### anggota_keluarga
 - id UUID primary key; keluarga_id UUID references keluarga ON DELETE RESTRICT.
 - nama text not null; hubungan text not null.
+- This child table stores household members other than the head; the head's name is stored once in keluarga.kepala_keluarga.
 - catatan text nullable; is_active boolean default true.
 - created_by, updated_by, created_at, updated_at.
 - Do not add NIK, government KK number, or unnecessary sensitive identity fields.
