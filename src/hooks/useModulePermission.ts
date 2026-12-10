@@ -56,7 +56,7 @@ export function useModulePermission(moduleKey: string, userId: string, isSuperAd
       .eq("user_id", userId)
       .eq("module_key", moduleKey)
       .maybeSingle()
-      .then(({ data, error }) => {
+      .then(({ data, error }: { data: ModulePermission | null; error: unknown }) => {
         if (!active) return;
         setPermission(error || !data ? denied : data as ModulePermission);
         setLoading(false);
