@@ -13,7 +13,7 @@ const modules = [
   { title: "Arsip", description: "Dokumen RT dan undangan kegiatan" },
 ];
 
-type ProfileSummary = { display_name: string | null; role: string | null };
+type ProfileSummary = { display_name: string | null; role: string | null; is_active: boolean };
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -62,18 +62,20 @@ export default function App() {
     let alive = true;
     const loadProfile = async () => {
       const [profileResult, roleResult] = await Promise.all([
-        client.from("profiles").select("display_name").eq("id", session.user.id).maybeSingle(),
+        client.from("profiles").select("display_name,is_active").eq("id", session.user.id).maybeSingle(),
         client.from("user_roles").select("role").eq("user_id", session.user.id).maybeSingle(),
       ]);
 
       if (!alive) return;
-      if (profileResult.error || roleResult.error) {
-        setError("Akun berhasil masuk, tetapi profil atau perannya belum dapat dibaca. Periksa kebijakan akses.");
+      if (profileResult.error || roleResult.error || !profileResult.data) {
+        setError("Profil atau peran akun belum dapat dibaca. Hubungi Super Admin untuk pemeriksaan akses.");
+        setProfile({ display_name: session.user.email ?? "Pengurus", role: null, is_active: false });
         return;
       }
       setProfile({
-        display_name: profileResult.data?.display_name ?? session.user.email ?? "Pengurus",
+        display_name: profileResult.data.display_name ?? session.user.email ?? "Pengurus",
         role: roleResult.data?.role ?? null,
+        is_active: profileResult.data.is_active,
       });
     };
 
@@ -156,6 +158,7 @@ export default function App() {
 
   if (activeModule === "Keluarga") {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
+    if (!profile.is_active) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>Akun belum aktif.</h2><p className="muted">Akun ini tidak memiliki akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
     return <main className="app-shell"><KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /></main>;
   }
 
