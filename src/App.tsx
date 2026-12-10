@@ -5,6 +5,7 @@ import HouseholdsPage from './pages/HouseholdsPage'
 import DuesPage from './pages/DuesPage'
 import PaymentsPage from './pages/PaymentsPage'
 import CashBookPage from './pages/CashBookPage'
+import ReportsPage from './pages/ReportsPage'
 import {
   ArrowDownLeft, ArrowUpRight, Bell, BookOpen, CalendarDays, ChevronRight,
   CircleHelp, Eye, EyeOff, FileText, LayoutDashboard, LogOut, MoreHorizontal, Plus,
@@ -161,7 +162,7 @@ function Dashboard() {
         </header>
 
         <div className="page-wrap">
-          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Buku Kas' ? <CashBookPage /> : currentPage === 'Beranda' ? <>
+          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Buku Kas' ? <CashBookPage /> : currentPage === 'Laporan' ? <ReportsPage /> : currentPage === 'Beranda' ? <>
           <section className="welcome-row">
             <div>
               <p className="eyebrow">RT 02 · RW 03</p>
