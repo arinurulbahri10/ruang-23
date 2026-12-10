@@ -48,7 +48,7 @@ Four independent fund pockets:
 
 Each pocket tracks balances separately by cash and bank/QRIS channel. Every transaction records transaction date, amount, direction, category, fund pocket, payment channel/account, description, and the authenticated user who entered it. Evidence attachments are out of scope for the initial release.
 
-Balance rule: ending balance = opening balance + income - expense. Opening balances must be initialized explicitly and remain auditable. Transfers between pockets/accounts should be represented as linked paired entries or a dedicated transfer operation, never counted as income/expense twice.
+Saldo di dashboard dan Buku Kas disembunyikan secara default dan hanya ditampilkan setelah pengguna menekan kontrol ikon mata.\n\nBalance rule: ending balance = opening balance + income - expense. Opening balances must be initialized explicitly and remain auditable. Transfers between pockets/accounts should be represented as linked paired entries or a dedicated transfer operation, never counted as income/expense twice.
 
 ## Roles and authorization
 Roles: super_admin, ketua_rt, bendahara, sekretaris, admin/petugas. Define a permission matrix before implementing policies. Authorization must come from protected database role records / trusted app metadata, never user-editable user metadata. No client-side role check is the security boundary.
