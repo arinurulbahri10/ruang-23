@@ -35,13 +35,15 @@
 - [x] Add opening-balance maker-checker and financial reversal approval RPCs.
 - [x] Add database guards against insufficient cash and concurrent outflows.
 - [x] Verify Supabase security, performance, and health checks at warning severity (all complete; no findings).
-- [ ] Reconcile every applied database migration into the repository migration directory; do not treat the current Git migration folder as a complete schema source yet.
-- [ ] Run authenticated end-to-end financial tests using dedicated test users before production data.
+- [ ] Reconcile all earlier applied database migrations into exact, timestamp-matched SQL source files. The two newest migrations (dashboard summary and household alignment) are now recorded; older historical migrations still need source reconciliation.
+- [ ] Run authenticated end-to-end financial tests using dedicated test users before production data; no real staff user is provisioned yet.
 
 ## Stage 4 — Functional modules
-- [ ] Household data.
-- [ ] Dues periods, recipient snapshots, bills, and payments.
-- [ ] Four cash pockets with cash/bank balances.
+- [x] Household schema supports head of household, member count, Tetap/Kontrak occupancy, and Aktif/Pindah/Nonaktif lifecycle.
+- [x] Initial household list, search, and create form connected to Supabase.
+- [x] Dashboard connected to live financial, household, dues, and archive summaries.
+- [ ] Dues periods, recipient snapshots, bills, and payments UI.
+- [ ] Four cash pockets with cash/bank balances UI.
 - [ ] Financial reports.
 - [ ] Document archive and invitation generator.
 - [ ] Announcements, officers, and settings.
