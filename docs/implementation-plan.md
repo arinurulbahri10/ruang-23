@@ -13,16 +13,16 @@
 - [x] Draft entity relationship model and data dictionary (review gate remains).
 - [x] Draft role-permission matrix (review gate remains).
 - [x] Draft financial invariants, transaction correction/reversal rules, and audit events.
-- [x] Draft table-level RLS policy matrix; full schema review remains a gate before production DDL.
+- [x] Draft table-level RLS policy matrix.\n- [x] Draft full table/column/constraint specification; SQL review remains a gate before production DDL.
 
 ## Stage 2 — Application foundation
 - [x] Create React + TypeScript + Vite app shell.
 - [x] Establish responsive navigation and visual tokens.
 - [x] Add Supabase client using Vite environment variables and publishable key only.
 - [x] Add staff-only email/password login and session gate; public registration is not exposed.
-- [ ] Configure project URL and publishable key in deployment environment; create first staff account through Supabase Auth.
+- [x] Connect the browser client to the RUANG-23 project with its publishable key (safe for browser use).\n- [ ] Create the first staff account through Supabase Auth and assign the initial super_admin role after schema setup.
 - [x] Verify CI TypeScript check and Vite production build successfully.
-- [ ] Commit generated npm lockfile and switch routine CI to reproducible npm ci.
+- [x] Commit generated npm lockfile and switch routine CI to reproducible npm ci.
 
 ## Stage 3 — Database and authorization
 - [ ] Create versioned SQL migration(s) only after Stage 1 review.
