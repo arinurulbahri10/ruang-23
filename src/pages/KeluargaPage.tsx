@@ -127,60 +127,61 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
       return;
     }
 
-    const { data: sameHouseholds, error: duplicateError } = await supabase
-      .from("keluarga")
-      .select("id,kepala_keluarga,blok")
-      .eq("nomor_rumah", houseNumber);
-
-    if (duplicateError) {
-      setError("Pemeriksaan data ganda gagal. Data belum disimpan.");
+    try {
+      const { data: sameHouseholds, error: duplicateError } = await supabase
+        .from("keluarga")
+        .select("id,kepala_keluarga,blok")
+        .eq("nomor_rumah", houseNumber);
+  
+      if (duplicateError) {
+        setError("Pemeriksaan data ganda gagal. Data belum disimpan.");
+        return;
+      }
+      if ((sameHouseholds ?? []).some((row) =>
+        row.id !== editingId &&
+        row.kepala_keluarga.trim().toLocaleLowerCase("id") === name.toLocaleLowerCase("id") &&
+        row.blok.trim().toUpperCase() === block
+      )) {
+        setError("Data dengan nama kepala keluarga, blok, dan nomor rumah yang sama sudah ada.");
+        return;
+      }
+  
+      const payload = {
+        kepala_keluarga: name,
+        blok: block,
+        nomor_rumah: houseNumber,
+        jumlah_anggota: memberCount,
+        status_hunian: form.status_hunian,
+        status_pendataan: form.status_pendataan,
+        no_hp: form.no_hp.trim() || null,
+      };
+  
+      const result = editingId
+        ? await supabase.from("keluarga").update(payload).eq("id", editingId).select("id").maybeSingle()
+        : await supabase.from("keluarga").insert(payload).select("id").single();
+  
+      if (result.error) {
+        setError(result.error.code === "23505"
+          ? "Data keluarga dengan nama, blok, dan nomor rumah tersebut sudah terdaftar."
+          : "Data keluarga gagal disimpan. Periksa hak akses dan validasi database.");
+        return;
+      }
+  
+      if (!result.data?.id) {
+        setError("Tidak ada data yang berubah. Periksa kembali hak akses akun.");
+        return;
+      }
+  
+      setNotice(editingId ? "Data keluarga berhasil diperbarui." : "Data keluarga berhasil ditambahkan.");
+      setShowForm(false);
+      setEditingId(null);
+      setForm(emptyForm);
+  
+    } catch {
+      setError("Koneksi terputus. Data keluarga belum dapat dipastikan tersimpan. Muat ulang daftar sebelum mencoba lagi.");
+    } finally {
       setSaving(false);
-      return;
     }
-    if ((sameHouseholds ?? []).some((row) =>
-      row.id !== editingId &&
-      row.kepala_keluarga.trim().toLocaleLowerCase("id") === name.toLocaleLowerCase("id") &&
-      row.blok.trim().toUpperCase() === block
-    )) {
-      setError("Data dengan nama kepala keluarga, blok, dan nomor rumah yang sama sudah ada.");
-      setSaving(false);
-      return;
-    }
-
-    const payload = {
-      kepala_keluarga: name,
-      blok: block,
-      nomor_rumah: houseNumber,
-      jumlah_anggota: memberCount,
-      status_hunian: form.status_hunian,
-      status_pendataan: form.status_pendataan,
-      no_hp: form.no_hp.trim() || null,
-    };
-
-    const result = editingId
-      ? await supabase.from("keluarga").update(payload).eq("id", editingId).select("id").maybeSingle()
-      : await supabase.from("keluarga").insert(payload).select("id").single();
-
-    if (result.error) {
-      setError(result.error.code === "23505"
-        ? "Data keluarga dengan nama, blok, dan nomor rumah tersebut sudah terdaftar."
-        : "Data keluarga gagal disimpan. Periksa hak akses dan validasi database.");
-      setSaving(false);
-      return;
-    }
-
-    if (!result.data?.id) {
-      setError("Tidak ada data yang berubah. Periksa kembali hak akses akun.");
-      setSaving(false);
-      return;
-    }
-
-    setNotice(editingId ? "Data keluarga berhasil diperbarui." : "Data keluarga berhasil ditambahkan.");
-    setShowForm(false);
-    setEditingId(null);
-    setForm(emptyForm);
-    setSaving(false);
-    await loadFamilies();
   }
 
   return (
