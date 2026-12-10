@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
+import { useModulePermission } from "../hooks/useModulePermission";
 
 type FamilyRow = {
   id: string;
@@ -34,9 +35,9 @@ const emptyForm: FamilyForm = {
   no_hp: "",
 };
 
-const canManage = ["super_admin", "ketua_rt", "sekretaris", "admin_petugas"];
 
-export default function KeluargaPage({ role, onBack, onSignOut }: { role: string | null; onBack: () => void; onSignOut: () => void }) {
+
+export default function KeluargaPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {\n  const { can_view: canView, can_add: canAdd, can_edit: canEdit, permissionLoading } = useModulePermission("keluarga", userId, role === "super_admin");
   const [families, setFamilies] = useState<FamilyRow[]>([]);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<FamilyForm>(emptyForm);
@@ -97,7 +98,7 @@ export default function KeluargaPage({ role, onBack, onSignOut }: { role: string
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !canManage.includes(role ?? "")) return;
+    if (!supabase || !(editingId ? canEdit : canAdd)) return;
     setSaving(true);
     setError("");
     setNotice("");
@@ -171,7 +172,7 @@ export default function KeluargaPage({ role, onBack, onSignOut }: { role: string
 
   return (
     <section className="page-section">
-      {!canManage.includes(role ?? "") && <p className="alert error" role="alert">Akun ini belum memiliki hak akses untuk modul Keluarga. Hubungi Super Admin.</p>}
+      {!permissionLoading && !canView && <p className="alert error" role="alert">Anda belum memiliki izin melihat modul Keluarga.</p>}
       <div className="page-heading">
         <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
         <p className="eyebrow">DATA WARGA</p>
@@ -189,7 +190,7 @@ export default function KeluargaPage({ role, onBack, onSignOut }: { role: string
 
       <div className="family-toolbar">
         <input aria-label="Cari keluarga" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, blok, nomor rumah…" />
-        {canManage.includes(role ?? "") && <button className="primary-button" type="button" onClick={startCreate}>+ Tambah keluarga</button>}
+        {canAdd && <button className="primary-button" type="button" onClick={startCreate}>+ Tambah keluarga</button>}
       </div>
 
       {error && <p className="alert error" role="alert">{error}</p>}
@@ -222,7 +223,7 @@ export default function KeluargaPage({ role, onBack, onSignOut }: { role: string
               <span>Blok {family.blok} · No. {family.nomor_rumah} · {family.jumlah_anggota} anggota</span>
               <span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan}</span>
             </div>
-            {canManage.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(family)}>Ubah</button>}
+            {canEdit && <button className="text-button" type="button" onClick={() => startEdit(family)}>Ubah</button>}
           </article>
         ))}
       </div>
