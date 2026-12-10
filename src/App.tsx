@@ -29,9 +29,9 @@ const navigation = [
 
 const funds = [
   { name: 'Dana Iuran Warga', amount: '—', tone: 'blue', mark: 'IW' },
-  { name: 'Dana Iuran Warung', amount: 'Rp 0', tone: 'violet', mark: 'IW' },
-  { name: 'Dana Operasional', amount: 'Rp 0', tone: 'amber', mark: 'OP' },
-  { name: 'Dana Sosial', amount: 'Rp 0', tone: 'green', mark: 'SO' },
+  { name: 'Dana Iuran Warung', amount: '—', tone: 'violet', mark: 'IW' },
+  { name: 'Dana Operasional', amount: '—', tone: 'amber', mark: 'OP' },
+  { name: 'Dana Sosial', amount: '—', tone: 'green', mark: 'SO' },
 ]
 
 function App() {
@@ -107,7 +107,7 @@ function App() {
               </div>
               <div className="balance-stat expense">
                 <ArrowUpRight size={16} />
-                <div><small>Total Pengeluaran</small><strong>Rp 0</strong></div>
+                <div><small>Total Pengeluaran</small><strong>—</strong></div>
               </div>
             </div>
           </section>
