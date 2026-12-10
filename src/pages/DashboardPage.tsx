@@ -24,42 +24,55 @@ export default function DashboardPage({ displayName, avatarUrl, role, notice, on
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    if (!supabase) { setLoading(false); return; }
-    setLoading(true); setError("");
-    const start = monthStart();
-    const [families, bills, transactions, accounts, pocketSummary] = await Promise.all([
-      supabase.from("keluarga").select("id,status_pendataan"),
-      supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar"),
-      supabase.from("v_buku_kas").select("tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start),
-      supabase.from("akun_kas").select("id").eq("is_active", true),
-      supabase.from("v_ringkasan_kantong_dana").select("kantong_dana_id,kode,nama,saldo_akhir"),
-    ]);
-    const failed = families.error || bills.error || transactions.error || accounts.error || pocketSummary.error;
-    if (failed) {
-      setError("Sebagian ringkasan belum dapat dimuat. Periksa koneksi atau hak akses akun.");
-      setLoading(false); return;
+    if (!supabase) {
+      setSummary(empty);
+      setPockets([]);
+      setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi.");
+      setLoading(false);
+      return;
     }
-    const familyRows = families.data ?? [];
-    const billRows = bills.data ?? [];
-    const txRows = transactions.data ?? [];
-    setPockets((pocketSummary.data ?? []).filter((p) => ["DANA-IURAN-WARGA", "DANA-IURAN-WARUNG", "DANA-OPERASIONAL", "DANA-SOSIAL"].includes(p.kode ?? "")) as PocketSummary[]);
-    let balance: number | null = null;
-    const accountIds = (accounts.data ?? []).map((a) => a.id);
-    if (accountIds.length) {
-      const balanceResult = await supabase.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir").in("akun_kas_id", accountIds);
-      if (!balanceResult.error) balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
+    setLoading(true);
+    setError("");
+    try {
+      const start = monthStart();
+      const [families, bills, transactions, accounts, pocketSummary] = await Promise.all([
+        supabase.from("keluarga").select("id,status_pendataan"),
+        supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar"),
+        supabase.from("v_buku_kas").select("tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start),
+        supabase.from("akun_kas").select("id").eq("is_active", true),
+        supabase.from("v_ringkasan_kantong_dana").select("kantong_dana_id,kode,nama,saldo_akhir"),
+      ]);
+      const failed = families.error || bills.error || transactions.error || accounts.error || pocketSummary.error;
+      if (failed) throw failed;
+
+      const familyRows = families.data ?? [];
+      const billRows = bills.data ?? [];
+      const txRows = transactions.data ?? [];
+      setPockets((pocketSummary.data ?? []).filter((p) => ["DANA-IURAN-WARGA", "DANA-IURAN-WARUNG", "DANA-OPERASIONAL", "DANA-SOSIAL"].includes(p.kode ?? "")) as PocketSummary[]);
+      let balance: number | null = null;
+      const accountIds = (accounts.data ?? []).map((a) => a.id);
+      if (accountIds.length) {
+        const balanceResult = await supabase.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir").in("akun_kas_id", accountIds);
+        if (balanceResult.error) throw balanceResult.error;
+        balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
+      }
+      setSummary({
+        families: familyRows.length,
+        activeFamilies: familyRows.filter((row) => row.status_pendataan === "aktif").length,
+        bills: billRows.length,
+        outstanding: billRows.filter((row) => Number(row.sisa_tagihan ?? 0) > 0).length,
+        paid: billRows.reduce((sum, row) => sum + Number(row.total_dibayar ?? 0), 0),
+        income: txRows.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
+        expense: txRows.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
+        balance,
+      });
+    } catch {
+      setSummary(empty);
+      setPockets([]);
+      setError("Ringkasan belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba perbarui.");
+    } finally {
+      setLoading(false);
     }
-    setSummary({
-      families: familyRows.length,
-      activeFamilies: familyRows.filter((row) => row.status_pendataan === "aktif").length,
-      bills: billRows.length,
-      outstanding: billRows.filter((row) => Number(row.sisa_tagihan ?? 0) > 0).length,
-      paid: billRows.reduce((sum, row) => sum + Number(row.total_dibayar ?? 0), 0),
-      income: txRows.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
-      expense: txRows.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
-      balance,
-    });
-    setLoading(false);
   }, []);
 
   useEffect(() => { void load(); }, [load]);
