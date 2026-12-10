@@ -372,3 +372,83 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .invitation-sign{display:grid;justify-items:start;gap:4px;margin:35px 0 0 52%;font-size:11px}
 .invitation-sign b{margin-top:42px;text-decoration:underline}
 @media(max-width:760px){.invitation-layout{grid-template-columns:1fr}.invitation-preview{padding:10px}.invitation-paper{min-height:0;padding:22px 17px}.invitation-form .form-actions{display:grid;grid-template-columns:1fr}.invitation-form .form-actions button{width:100%}}
+
+
+/* Formal A4 financial report: document-first layout */
+.report-paper{
+  max-width:794px;
+  padding:42px 48px;
+  border:1px solid #dbe2ea;
+  border-radius:2px;
+  box-shadow:0 8px 28px rgb(15 23 42 / 5%);
+  color:#172033;
+  font-family:"Times New Roman",Times,serif;
+  font-size:12px;
+  line-height:1.55;
+}
+.report-letterhead{gap:14px;justify-content:center;text-align:center}
+.report-logo{width:48px;height:48px;flex-basis:48px;border-radius:50%;font-family:Arial,sans-serif;font-size:22px}
+.report-letterhead h1{font-family:"Times New Roman",Times,serif;font-size:21px;font-weight:700;letter-spacing:.04em}
+.report-letterhead p{font-family:"Times New Roman",Times,serif;font-size:12px;color:#172033}
+.report-letterhead small{font-family:"Times New Roman",Times,serif;font-size:10px;color:#334155}
+.report-kicker{font-size:11px!important;letter-spacing:.08em}
+.report-rule{height:4px;margin:14px 0 22px;background:#172554;box-shadow:0 2px 0 #94a3b8}
+.report-title{margin:0 0 18px}
+.report-title h2{font-family:"Times New Roman",Times,serif;font-size:15px;letter-spacing:.08em;text-decoration:underline;text-underline-offset:3px}
+.report-title p{font-family:"Times New Roman",Times,serif;font-size:12px;color:#172033}
+.report-total-grid{gap:14px;margin:14px 0 22px}
+.report-total-grid>div{padding:7px 0;border:0;border-top:1px solid #64748b;border-bottom:1px solid #64748b;border-radius:0}
+.report-total-grid span{font-family:"Times New Roman",Times,serif;font-size:10px;color:#334155}
+.report-total-grid strong{font-family:"Times New Roman",Times,serif;font-size:13px;color:#111827}
+.report-section-heading{margin:18px 0 8px;font-family:"Times New Roman",Times,serif;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.report-table{font-family:"Times New Roman",Times,serif;font-size:10.5px;line-height:1.35}
+.report-table th,.report-table td{padding:6px 7px;border:1px solid #64748b}
+.report-table th{background:#e9edf3;color:#111827;font-weight:700}
+.report-table td{color:#172033}
+.report-subline{font-family:"Times New Roman",Times,serif;font-size:9px}
+.report-signatures{margin:34px 8px 18px;gap:70px;font-family:"Times New Roman",Times,serif}
+.report-signatures p,.report-signatures strong{font-family:"Times New Roman",Times,serif;font-size:11px;color:#172033}
+.report-signatures span{min-width:145px;padding-top:42px;border-bottom:0;text-decoration:underline;text-underline-offset:3px;font-size:11px}
+.report-footnote{font-family:"Times New Roman",Times,serif;font-size:9px;color:#475569}
+@media(max-width:600px){
+ .report-paper{padding:24px 16px;border-radius:2px}
+ .report-letterhead{gap:8px}
+ .report-logo{width:38px;height:38px;flex-basis:38px;font-size:18px}
+ .report-letterhead h1{font-size:16px}
+ .report-letterhead p{font-size:10px}
+ .report-letterhead small{font-size:8px}
+ .report-total-grid{gap:6px}
+ .report-total-grid strong{font-size:10px}
+ .report-table{font-size:9px}
+ .report-table th,.report-table td{padding:5px 4px}
+}
+@page{size:A4 portrait;margin:20mm 20mm 18mm}
+@media print{
+ body{font-family:"Times New Roman",Times,serif!important;color:#111827!important;font-size:10.5pt!important;line-height:1.4!important;background:#fff!important}
+ .app-shell{width:100%!important;padding:0!important;margin:0!important}
+ .report-page{padding:0!important}
+ .report-paper{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-family:"Times New Roman",Times,serif!important;font-size:10.5pt!important;line-height:1.4!important}
+ .report-letterhead{gap:12px!important}
+ .report-logo{width:42px!important;height:42px!important;flex-basis:42px!important;font-size:19px!important}
+ .report-letterhead h1{font-size:17pt!important}
+ .report-letterhead p{font-size:10pt!important}
+ .report-letterhead small{font-size:8.5pt!important}
+ .report-rule{height:4px!important;margin:10px 0 17px!important}
+ .report-title{margin:0 0 14px!important}
+ .report-title h2{font-size:12pt!important}
+ .report-title p{font-size:10pt!important}
+ .report-total-grid{margin:12px 0 18px!important;gap:12px!important}
+ .report-total-grid>div{padding:5px 0!important;border-top:1px solid #64748b!important;border-bottom:1px solid #64748b!important}
+ .report-total-grid span{font-size:8.5pt!important}
+ .report-total-grid strong{font-size:10pt!important}
+ .report-section-heading{margin:15px 0 6px!important;font-size:10pt!important}
+ .report-table{font-size:8.5pt!important;line-height:1.25!important}
+ .report-table th,.report-table td{padding:5px 6px!important;border:0.6pt solid #64748b!important}
+ .report-table th{background:#e9edf3!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .report-table tr{break-inside:avoid}
+ .report-signatures{margin:28px 8px 14px!important;gap:55px!important;break-inside:avoid}
+ .report-signatures p,.report-signatures strong{font-size:9pt!important}
+ .report-signatures span{padding-top:38px!important;font-size:9pt!important}
+ .report-footnote{margin-top:14px!important;font-size:8pt!important}
+ .report-total-grid>div,.report-section-heading,.report-signatures{break-inside:avoid}
+}
