@@ -116,7 +116,7 @@ Status: implementation specification draft. This file must be reconciled with th
 ## Cash ledger
 ### saldo_awal_kas
 - id UUID primary key; akun_kas_id UUID references akun_kas.
-- tanggal_efektif date not null; nominal bigint not null check(nominal >= 0).
+- tanggal_efektif date not null; nominal_delta bigint not null (signed for adjustments; initial row must be non-negative).
 - status draft/pending_approval/approved/rejected.
 - alasan text nullable; dibuat_oleh UUID references profiles; disetujui_oleh UUID references profiles nullable.
 - is_initial boolean not null default false; created_at timestamptz.
@@ -162,13 +162,13 @@ Status: implementation specification draft. This file must be reconciled with th
 
 ### arsip_dokumen
 - id UUID primary key; judul, jenis_dokumen, storage_path, mime_type, ukuran_byte, template_id nullable, metadata jsonb.
-- created_by, created_at; status active/archived.
+- created_by, updated_by, created_at; status active/archived.
 - Storage bucket must be private; file access uses authenticated policies or short-lived signed URLs.
 
 ## Read models
 - v_ringkasan_tagihan: original amount, valid allocated amount, remaining amount, derived display status.
-- v_saldo_akun_kas: approved opening balance plus ledger movements.
-- v_ringkasan_kantong_dana: aggregated balances per pocket and channel.
+- v_saldo_akun_kas: approved initial balance + approved adjustments + ledger movements; includes an initialization flag so a true zero balance is distinguishable from an uninitialized account.
+- v_ringkasan_kantong_dana: aggregated balances per pocket and channel, including initialization status.
 - v_buku_kas: chronological movements with category, pocket, channel, actor.
 - All views use security_invoker = true and must not widen access beyond underlying table RLS.
 
