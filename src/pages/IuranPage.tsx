@@ -35,7 +35,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   const [typeForm, setTypeForm] = useState({ nama: "", tipe: "monthly" as "monthly" | "incidental", kategori_kas_id: "", is_active: true });
 
   const load = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) { setLoading(false); setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi."); return; }
     setLoading(true);
     setError("");
     const [typeResult, categoryResult, familyResult, periodResult] = await Promise.all([
