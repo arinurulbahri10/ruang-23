@@ -11,6 +11,7 @@ export default function SessionGate({ children }: Props) {
   const [loading, setLoading] = useState(true)
   const [authorized, setAuthorized] = useState(false)
   const [checkingRole, setCheckingRole] = useState(false)
+  const [roleCheckError, setRoleCheckError] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -40,19 +41,33 @@ export default function SessionGate({ children }: Props) {
     if (!session || !supabase) {
       setAuthorized(false)
       setCheckingRole(false)
+      setRoleCheckError('')
       return
     }
 
     setCheckingRole(true)
+    setRoleCheckError('')
     void (async () => {
-      const [{ data: profile }, { data: roleRows }] = await Promise.all([
-        supabase.from('profiles').select('is_active').eq('id', session.user.id).maybeSingle(),
-        supabase.from('user_roles').select('role').eq('user_id', session.user.id),
-      ])
-      if (!active) return
-      const allowedRoles = ['super_admin', 'ketua_rt', 'bendahara', 'sekretaris', 'admin_petugas']
-      setAuthorized(Boolean(profile?.is_active && roleRows?.some(row => allowedRoles.includes(row.role))))
-      setCheckingRole(false)
+      try {
+        const [profileResult, rolesResult] = await Promise.all([
+          supabase.from('profiles').select('is_active').eq('id', session.user.id).maybeSingle(),
+          supabase.from('user_roles').select('role').eq('user_id', session.user.id),
+        ])
+        if (!active) return
+        if (profileResult.error || rolesResult.error) {
+          setAuthorized(false)
+          setRoleCheckError('Hak akses belum dapat diverifikasi. Periksa koneksi dan kebijakan akses database, lalu coba lagi.')
+        } else {
+          const allowedRoles = ['super_admin', 'ketua_rt', 'bendahara', 'sekretaris', 'admin_petugas']
+          setAuthorized(Boolean(profileResult.data?.is_active && rolesResult.data?.some(row => allowedRoles.includes(row.role))))
+        }
+      } catch {
+        if (!active) return
+        setAuthorized(false)
+        setRoleCheckError('Terjadi gangguan saat memeriksa hak akses. Silakan coba lagi.')
+      } finally {
+        if (active) setCheckingRole(false)
+      }
     })()
 
     return () => { active = false }
@@ -96,7 +111,8 @@ export default function SessionGate({ children }: Props) {
         <span className="brand-mark">23</span>
         <p className="auth-eyebrow">AKSES TERBATAS</p>
         <h1>Akun belum memiliki akses</h1>
-        <p className="auth-description">Akun berhasil masuk, tetapi belum terdaftar sebagai pengurus aktif RUANG 23. Hubungi super admin untuk aktivasi peran.</p>
+        <p className="auth-description">{roleCheckError || 'Akun berhasil masuk, tetapi belum terdaftar sebagai pengurus aktif RUANG 23. Hubungi super admin untuk aktivasi peran.'}</p>
+        {roleCheckError && <button className="auth-submit" onClick={() => { setSession(null); void supabase?.auth.getSession().then(({ data }) => setSession(data.session)) }}>Coba periksa lagi</button>}
         <button className="auth-submit" onClick={() => void supabase?.auth.signOut()}>Keluar</button>
       </section>
     </main>
