@@ -538,3 +538,48 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .settings-actions .primary-button{border:0;background:var(--blue);color:#fff}
 .settings-note{color:var(--muted);font-size:10px;line-height:1.6}
 @media(max-width:560px){.settings-card{padding:15px}.settings-choice-grid{gap:7px}.settings-choice{min-height:104px;padding:10px}.settings-actions{display:grid;grid-template-columns:1fr 1fr}.settings-actions button{padding:0 8px}}
+
+
+/* Dark theme coverage for shared module surfaces, tables and dialogs */
+:root[data-theme="dark"],:root[data-theme="system"]{
+  --muted:#a8b5c8;
+  --line:#334155;
+  color:#e2e8f0;
+  color-scheme:dark;
+}
+:root[data-theme="dark"] body,:root[data-theme="system"] body{background:#0b1220;color:#e2e8f0}
+:root[data-theme="dark"] .page-heading h2,:root[data-theme="system"] .page-heading h2,
+:root[data-theme="dark"] .section-heading h2,:root[data-theme="system"] .section-heading h2,
+:root[data-theme="dark"] .iuran-list-heading h2,:root[data-theme="system"] .iuran-list-heading h2{color:#f1f5f9}
+:root[data-theme="dark"] .family-summary>div,:root[data-theme="dark"] .family-form,:root[data-theme="dark"] .family-list,
+:root[data-theme="dark"] .period-card,:root[data-theme="dark"] .period-detail,:root[data-theme="dark"] .payment-history,
+:root[data-theme="dark"] .payment-selected,:root[data-theme="dark"] .report-paper,:root[data-theme="dark"] .archive-list,
+:root[data-theme="dark"] .panel,:root[data-theme="dark"] .table-wrap,
+:root[data-theme="system"] .family-summary>div,:root[data-theme="system"] .family-form,:root[data-theme="system"] .family-list,
+:root[data-theme="system"] .period-card,:root[data-theme="system"] .period-detail,:root[data-theme="system"] .payment-history,
+:root[data-theme="system"] .payment-selected,:root[data-theme="system"] .report-paper,:root[data-theme="system"] .archive-list,
+:root[data-theme="system"] .panel,:root[data-theme="system"] .table-wrap{background:#111c30;border-color:#334155;color:#e2e8f0}
+:root[data-theme="dark"] .family-main strong,:root[data-theme="dark"] .recipient-row strong,:root[data-theme="dark"] .period-facts strong,
+:root[data-theme="dark"] .payment-history-row>b,:root[data-theme="dark"] .payment-selected b,
+:root[data-theme="system"] .family-main strong,:root[data-theme="system"] .recipient-row strong,:root[data-theme="system"] .period-facts strong,
+:root[data-theme="system"] .payment-history-row>b,:root[data-theme="system"] .payment-selected b{color:#e2e8f0}
+:root[data-theme="dark"] .family-row,:root[data-theme="dark"] .recipient-row,:root[data-theme="dark"] .payment-history-row,
+:root[data-theme="dark"] .dues-type-row,:root[data-theme="dark"] .list-heading,
+:root[data-theme="system"] .family-row,:root[data-theme="system"] .recipient-row,:root[data-theme="system"] .payment-history-row,
+:root[data-theme="system"] .dues-type-row,:root[data-theme="system"] .list-heading{border-color:#334155}
+:root[data-theme="dark"] .form-grid input,:root[data-theme="dark"] .form-grid select,:root[data-theme="dark"] .family-toolbar input,
+:root[data-theme="dark"] .recipient-search,:root[data-theme="dark"] .payment-field select,:root[data-theme="dark"] .type-edit-form input,
+:root[data-theme="dark"] .type-edit-form select,:root[data-theme="dark"] input:not([type="checkbox"]),:root[data-theme="dark"] textarea,:root[data-theme="dark"] select,
+:root[data-theme="system"] .form-grid input,:root[data-theme="system"] .form-grid select,:root[data-theme="system"] .family-toolbar input,
+:root[data-theme="system"] .recipient-search,:root[data-theme="system"] .payment-field select,:root[data-theme="system"] .type-edit-form input,
+:root[data-theme="system"] .type-edit-form select,:root[data-theme="system"] input:not([type="checkbox"]),:root[data-theme="system"] textarea,:root[data-theme="system"] select{background:#0f1a2d;border-color:#475569;color:#f1f5f9}
+:root[data-theme="dark"] table,:root[data-theme="dark"] th,:root[data-theme="dark"] td,
+:root[data-theme="system"] table,:root[data-theme="system"] th,:root[data-theme="system"] td{border-color:#334155;color:#e2e8f0}
+:root[data-theme="dark"] th,:root[data-theme="system"] th{background:#17243a}
+:root[data-theme="dark"] .secondary-button,:root[data-theme="dark"] .period-status,:root[data-theme="dark"] .type-inactive,
+:root[data-theme="system"] .secondary-button,:root[data-theme="system"] .period-status,:root[data-theme="system"] .type-inactive{background:#24334b;color:#dbeafe}
+:root[data-theme="dark"] .alert.success,:root[data-theme="system"] .alert.success{background:#123323;color:#bbf7d0}
+:root[data-theme="dark"] .alert.error,:root[data-theme="system"] .alert.error{background:#3b1d27;color:#fecaca}
+@media(prefers-color-scheme:dark){
+ :root[data-theme="system"]{background:#0b1220}
+}
