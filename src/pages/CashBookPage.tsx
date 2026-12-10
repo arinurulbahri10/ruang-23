@@ -4,7 +4,7 @@ import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Plus, RefreshCw, Search, W
 import { supabase } from '../lib/supabase'
 
 type Account={id:string;kantong_dana_id:string;kanal:'tunai'|'bank';nama_tampilan:string}
-type Category={id:string;nama:string;arah:'income'|'expense';is_active:boolean}
+type Category={id:string;kode:string;nama:string;arah:'income'|'expense';is_active:boolean}
 type Entry={id:string;tanggal_transaksi:string;arah:'income'|'expense';nominal:number;deskripsi:string;kategori:string|null;kantong_dana:string;kanal:string;nama_pencatat:string|null;source_type:string}
 type Balance={akun_kas_id:string;kantong_dana_id:string;kanal:string;saldo_akhir:number;is_initialized:boolean}
 const money=(v:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(v)
@@ -31,7 +31,7 @@ export default function CashBookPage(){
   const [entryResult,accountResult,categoryResult,pocketResult,balanceResult]=await Promise.all([
    supabase.from('v_buku_kas').select('id,tanggal_transaksi,arah,nominal,deskripsi,kategori,kantong_dana,kanal,nama_pencatat,source_type,created_at').order('tanggal_transaksi',{ascending:false}).order('created_at',{ascending:false}).limit(100),
    supabase.from('akun_kas').select('id,kantong_dana_id,kanal,nama_tampilan').eq('is_active',true).order('nama_tampilan'),
-   supabase.from('kategori_kas').select('id,nama,arah,is_active').eq('is_active',true).order('nama'),
+   supabase.from('kategori_kas').select('id,kode,nama,arah,is_active').eq('is_active',true).order('nama'),
    supabase.from('kantong_dana').select('id,nama').eq('is_active',true).order('nama'),
    supabase.from('v_saldo_akun_kas').select('akun_kas_id,kantong_dana_id,kanal,saldo_akhir,is_initialized'),
   ])
@@ -46,7 +46,7 @@ export default function CashBookPage(){
 
  useEffect(()=>{void load()},[])
  const visibleEntries=useMemo(()=>entries.filter(row=>(row.deskripsi+' '+(row.kategori??'')+' '+row.kantong_dana).toLocaleLowerCase('id-ID').includes(search.toLocaleLowerCase('id-ID'))),[entries,search])
- const categoriesForDirection=categories.filter(row=>row.arah===form.arah)
+ const categoriesForDirection=categories.filter(row=>row.arah===form.arah&&!['PEMASUKAN-IURAN','PEMASUKAN-PEMBALIKAN','PENGELUARAN-PEMBALIKAN'].includes(row.kode))
  const sourceAccount=accounts.find(row=>row.id===form.akun_asal)
  const destinationAccounts=accounts.filter(row=>row.kantong_dana_id===sourceAccount?.kantong_dana_id&&row.id!==form.akun_asal)
  const totalBalance=balances.reduce((sum,row)=>sum+Number(row.saldo_akhir),0)
