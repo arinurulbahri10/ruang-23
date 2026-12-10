@@ -65,7 +65,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     if (section === "audit") void loadAudit();
     if (section === "users") void loadUsers();
     if (section === "profile") void loadProfile();
-  }, [section]);
+  }, [section, canViewSettings]);
 
   async function loadSettings() {
     if (!supabase) return;
