@@ -4,11 +4,12 @@ Project: RUANG 23 (project ref: `aihbfgzhzpztdifeygnb`).
 
 ## Live migration history
 
-The linked Supabase project reports 19 applied migrations. This repository now includes the four recent migration files that were applied during this work:
+The linked Supabase project reports 20 applied migrations. This repository now includes the four recent migration files that were applied during this work:
 - `20261210121437_align_kategori_kas_and_cash_roles.sql`
 - `20261210121515_index_jenis_iuran_kategori_kas.sql`
 - `20261210121901_align_period_authorization_roles.sql`
 - `20261210121923_restore_draft_period_staff_roles.sql`
+- `20261210122453_align_authenticated_grants_and_household_integrity.sql`
 
 The older local file `20261210021500_remove_duplicate_indexes.sql` is not present in the live migration history and remains pending/unreconciled. Do not apply it until its effects are checked against current indexes.
 
@@ -23,7 +24,9 @@ The original SQL for the first 15 historical migrations is not present in this r
 - Previous four-pocket records and old accounts remain stored but inactive; no legacy table or historical record was deleted.
 - Payment and manual cash-transaction RPCs authorize Super Admin, Ketua RT, and Bendahara. The initial payment flow is cash-only.
 - Dues-period publication is restricted to Super Admin, Ketua RT, and Bendahara.
-- Draft period creation/editing and recipient selection retain the existing Super Admin, Bendahara, and Admin/Petugas policy.
+- Draft period creation/editing and recipient selection allow Super Admin, Ketua RT, Bendahara, and Admin/Petugas. Publishing remains restricted to Super Admin, Ketua RT, and Bendahara.
+- Authenticated SQL grants now match the existing role-scoped RLS policies for household, dues setup, announcements, period draft, archive insert, and staff-maintained records. RLS remains enabled.
+- A database unique index now enforces duplicate prevention by normalized Kepala Keluarga name + block + house number.
 - RLS policies, audit triggers, transactional RPCs, and private archive storage remain enabled.
 
 ## Important remaining checks
