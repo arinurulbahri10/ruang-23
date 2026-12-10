@@ -301,3 +301,42 @@ h1 { margin: 0; color: var(--navy); font-size: clamp(21px, 2vw, 27px); letter-sp
   .payment-bill-check strong { font-size: 9px; }
   .payment-bill-amount input { width: 95px; }
 }
+
+.cashbook-page { width: 100%; }
+.cashbook-actions { display: flex; align-items: center; gap: 8px; }
+.cashbook-actions .primary-button,.cashbook-actions .secondary-button { display: flex; align-items: center; gap: 7px; }
+.cashbook-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 18px 0; }
+.cashbook-summary article { display: grid; gap: 6px; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.cashbook-summary span { color: #64748b; font-size: 9px; font-weight: 600; }
+.cashbook-summary strong { color: var(--navy); font-size: 17px; }
+.cashbook-summary small { color: #94a3b8; font-size: 8px; }
+.cashbook-pockets { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-bottom: 15px; }
+.cashbook-pocket { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.cashbook-pocket > div { display: flex; align-items: center; gap: 8px; color: #64748b; }
+.cashbook-pocket > div strong { color: #334155; font-size: 9px; }
+.cashbook-pocket > b { color: var(--navy); font-size: 14px; }
+.cashbook-pocket > small { color: #94a3b8; font-size: 8px; line-height: 1.5; }
+.cashbook-form-card { margin: 0 0 15px; }
+.cashbook-direction { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.cashbook-direction button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 37px; border: 1px solid #dbe3ef; border-radius: 9px; color: #64748b; background: white; font-size: 10px; font-weight: 700; }
+.cashbook-direction button.active { border-color: #bfdbfe; color: #1d4ed8; background: #eff6ff; }
+.cashbook-ledger { margin-top: 0; }
+.cashbook-entries { display: grid; margin-top: 12px; }
+.cashbook-entry { display: flex; align-items: center; gap: 10px; min-height: 65px; padding: 10px 2px; border-top: 1px solid #f1f5f9; }
+.cashbook-entry-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.cashbook-entry-copy strong { overflow: hidden; color: #334155; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.cashbook-entry-copy small { overflow: hidden; color: #94a3b8; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.cashbook-entry > b { color: #be123c; font-size: 9px; white-space: nowrap; }
+.more-menu { padding: 10px 0; }
+.more-menu h2 { margin: 0 0 15px; color: var(--navy); font-size: 18px; }
+.more-menu-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.more-menu-grid button { min-height: 105px; display: grid; justify-items: start; align-content: center; gap: 7px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; color: #2563eb; background: white; text-align: left; }
+.more-menu-grid button strong { color: #172554; font-size: 10px; }
+.more-menu-grid button small { color: #94a3b8; font-size: 8px; }
+@media (max-width: 700px) {
+ .cashbook-actions { width: 100%; }
+ .cashbook-actions button { flex: 1; justify-content: center; }
+ .cashbook-summary { grid-template-columns: 1fr; }
+ .cashbook-pockets { grid-template-columns: 1fr; }
+ .more-menu-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
