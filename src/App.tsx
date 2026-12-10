@@ -6,15 +6,7 @@ import KeluargaPage from "./pages/KeluargaPage";
 import IuranPage from "./pages/IuranPage";
 import PembayaranPage from "./pages/PembayaranPage";
 import BukuKasPage from "./pages/BukuKasPage";
-
-const modules = [
-  { title: "Keluarga", description: "Data kepala keluarga, blok, nomor rumah, dan status hunian" },
-  { title: "Iuran", description: "Jenis iuran, periode, penerima, tagihan, dan tunggakan" },
-  { title: "Pembayaran", description: "Pencatatan pembayaran dan riwayat kuitansi" },
-  { title: "Buku Kas", description: "Pemasukan, pengeluaran, dan kategori kas" },
-  { title: "Laporan", description: "Ringkasan dan ekspor laporan keuangan" },
-  { title: "Arsip", description: "Dokumen RT dan undangan kegiatan" },
-];
+import DashboardPage from "./pages/DashboardPage";
 
 type ProfileSummary = { display_name: string | null; role: string | null; is_active: boolean };
 
@@ -165,39 +157,13 @@ export default function App() {
     return <main className="app-shell">{activeModule === "Keluarga" ? <KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pembayaran" ? <PembayaranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : <BukuKasPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />}</main>;
   }
 
-  return (
-    <main className="app-shell">
-      <header className="topbar">
-        <Brand />
-        <button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button>
-      </header>
-      <section className="welcome">
-        <p className="eyebrow">RUANG KERJA PENGURUS</p>
-        <h2>Administrasi RT, lebih tertata.</h2>
-        <p>Selamat datang, {profile?.display_name ?? session.user.email ?? "Pengurus"}.</p>
-        <span className="role-chip">{profile?.role ? roleLabel(profile.role) : "Peran belum ditetapkan"}</span>
-      </section>
-      {error && <p className="alert error" role="alert">{error}</p>}
-      {notice && <p className="alert success" role="status">{notice}</p>}
-      <section className="module-section" aria-labelledby="module-heading">
-        <div className="section-heading">
-          <div><p className="eyebrow">RUANG KERJA</p><h2 id="module-heading">Modul aplikasi</h2></div>
-          <span className="module-count">6 modul direncanakan</span>
-        </div>
-        <div className="module-grid">
-          {modules.map((module, index) => (
-            <button className="module-card module-action" type="button" key={module.title} onClick={() => module.title === "Keluarga" || module.title === "Iuran" || module.title === "Pembayaran" || module.title === "Buku Kas" ? setActiveModule(module.title) : setNotice(`${module.title} sedang disiapkan dan belum dibuka.`)}>
-              <span className="module-index">{String(index + 1).padStart(2, "0")}</span>
-              <h3>{module.title}</h3>
-              <p>{module.description}</p>
-              <span className="module-status">{module.title === "Keluarga" || module.title === "Iuran" || module.title === "Pembayaran" || module.title === "Buku Kas" ? "Buka modul" : "Tahap pembangunan"}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <Footer />
-    </main>
-  );
+  if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
+  if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
+
+  return <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} role={profile.role} onSignOut={handleSignOut} onOpenModule={(module) => {
+    if (["Keluarga", "Iuran", "Pembayaran", "Buku Kas"].includes(module)) setActiveModule(module);
+    else setNotice(`${module} sedang disiapkan dan belum dibuka.`);
+  }} />;
 }
 
 function Brand() {
