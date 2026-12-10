@@ -52,18 +52,28 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
   const [notice, setNotice] = useState("");
 
   const loadFamilies = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) {
+      setLoading(false);
+      setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi.");
+      return;
+    }
     setLoading(true);
     setError("");
-    const { data, error: queryError } = await supabase
-      .from("keluarga")
-      .select("id,kepala_keluarga,blok,nomor_rumah,jumlah_anggota,status_hunian,status_pendataan,no_hp,created_at")
-      .order("blok", { ascending: true })
-      .order("nomor_rumah", { ascending: true });
+    try {
+      const { data, error: queryError } = await supabase
+        .from("keluarga")
+        .select("id,kepala_keluarga,blok,nomor_rumah,jumlah_anggota,status_hunian,status_pendataan,no_hp,created_at")
+        .order("blok", { ascending: true })
+        .order("nomor_rumah", { ascending: true });
 
-    if (queryError) setError("Data keluarga belum dapat dimuat. Periksa koneksi dan hak akses akun.");
-    else setFamilies((data ?? []) as FamilyRow[]);
-    setLoading(false);
+      if (queryError) throw queryError;
+      setFamilies((data ?? []) as FamilyRow[]);
+    } catch {
+      setError("Data keluarga belum dapat dimuat. Periksa koneksi dan hak akses akun, lalu coba perbarui.");
+      setFamilies([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { void loadFamilies(); }, [loadFamilies]);
