@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
-type Props = { displayName: string; role: string | null; onOpenModule: (module: string) => void; onSignOut: () => void };
+type Props = { displayName: string; role: string | null; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
@@ -15,7 +15,7 @@ const cards = [
   { title: "Laporan", description: "Rekap dan ekspor laporan keuangan.", module: "Laporan", icon: "04" },
 ];
 
-export default function DashboardPage({ displayName, role, onOpenModule, onSignOut }: Props) {
+export default function DashboardPage({ displayName, role, notice, onOpenModule, onSignOut }: Props) {
   const [summary, setSummary] = useState<Summary>(empty);
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
@@ -72,7 +72,7 @@ export default function DashboardPage({ displayName, role, onOpenModule, onSignO
         <span className="role-chip">{roleLabel(role)}</span>
       </section>
 
-      {error && <p className="alert error" role="alert">{error}</p>}
+      {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
 
       <section className="dashboard-finance" aria-label="Ringkasan keuangan">
         <div className="dashboard-balance">
