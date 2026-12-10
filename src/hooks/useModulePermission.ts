@@ -60,6 +60,11 @@ export function useModulePermission(moduleKey: string, userId: string, isSuperAd
         if (!active) return;
         setPermission(error || !data ? denied : data as ModulePermission);
         setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setPermission(denied);
+        setLoading(false);
       });
 
     return () => { active = false; };
