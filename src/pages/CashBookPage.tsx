@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Plus, Search, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Eye, EyeOff, Plus, Search, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type Account={id:string;kantong_dana_id:string;kanal:'tunai'|'bank';nama_tampilan:string}
@@ -22,6 +22,7 @@ export default function CashBookPage(){
  const [notice,setNotice]=useState('')
  const [search,setSearch]=useState('')
  const [showForm,setShowForm]=useState(false)
+ const [showBalance,setShowBalance]=useState(false)
  const [formMode,setFormMode]=useState<'transaction'|'transfer'>('transaction')
  const [form,setForm]=useState({tanggal:today(),arah:'income' as 'income'|'expense',akun_kas_id:'',kategori_kas_id:'',nominal:'',deskripsi:'',akun_asal:'',akun_tujuan:''})
 
@@ -84,16 +85,16 @@ export default function CashBookPage(){
   {error&&<div className="dashboard-alert" role="alert">{error}</div>}
   {notice&&<div className="dues-notice">{notice}</div>}
   <section className="cashbook-summary">
-   <article><span>Total Saldo</span><strong>{loading?'—':allBalancesInitialized?money(totalBalance):'Belum diinisialisasi'}</strong><small>Gabungan 4 kantong dana</small></article>
-   <article><span>Pemasukan (100 transaksi terbaru)</span><strong>{loading?'—':money(totalIncome)}</strong><small>Tidak menghitung transfer internal</small></article>
-   <article><span>Pengeluaran (100 transaksi terbaru)</span><strong>{loading?'—':money(totalExpense)}</strong><small>Tidak menghitung transfer internal</small></article>
+   <article><div className="cashbook-total-heading"><span>Total Saldo</span><button className="cashbook-eye" onClick={()=>setShowBalance(value=>!value)} aria-label={showBalance?'Sembunyikan saldo':'Tampilkan saldo'}>{showBalance?<EyeOff size={15}/>:<Eye size={15}/>}</button></div><strong>{loading?'—':allBalancesInitialized?(showBalance?money(totalBalance):'••••••••'):'Belum diinisialisasi'}</strong><small>Gabungan 4 kantong dana</small></article>
+   <article><span>Pemasukan (100 transaksi terbaru)</span><strong>{loading?'—':showBalance?money(totalIncome):'••••••'}</strong><small>Tidak menghitung transfer internal</small></article>
+   <article><span>Pengeluaran (100 transaksi terbaru)</span><strong>{loading?'—':showBalance?money(totalExpense):'••••••'}</strong><small>Tidak menghitung transfer internal</small></article>
   </section>
   <section className="cashbook-pockets">
    {pockets.map(pocket=>{
     const rows=balances.filter(row=>row.kantong_dana_id===pocket.id)
     const initialized=rows.length>0&&rows.every(row=>row.is_initialized)
     const sum=rows.reduce((total,row)=>total+Number(row.saldo_akhir),0)
-    return <article className="cashbook-pocket" key={pocket.id}><div><Wallet size={16}/><strong>{pocket.nama}</strong></div><b>{initialized?money(sum):'Saldo belum diinisialisasi'}</b><small>{rows.map(row=>(row.kanal==='tunai'?'Tunai ':'Bank ')+(row.is_initialized?money(Number(row.saldo_akhir)):'—')).join(' · ')}</small></article>
+    return <article className="cashbook-pocket" key={pocket.id}><div><Wallet size={16}/><strong>{pocket.nama}</strong></div><b>{initialized?(showBalance?money(sum):'••••••'):'Saldo belum diinisialisasi'}</b><small>{showBalance?rows.map(row=>(row.kanal==='tunai'?'Tunai ':'Bank ')+(row.is_initialized?money(Number(row.saldo_akhir)):'—')).join(' · '):'Tunai ••• · Bank •••'}</small></article>
    })}
   </section>
   {showForm&&<section className="household-form-card cashbook-form-card">
