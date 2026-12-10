@@ -50,6 +50,7 @@ export default function CashBookPage(){
  const sourceAccount=accounts.find(row=>row.id===form.akun_asal)
  const destinationAccounts=accounts.filter(row=>row.kantong_dana_id===sourceAccount?.kantong_dana_id&&row.id!==form.akun_asal)
  const totalBalance=balances.reduce((sum,row)=>sum+Number(row.saldo_akhir),0)
+ const allBalancesInitialized=balances.length>0&&balances.every(row=>row.is_initialized)
  const totalIncome=entries.filter(row=>row.arah==='income'&&row.source_type!=='transfer').reduce((sum,row)=>sum+Number(row.nominal),0)
  const totalExpense=entries.filter(row=>row.arah==='expense'&&row.source_type!=='transfer').reduce((sum,row)=>sum+Number(row.nominal),0)
 
@@ -83,7 +84,7 @@ export default function CashBookPage(){
   {error&&<div className="dashboard-alert" role="alert">{error}</div>}
   {notice&&<div className="dues-notice">{notice}</div>}
   <section className="cashbook-summary">
-   <article><span>Total Saldo</span><strong>{loading?'—':money(totalBalance)}</strong><small>Gabungan 4 kantong dana</small></article>
+   <article><span>Total Saldo</span><strong>{loading?'—':allBalancesInitialized?money(totalBalance):'Belum diinisialisasi'}</strong><small>Gabungan 4 kantong dana</small></article>
    <article><span>Pemasukan (100 transaksi terbaru)</span><strong>{loading?'—':money(totalIncome)}</strong><small>Tidak menghitung transfer internal</small></article>
    <article><span>Pengeluaran (100 transaksi terbaru)</span><strong>{loading?'—':money(totalExpense)}</strong><small>Tidak menghitung transfer internal</small></article>
   </section>
