@@ -155,7 +155,8 @@ export default function App() {
   }
 
   if (activeModule === "Keluarga") {
-    return <main className="app-shell"><KeluargaPage role={profile?.role ?? null} onBack={() => setActiveModule("Beranda")} /></main>;
+    if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
+    return <main className="app-shell"><KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /></main>;
   }
 
   return (
