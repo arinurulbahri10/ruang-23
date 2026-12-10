@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
+type AppRole = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
 type Props = { role: string | null; userId: string; onBack: () => void; onSignOut: () => void; onOpenAppearance: () => void };
 type RTSettings = { nama_portal: string; tagline: string; rt: string; rw: string; kelurahan: string; kecamatan: string; kabupaten: string; provinsi: string; alamat_surat: string | null; kontak_rt: string | null };
 type AuditRow = { id: string; event_key: string; entity_table: string; reason: string | null; created_at: string; actor_user_id: string | null };
@@ -19,7 +20,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const [settings, setSettings] = useState<RTSettings | null>(null);
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [users, setUsers] = useState<{ id: string; display_name: string | null; is_active: boolean; roles: string[] }[]>([]);
-  const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
+  const [roleDrafts, setRoleDrafts] = useState<Record<string, AppRole>>({});
   const [officers, setOfficers] = useState<{ id: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }[]>([]);
   const [officerDraft, setOfficerDraft] = useState<{ id?: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }>({ kode_jabatan: "", jabatan: "", nama_pengurus: "", urutan: 1, tampil_tanda_tangan: true, is_active: true });
   const [displayName, setDisplayName] = useState("");
@@ -107,12 +108,12 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     const selectedRole = roleDrafts[targetUserId];
     if (!selectedRole) return;
     setBusy(true); setError(""); setMessage("");
-    const { error } = await supabase.from("user_roles").insert({ user_id: targetUserId, role: selectedRole, assigned_by: userId });
+    const { error } = await supabase.from("user_roles").insert({ user_id: targetUserId, role: selectedRole as AppRole, assigned_by: userId });
     setBusy(false);
     if (error) setError("Peran tidak berhasil ditambahkan. Mungkin peran tersebut sudah dimiliki akun ini.");
     else { setMessage("Peran berhasil ditambahkan."); await loadUsers(); }
   }
-  async function revokeRole(targetUserId: string, targetRole: string) {
+  async function revokeRole(targetUserId: string, targetRole: AppRole) {
     if (!supabase || !isSuper) return;
     if (targetUserId === userId && targetRole === "super_admin") {
       setError("Peran Super Admin akun yang sedang digunakan tidak dapat dicabut dari halaman ini."); return;
@@ -190,7 +191,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>Nama akun</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{users.map((u) => <tr key={u.id}>
         <td>{u.display_name || "Belum ada nama"}{u.id === userId ? " · Anda" : ""}</td>
         <td><div className="settings-role-list">{u.roles.map((r) => <span key={r}>{r}{isSuper && !(u.id === userId && r === "super_admin") && <button type="button" disabled={busy} aria-label={`Cabut peran ${r}`} onClick={() => void revokeRole(u.id, r)}>×</button>}</span>)}{!u.roles.length && "Belum ditetapkan"}</div>
-          {isSuper && <div className="settings-role-add"><select aria-label="Pilih peran" value={roleDrafts[u.id] ?? ""} onChange={(e) => setRoleDrafts((v) => ({ ...v, [u.id]: e.target.value }))}><option value="">Tambah peran…</option>{["super_admin","ketua_rt","bendahara","sekretaris","admin_petugas"].filter((r) => !u.roles.includes(r)).map((r) => <option key={r} value={r}>{r}</option>)}</select><button type="button" disabled={busy || !roleDrafts[u.id]} onClick={() => void grantRole(u.id)}>Tambah</button></div>}
+          {isSuper && <div className="settings-role-add"><select aria-label="Pilih peran" value={roleDrafts[u.id] ?? ""} onChange={(e) => setRoleDrafts((v) => ({ ...v, [u.id]: e.target.value as AppRole }))}><option value="">Tambah peran…</option>{["super_admin","ketua_rt","bendahara","sekretaris","admin_petugas"].filter((r) => !u.roles.includes(r)).map((r) => <option key={r} value={r}>{r}</option>)}</select><button type="button" disabled={busy || !roleDrafts[u.id]} onClick={() => void grantRole(u.id)}>Tambah</button></div>}
         </td>
         <td>{u.is_active ? "Aktif" : "Nonaktif"}</td>
         <td>{isSuper && <button className="text-button" type="button" disabled={busy || u.id === userId} onClick={() => void toggleUserActive(u.id, !u.is_active)}>{u.is_active ? "Nonaktifkan" : "Aktifkan"}</button>}</td>
