@@ -1,0 +1,134 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase } from "../lib/supabase";
+
+type Role = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
+type BillSummary = { tagihan_iuran_id: string; periode_iuran_id: string; keluarga_id: string; nominal_awal: number; total_dibayar: number; sisa_tagihan: number; jatuh_tempo: string; status_tagihan: string };
+type Family = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number };
+type Period = { id: string; nama_periode: string; jenis_iuran: { nama: string } | null };
+type Account = { id: string; nama_tampilan: string };
+type Payment = { id: string; nomor_kwitansi: string; tanggal_bayar: string; nominal: number; catatan: string | null };
+const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
+const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
+const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
+const canRecord = (role: string | null): boolean => ["super_admin", "ketua_rt", "bendahara"].includes(role ?? "");
+
+export default function PembayaranPage({ role, onBack, onSignOut }: { role: string | null; onBack: () => void; onSignOut: () => void }) {
+  const [bills, setBills] = useState<BillSummary[]>([]);
+  const [families, setFamilies] = useState<Family[]>([]);
+  const [periods, setPeriods] = useState<Period[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [selectedBill, setSelectedBill] = useState("");
+  const [amount, setAmount] = useState("");
+  const [paymentDate, setPaymentDate] = useState(today());
+  const [note, setNote] = useState("");
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    if (!supabase) return;
+    setLoading(true); setError("");
+    const [billResult, familyResult, periodResult, accountResult, paymentResult] = await Promise.all([
+      supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,periode_iuran_id,keluarga_id,nominal_awal,total_dibayar,sisa_tagihan,jatuh_tempo,status_tagihan").gt("sisa_tagihan", 0),
+      supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah"),
+      supabase.from("periode_iuran").select("id,nama_periode,jenis_iuran(nama)"),
+      supabase.from("akun_kas").select("id,nama_tampilan").eq("is_active", true).eq("kanal", "tunai"),
+      supabase.from("pembayaran_iuran").select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan").eq("status", "posted").order("created_at", { ascending: false }).limit(10),
+    ]);
+    const failed = billResult.error || familyResult.error || periodResult.error || accountResult.error || paymentResult.error;
+    if (failed) setError("Data pembayaran belum dapat dimuat. Periksa koneksi dan hak akses.");
+    else {
+      setBills((billResult.data ?? []) as BillSummary[]);
+      setFamilies((familyResult.data ?? []) as Family[]);
+      setPeriods((periodResult.data ?? []) as unknown as Period[]);
+      setAccounts((accountResult.data ?? []) as Account[]);
+      setPayments((paymentResult.data ?? []) as Payment[]);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+  const familyMap = useMemo(() => new Map(families.map((item) => [item.id, item])), [families]);
+  const periodMap = useMemo(() => new Map(periods.map((item) => [item.id, item])), [periods]);
+  const selected = bills.find((item) => item.tagihan_iuran_id === selectedBill) ?? null;
+  const selectedFamily = selected ? familyMap.get(selected.keluarga_id) : null;
+  const selectedPeriod = selected ? periodMap.get(selected.periode_iuran_id) : null;
+  const filteredBills = bills.filter((bill) => {
+    const family = familyMap.get(bill.keluarga_id);
+    const period = periodMap.get(bill.periode_iuran_id);
+    const q = search.trim().toLocaleLowerCase("id");
+    return !q || [family?.kepala_keluarga ?? "", family?.blok ?? "", String(family?.nomor_rumah ?? ""), period?.nama_periode ?? ""].some((value) => value.toLocaleLowerCase("id").includes(q));
+  });
+
+  async function submitPayment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !canRecord(role) || !selected) return;
+    const nominal = Number(amount);
+    if (!paymentDate || !Number.isSafeInteger(nominal) || nominal <= 0 || nominal > Number(selected.sisa_tagihan)) {
+      setError("Nominal harus berupa angka positif dan tidak melebihi sisa tagihan.");
+      return;
+    }
+    if (accounts.length === 0) { setError("Akun kas tunai aktif belum tersedia. Hubungi Super Admin."); return; }
+    setSaving(true); setError(""); setNotice("");
+    const { data, error: rpcError } = await supabase.rpc("catat_pembayaran_iuran", {
+      p_tanggal_bayar: paymentDate,
+      p_metode: "tunai",
+      p_akun_kas_id: accounts[0].id,
+      p_nominal: nominal,
+      p_alokasi: [{ tagihan_iuran_id: selected.tagihan_iuran_id, nominal }],
+      p_request_id: crypto.randomUUID(),
+      p_catatan: note.trim() || null,
+    });
+    if (rpcError) setError(rpcError.message || "Pembayaran gagal dicatat.");
+    else {
+      setNotice("Pembayaran berhasil dicatat. Kwitansi telah dibuat: " + String(data));
+      setSelectedBill(""); setAmount(""); setNote(""); setPaymentDate(today());
+      await load();
+    }
+    setSaving(false);
+  }
+
+  return (
+    <section className="page-section">
+      <div className="page-heading">
+        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
+        <p className="eyebrow">TRANSAKSI KEUANGAN</p><h2>Pembayaran</h2>
+        <p className="muted">Catat pembayaran tunai, termasuk pembayaran sebagian, dan pantau sisa tagihan.</p>
+      </div>
+      <div className="family-summary payment-summary">
+        <div><strong>{bills.length}</strong><span>Tagihan tersisa</span></div>
+        <div><strong>{money(bills.reduce((sum, item) => sum + Number(item.sisa_tagihan), 0))}</strong><span>Total tunggakan</span></div>
+        <div><strong>{payments.length}</strong><span>Transaksi terbaru</span></div>
+      </div>
+      {error && <p className="alert error" role="alert">{error}</p>}
+      {notice && <p className="alert success" role="status">{notice}</p>}
+
+      <section className="period-detail payment-panel">
+        <div className="section-heading"><div><p className="eyebrow">PENCATATAN</p><h3>Catat pembayaran tunai</h3></div><span className="small-note">Bendahara / Ketua RT / Super Admin</span></div>
+        {!canRecord(role) ? <p className="muted">Akun Anda hanya dapat melihat riwayat pembayaran. Pencatatan dilakukan oleh Bendahara, Ketua RT, atau Super Admin.</p> : (
+          <form className="payment-form" onSubmit={submitPayment}>
+            <label className="payment-field">Pilih tagihan<select value={selectedBill} onChange={(e) => { setSelectedBill(e.target.value); setAmount(""); }} required><option value="">Pilih tagihan warga</option>{filteredBills.map((bill) => { const family = familyMap.get(bill.keluarga_id); const period = periodMap.get(bill.periode_iuran_id); return <option key={bill.tagihan_iuran_id} value={bill.tagihan_iuran_id}>{family?.kepala_keluarga ?? "Keluarga"} · {period?.nama_periode ?? "Periode"} · Sisa {money(Number(bill.sisa_tagihan))}</option>; })}</select></label>
+            <input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Saring nama, blok, nomor rumah, periode…" aria-label="Cari tagihan" />
+            {selected && <div className="payment-selected"><strong>{selectedFamily?.kepala_keluarga ?? "Keluarga"}</strong><span>Blok {selectedFamily?.blok ?? "-"} · No. {selectedFamily?.nomor_rumah ?? "-"}</span><span>{selectedPeriod?.nama_periode ?? "Periode"} · {selectedPeriod?.jenis_iuran?.nama ?? "Iuran"}</span><div><small>Tagihan awal</small><b>{money(Number(selected.nominal_awal))}</b><small>Sudah dibayar</small><b>{money(Number(selected.total_dibayar))}</b><small>Sisa tagihan</small><b className="payment-remaining">{money(Number(selected.sisa_tagihan))}</b></div></div>}
+            <div className="form-grid">
+              <label>Tanggal pembayaran<input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} required /></label>
+              <label>Nominal diterima (Rp)<input type="number" min="1" max={selected ? Number(selected.sisa_tagihan) : undefined} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Masukkan nominal" required /></label>
+              <label className="full-field">Akun kas<select value={accounts[0]?.id ?? ""} disabled required><option value="">{accounts.length ? accounts[0].nama_tampilan : "Akun kas tunai belum tersedia"}</option></select></label>
+              <label className="full-field">Catatan (opsional)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan tambahan" /></label>
+            </div>
+            <div className="form-actions"><button className="primary-button" type="submit" disabled={saving || !selected || accounts.length === 0}>{saving ? "Menyimpan…" : "Simpan pembayaran"}</button></div>
+          </form>
+        )}
+        <p className="small-note">Pembayaran hanya menggunakan tunai pada tahap awal. QRIS belum diaktifkan. Nominal tidak boleh melebihi sisa tagihan.</p>
+      </section>
+
+      <section className="payment-history">
+        <div className="section-heading"><div><p className="eyebrow">RIWAYAT</p><h3>Pembayaran terbaru</h3></div><span className="small-note">10 transaksi terakhir</span></div>
+        {loading ? <div className="empty-state">Memuat pembayaran…</div> : payments.length === 0 ? <div className="empty-state">Belum ada pembayaran tercatat.</div> : payments.map((payment) => <div className="payment-history-row" key={payment.id}><div><strong>{payment.nomor_kwitansi}</strong><small>{dateLabel(payment.tanggal_bayar)}{payment.catatan ? " · " + payment.catatan : ""}</small></div><b>{money(Number(payment.nominal))}</b></div>)}
+      </section>
+    </section>
+  );
+}
