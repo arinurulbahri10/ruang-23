@@ -4,31 +4,35 @@ Project: RUANG 23 (project ref: `aihbfgzhzpztdifeygnb`).
 
 ## Live migration history
 
-The linked Supabase project reports 17 applied migrations. This repository currently contains three SQL migration files:
-- `20261210021500_remove_duplicate_indexes.sql`
+The linked Supabase project reports 19 applied migrations. This repository now includes the four recent migration files that were applied during this work:
 - `20261210121437_align_kategori_kas_and_cash_roles.sql`
 - `20261210121515_index_jenis_iuran_kategori_kas.sql`
+- `20261210121901_align_period_authorization_roles.sql`
+- `20261210121923_restore_draft_period_staff_roles.sql`
 
-The other historical migration SQL files are not present in this repository. This is migration-history drift. Do not create placeholder files or guess historical SQL from migration names. Recover original files if available; otherwise create and review a verified schema baseline before relying on this repository as the sole migration source.
+The older local file `20261210021500_remove_duplicate_indexes.sql` is not present in the live migration history and remains pending/unreconciled. Do not apply it until its effects are checked against current indexes.
+
+The original SQL for the first 15 historical migrations is not present in this repository. Do not create placeholders or guess historical SQL from migration names. Recover original files if available; otherwise create and review a verified baseline before relying on this repository as the sole migration source.
 
 ## Current verified alignment
 
 - All 23 public tables have Row Level Security enabled.
-- `kategori_kas` now includes the approved visible categories for income and expense, plus internal reversal categories.
-- `jenis_iuran.kategori_kas_id` links each dues type to its income category.
-- One active internal cash account, `Kas RT · Tunai`, is configured for the category-based cash-book workflow.
-- Previous four-pocket accounts and pocket records are retained but inactive. They were not dropped, and historical foreign-key relationships remain intact.
-- Payment and manual cash-transaction RPCs now authorize Super Admin, Ketua RT, and Bendahara. Payment RPC is cash-only for the initial release.
-- Dues-period publishing is restricted to Super Admin, Ketua RT, and Bendahara.
-- RLS policies, audit triggers, transactional RPCs, and private archive storage remain in place.
+- `kategori_kas` includes the approved visible income and expense categories, plus internal reversal categories.
+- `jenis_iuran.kategori_kas_id` maps each dues type to its income category.
+- One active internal cash account, `Kas RT · Tunai`, supports the category-based cash-book workflow.
+- Previous four-pocket records and old accounts remain stored but inactive; no legacy table or historical record was deleted.
+- Payment and manual cash-transaction RPCs authorize Super Admin, Ketua RT, and Bendahara. The initial payment flow is cash-only.
+- Dues-period publication is restricted to Super Admin, Ketua RT, and Bendahara.
+- Draft period creation/editing and recipient selection retain the existing Super Admin, Bendahara, and Admin/Petugas policy.
+- RLS policies, audit triggers, transactional RPCs, and private archive storage remain enabled.
 
 ## Important remaining checks
 
 - Auth leaked-password protection is currently disabled; enable it in Supabase Auth security settings.
 - Test login with a real authorized Pengurus account; no production credentials are stored in this repository.
-- Test household CRUD under each permitted role and verify that unauthorized roles are rejected by RLS.
-- Test period publishing, partial payments, receipt numbering, category-based cash transactions, reversals, and balance guards with disposable test data.
-- Do not expose QRIS in the first release; although the database enum retains it for compatibility, the current payment RPC rejects non-cash payments.
-- Review the legacy account/pocket-dependent views and functions before considering any physical removal of legacy tables.
+- Test household CRUD under each permitted role and verify unauthorized roles are rejected by RLS.
+- Test period publication, partial payments, receipt numbering, category-based cash transactions, reversals, and balance guards with disposable test data.
+- Do not expose QRIS in the first release; the database enum retains it for compatibility, but the payment RPC rejects non-cash payments.
+- Review legacy account/pocket-dependent views and functions before considering any physical removal of legacy tables.
 
-No historical records or legacy tables were deleted during this alignment. Keep Portal Digital RT 02 RW 03 and its Supabase project untouched.
+Portal Digital RT 02 RW 03 and its Supabase project remain separate and untouched.
