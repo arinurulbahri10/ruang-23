@@ -4,6 +4,7 @@ import SessionGate from './components/SessionGate'
 import HouseholdsPage from './pages/HouseholdsPage'
 import DuesPage from './pages/DuesPage'
 import PaymentsPage from './pages/PaymentsPage'
+import CashBookPage from './pages/CashBookPage'
 import {
   ArrowDownLeft, ArrowUpRight, Bell, BookOpen, CalendarDays, ChevronRight,
   CircleHelp, FileText, LayoutDashboard, LogOut, MoreHorizontal, Plus,
@@ -159,7 +160,7 @@ function Dashboard() {
         </header>
 
         <div className="page-wrap">
-          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Beranda' ? <>
+          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Buku Kas' ? <CashBookPage /> : currentPage === 'Beranda' ? <>
           <section className="welcome-row">
             <div>
               <p className="eyebrow">RT 02 · RW 03</p>
@@ -223,7 +224,7 @@ function Dashboard() {
             ) : <div className="empty-state"><div className="empty-icon"><FileText size={21} /></div><strong>Belum ada aktivitas</strong><span>Aktivitas akan tampil di sini setelah transaksi dicatat.</span></div>}
           </section>
           <footer className="page-footer">RUANG 23 <span>·</span> Administrasi & Keuangan RT 02 RW 03</footer>
-          </> : <section className="module-placeholder"><div className="empty-icon"><CalendarDays size={21} /></div><h2>Modul {currentPage}</h2><p>Modul ini sedang disiapkan mengikuti blueprint RUANG 23.</p><button className="secondary-button" onClick={() => setCurrentPage('Beranda')}>Kembali ke Beranda</button></section>}
+          </> : currentPage === 'Lainnya' ? <section className="more-menu"><p className="eyebrow">MENU TAMBAHAN</p><h2>Administrasi RUANG 23</h2><div className="more-menu-grid"><button onClick={() => setCurrentPage('Buku Kas')}><Wallet size={20}/><strong>Buku Kas</strong><small>Saldo dan transaksi</small></button><button onClick={() => setCurrentPage('Laporan')}><FileText size={20}/><strong>Laporan</strong><small>Rekap dan ekspor</small></button><button onClick={() => setCurrentPage('Arsip Dokumen')}><FileText size={20}/><strong>Arsip Dokumen</strong><small>Surat dan undangan</small></button><button onClick={() => setCurrentPage('Pengurus')}><Users size={20}/><strong>Pengurus</strong><small>Susunan pengurus RT</small></button><button onClick={() => setCurrentPage('Pengaturan')}><Settings2 size={20}/><strong>Pengaturan</strong><small>Identitas portal</small></button></div></section> : <section className="module-placeholder"><div className="empty-icon"><CalendarDays size={21} /></div><h2>Modul {currentPage}</h2><p>Modul ini sedang disiapkan mengikuti blueprint RUANG 23.</p><button className="secondary-button" onClick={() => setCurrentPage('Beranda')}>Kembali ke Beranda</button></section>}
         </div>
       </main>
 
