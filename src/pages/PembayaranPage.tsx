@@ -31,7 +31,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) { setLoading(false); setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi."); return; }
     setLoading(true); setError("");
     const [billResult, familyResult, periodResult, accountResult, paymentResult] = await Promise.all([
       supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,periode_iuran_id,keluarga_id,nominal_awal,total_dibayar,sisa_tagihan,jatuh_tempo,status_tagihan").gt("sisa_tagihan", 0),
