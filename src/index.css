@@ -51,6 +51,7 @@ button { cursor: pointer; }
 .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 9px; font-weight: 800; letter-spacing: .15em; }
 h1 { margin: 0; color: var(--navy); font-size: clamp(21px, 2vw, 27px); letter-spacing: -.055em; font-weight: 800; }
 .subheading { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+.preview-pill { display: inline-flex; margin-top: 10px; padding: 5px 8px; border: 1px solid #dbeafe; border-radius: 999px; color: #1d4ed8; background: #eff6ff; font-size: 8px; font-weight: 700; }
 .primary-button { height: 39px; padding: 0 15px; border: 0; border-radius: 10px; color: white; background: var(--blue); display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; box-shadow: 0 5px 12px #2563eb25; }
 .balance-card { color: white; background: var(--navy); border-radius: 17px; padding: 24px 27px 19px; box-shadow: 0 12px 28px #17255416; }
 .balance-top { display: flex; align-items: flex-start; justify-content: space-between; }
