@@ -1,56 +1,39 @@
 # RUANG 23 — Table-Level RLS Policy Matrix
 
-Status: proposed authorization map. The final SQL must implement default-deny and table-specific policies; this matrix is not itself a grant.
+Status: live enforcement baseline. RLS is enabled on all 22 inspected tables in the public schema. No `anon` table grants were found in the inspected public schema. This matrix summarizes intended access and must be checked against live policy metadata after schema changes.
 
 ## Roles
-- super_admin: all application capabilities; sensitive actions remain audited.
-- ketua_rt: oversight/read access; approval authority for financial reversals and opening-balance corrections.
-- bendahara: full financial operations; read household information required for billing.
-- sekretaris: household, officers, announcements and document administration; no financial mutation.
-- admin_petugas: delegated household and operational data entry; no role management or financial reversal.
+- `super_admin`: application administration and audited sensitive actions.
+- `ketua_rt`: oversight/read access and review workflows.
+- `bendahara`: finance operations and household read access needed for billing.
+- `sekretaris`: household, officer, announcement and document administration.
+- `admin_petugas`: delegated household and operational data entry.
 
-## Table access matrix
-Legend: R = select; C = insert; U = update; D = delete (draft/unreferenced only); RPC = approved transactional function.
-
-| Table / resource | super_admin | ketua_rt | bendahara | sekretaris | admin_petugas |
-|---|---:|---:|---:|---:|---:|
-| profiles | R/U | R | R | R | own R/U limited |
-| user_roles | R/C/U/D | R | — | — | — |
-| audit_logs | R | oversight R | financial R | administration R | own events limited |
-| keluarga | R/C/U/D* | R | R | R/C/U | R/C/U |
-| anggota_keluarga | R/C/U/D* | R | R | R/C/U | R/C/U |
-| jenis_iuran | R/C/U | R | R/C/U | R | R |
-| periode_iuran | R/C/U | R | R/C/U | R | R/C/U draft |
-| periode_iuran_penerima | R/C/U* | R | R/C/U* | R | R/C/U* draft |
-| tagihan_iuran | R | R | R | R | R |
-| pembayaran_iuran | R/RPC | R | R/C/RPC | R | R/C delegated RPC |
-| pembayaran_iuran_alokasi | R/RPC | R | R/RPC | R | R/RPC delegated |
-| kantong_dana / akun_kas | R/U | R | R | — | — |
-| kategori_kas | R/C/U/D | R | R | R | R |
-| saldo_awal_kas | R/RPC | R/approve | R/propose | — | — |
-| transaksi_kas | R/RPC | R | R/C/RPC | — | delegated RPC |
-| transfer_kas | R/RPC | R | R/C/RPC | — | — |
-| pengaturan_rt | R/U | R | R | R limited | — |
-| susunan_pengurus_rt | R/U | R/approve | R | R/U | — |
-| pengumuman_rt | R/U | R/U | R | R/C/U | delegated |
-| template_dokumen | R/U | R | R | R/C/U | R |
-| arsip_dokumen | R | R | R | R/C | R limited |
-
-* Draft-only or controlled actions; never permit changes to published billing snapshots or referenced financial history.
+## Enforcement summary
+| Resource | Live enforcement pattern |
+|---|---|
+| profiles | Authenticated staff profile lookup; active status checked at sign-in gate |
+| user_roles | Own/admin read; INSERT/UPDATE/DELETE restricted by RLS to super_admin |
+| audit_logs | Read scoped by role/event family or actor; writes are database-controlled |
+| keluarga / anggota_keluarga | Staff read; insert/update limited to authorized operational roles |
+| periode_iuran | Staff read; draft insert/update restricted to super_admin, bendahara and admin_petugas |
+| tagihan_iuran / pembayaran_iuran / pembayaran_iuran_alokasi | Staff read; financial mutations use transactional RPCs |
+| akun_kas / kantong_dana / kategori_kas | Staff read; category writes restricted to super_admin |
+| saldo_awal_kas / transaksi_kas / transfer_kas / financial_reversals | Finance-scoped read; posting/review through protected RPCs |
+| pengaturan_rt / susunan_pengurus_rt | Role-scoped administration |
+| pengumuman_rt / template_dokumen / arsip_dokumen | Staff read with document-editor writes restricted by role |
 
 ## Enforcement requirements
-1. RLS is enabled on every table in public; no policy means no access.
-2. No grants to anon. Only grant the minimum table privileges needed to authenticated; RLS remains mandatory.
-3. Authorization helpers read protected user_roles rows. Users cannot write their own roles or elevate themselves.
-4. profiles and user_roles must be bootstrapped by a trusted admin workflow. No public signup or self-service role assignment.
-5. Any UPDATE policy includes both USING and WITH CHECK; also define SELECT policy for rows that need updates.
-6. Financial mutations are only via narrowly scoped RPCs. Direct INSERT/UPDATE/DELETE on payment allocations, opening balances, transfers and ledger rows is revoked from browser roles.
-7. SECURITY DEFINER is not a shortcut for RLS. Prefer invoker functions; if a narrowly scoped definer function is unavoidable, place it in a non-exposed schema, pin search_path, validate auth.uid() and caller role, revoke PUBLIC execute, and audit it.
-8. Read views use security_invoker = true. No view may accidentally bypass underlying RLS.
-9. Use indexes for foreign keys and policy predicates such as user_id, role, household ID and period ID.
-10. All sensitive RPCs validate the caller's current database role; never trust a role sent from the client.
-11. For Data API, explicitly grant access to authenticated only where required; public schema table existence does not imply API access. Keep anon ungranted.
-12. Audit log writes are server/database controlled; users cannot fabricate or delete audit events.
+1. RLS remains enabled on every table in exposed schemas.
+2. Grant only the minimum required Data API privileges to `authenticated`; keep `anon` ungranted for staff data.
+3. Authorization helpers read protected `user_roles` records.
+4. Role assignment is restricted to `super_admin`.
+5. UPDATE policies include both USING and WITH CHECK.
+6. Financial table writes from browser roles are revoked; use narrowly scoped RPCs.
+7. SECURITY DEFINER routines are kept in the non-exposed `private` schema, pin an empty search_path, validate the caller and role, and are wrapped by public invoker functions where needed.
+8. Read views use `security_invoker = true`.
+9. Sensitive RPCs validate the caller's current database role; never trust a role sent from the client.
+10. Audit log writes are database-controlled. The browser role has read-only access to audit logs.
 
-## Important implementation note
-The matrix intentionally distinguishes UI capability from database authority. A hidden button is not a security boundary. Database grants, RLS, and transactional functions are the enforcement layer.
+## Verification caution
+RLS being enabled does not by itself prove every policy is correct. Test both allowed and denied operations using representative role accounts, including unauthenticated requests, before production use.
