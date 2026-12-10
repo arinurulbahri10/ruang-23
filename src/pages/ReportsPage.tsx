@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, FileDown, Printer, RefreshCw, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
+import { Download, Printer, RefreshCw, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type LedgerRow={id:string;tanggal_transaksi:string;arah:'income'|'expense';nominal:number;deskripsi:string;kategori:string|null;kantong_dana:string;kanal:'tunai'|'bank';nama_pencatat:string|null;source_type:string}
@@ -38,7 +38,7 @@ export default function ReportsPage(){
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='RUANG-23-Laporan-Kas-'+from+'-'+to+'.csv';a.click();URL.revokeObjectURL(url)
  }
  return <div className="reports-page">
-  <section className="welcome-row"><div><p className="eyebrow">TRANSPARANSI KEUANGAN</p><h1>Laporan Keuangan</h1><p className="subheading">Rekap pemasukan, pengeluaran, dan mutasi kas berdasarkan periode.</p></div><div className="report-actions"><button className="secondary-button" onClick={()=>window.print()}><Printer size={15}/> Cetak / PDF</button><button className="primary-button" onClick={exportCsv} disabled={loading||rows.length===0}><Download size={15}/> Ekspor Excel</button></div></section>
+  <section className="welcome-row"><div><p className="eyebrow">TRANSPARANSI KEUANGAN</p><h1>Laporan Keuangan</h1><p className="subheading">Rekap pemasukan, pengeluaran, dan mutasi kas berdasarkan periode.</p></div><div className="report-actions"><button className="secondary-button" onClick={()=>window.print()}><Printer size={15}/> Cetak / PDF</button><button className="primary-button" onClick={exportCsv} disabled={loading||rows.length===0}><Download size={15}/> Ekspor CSV (Excel)</button></div></section>
   {error&&<div className="dashboard-alert" role="alert">{error}</div>}
   <section className="report-filter-card"><div><strong>Periode Laporan</strong><small>Pilih tanggal awal dan akhir untuk membuat rekap.</small></div><div className="report-filter-fields"><label>Dari tanggal<input type="date" value={from} max={to} onChange={e=>setFrom(e.target.value)}/></label><label>Sampai tanggal<input type="date" value={to} min={from} onChange={e=>setTo(e.target.value)}/></label><button className="primary-button" onClick={()=>void load()} disabled={loading||!from||!to}><RefreshCw size={14}/> Terapkan</button></div></section>
   <div className="report-print-heading"><strong>RUANG 23 · RT 02 / RW 03</strong><span>Kelurahan Pabuaran · Kecamatan Cibinong · Kabupaten Bogor</span><h2>LAPORAN KEUANGAN KAS RT</h2><p>Periode {from?dateText(from):'—'} s.d. {to?dateText(to):'—'}</p></div>
