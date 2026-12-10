@@ -97,6 +97,8 @@ export default function App() {
     const client = supabase;
 
     let alive = true;
+    setProfile(null);
+    setError("");
     const loadProfile = async () => {
       try {
         const [profileResult, roleResult] = await Promise.all([
@@ -119,6 +121,7 @@ export default function App() {
           role: ([ "super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas" ] as const).find((candidate) => (roleResult.data ?? []).some((item) => item.role === candidate)) ?? null,
           is_active: profileResult.data.is_active,
         });
+        setError("");
       } catch {
         if (!alive) return;
         setError("Koneksi gagal saat memeriksa profil dan peran akun. Akses dibatasi sampai pemeriksaan berhasil.");
