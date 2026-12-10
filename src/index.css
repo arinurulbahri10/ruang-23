@@ -449,3 +449,24 @@ h1 { margin: 0; color: var(--navy); font-size: clamp(21px, 2vw, 27px); letter-sp
   .settings-footer { align-items: stretch; flex-direction: column; padding: 15px; }
   .settings-footer .primary-button { justify-content: center; width: 100%; }
 }
+
+
+/* Officers and announcements modules */
+.officer-list,.announcement-list { display:grid; }
+.officer-row,.announcement-row { display:flex; align-items:center; gap:13px; padding:15px 18px; border-top:1px solid var(--line); }
+.officer-row .activity-copy,.announcement-row .activity-copy { flex:1; min-width:0; }
+.officer-row .activity-copy span,.announcement-row .activity-copy span { display:block; margin-top:5px; color:var(--muted); font-size:10px; line-height:1.6; overflow-wrap:anywhere; }
+.officer-row .secondary-button,.announcement-row .secondary-button { height:32px; padding:0 10px; font-size:10px; }
+.status-active,.status-published { color:#15803d; background:#f0fdf4; }
+.status-inactive,.status-archived { color:#64748b; background:#f1f5f9; }
+.status-draft { color:#a16207; background:#fefce8; }
+.status-active,.status-inactive,.status-published,.status-archived,.status-draft { padding:5px 8px; border-radius:999px; font-size:9px; font-weight:700; white-space:nowrap; }
+.settings-actions { display:flex; align-items:center; gap:8px; }
+.settings-check { display:flex; align-items:center; gap:9px; color:#475569; font-size:11px; }
+.settings-check input { width:16px; height:16px; accent-color:var(--blue); }
+@media(max-width:700px) {
+ .officer-row,.announcement-row { align-items:flex-start; flex-wrap:wrap; padding:13px; }
+ .officer-row .activity-copy,.announcement-row .activity-copy { flex:1 1 calc(100% - 48px); }
+ .announcement-row .settings-actions { width:100%; justify-content:flex-end; }
+ .settings-actions { flex-wrap:wrap; }
+}
