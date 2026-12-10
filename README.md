@@ -7,8 +7,8 @@ Kelurahan Pabuaran · Cibinong · Bogor
 
 - React + TypeScript
 - Vite
-- Supabase (Auth, PostgreSQL, Row Level Security, Storage)
-- CSS responsive dengan pendekatan mobile-first
+- Supabase Auth + PostgreSQL + Row Level Security
+- CSS responsif, mobile-first, Apple Minimalist
 
 ## Menjalankan aplikasi
 
@@ -23,22 +23,28 @@ Kelurahan Pabuaran · Cibinong · Bogor
 
 - `src/components`: komponen UI bersama
 - `src/layouts`: layout aplikasi dan navigasi
-- `src/pages`: halaman tiap modul
+- `src/pages`: halaman tiap modul (Keluarga mulai diimplementasikan)
 - `src/hooks`: React hooks
 - `src/lib`: klien dan konfigurasi integrasi
 - `src/services`: akses data dan aturan layanan
-- `src/types`: tipe TypeScript
-- `supabase/migrations`: riwayat perubahan skema database
+- `src/types/database.types.ts`: tipe yang dihasilkan dari skema Supabase aktif
+- `supabase/migrations`: migration SQL yang direkam pada repository
 
-## Prinsip keamanan dan perubahan
+## Keamanan dan batas proyek
 
-- Proyek ini terpisah dari PORTAL DIGITAL RT 02 RW 03.
-- Gunakan hanya proyek Supabase RUANG 23.
-- Pertahankan RLS; setiap perubahan kebijakan harus ditinjau dan diuji.
+- RUANG 23 menggunakan repository dan proyek Supabase tersendiri dari PORTAL DIGITAL RT 02 RW 03.
+- Jangan menghubungkan aplikasi ini ke Supabase Portal Digital.
+- Pertahankan RLS. Jangan menonaktifkan atau menghapus policy untuk mengatasi error aplikasi.
+- Frontend hanya boleh memakai publishable key. Service-role key tidak boleh masuk ke browser atau Git.
 - Jangan commit file environment atau secret.
-- Jangan mengubah database produksi, branch utama, atau melakukan deployment tanpa persetujuan.
-- Selaraskan migration lokal dengan migration history Supabase sebelum menjalankan perubahan skema berikutnya.
+- Perubahan database harus melalui migration yang ditinjau dan diuji.
+- Jangan mengubah branch `main` atau melakukan deployment tanpa persetujuan.
 
-## Status
+## Status pembangunan
 
-Kerangka frontend awal sedang disiapkan pada branch `chore/ruang23-app-scaffold`. Modul bisnis akan dibangun dan diuji bertahap sesuai blueprint RUANG 23.
+- Fondasi React + TypeScript + Vite: tersedia.
+- Klien Supabase bertipe: tersedia.
+- Login pengurus berbasis Supabase Auth: diimplementasikan; perlu konfigurasi environment deployment dan uji akun nyata.
+- Modul Data Keluarga: CRUD dasar, pencarian, pemeriksaan duplikasi, status hunian dan pendataan.
+- Modul Iuran, Pembayaran, Buku Kas, Laporan, Arsip: tahap berikutnya.
+- Build GitHub Actions: berhasil pada branch kerja.
