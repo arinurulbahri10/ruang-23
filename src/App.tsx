@@ -55,12 +55,13 @@ export default function App() {
       setProfile(null);
       return;
     }
+    const client = supabase;
 
     let alive = true;
     const loadProfile = async () => {
       const [profileResult, roleResult] = await Promise.all([
-        supabase.from("profiles").select("display_name").eq("id", session.user.id).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", session.user.id).maybeSingle(),
+        client.from("profiles").select("display_name").eq("id", session.user.id).maybeSingle(),
+        client.from("user_roles").select("role").eq("user_id", session.user.id).maybeSingle(),
       ]);
 
       if (!alive) return;
