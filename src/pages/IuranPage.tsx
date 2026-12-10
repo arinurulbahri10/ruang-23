@@ -70,10 +70,15 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
     setShowForm(false);
     setError("");
     setNotice("");
-    if (!supabase) return;
-    const { data, error: queryError } = await supabase.from("periode_iuran_penerima").select("keluarga_id").eq("periode_iuran_id", period.id);
-    if (queryError) setError("Daftar penerima periode gagal dimuat.");
-    else setSelectedHouseholds((data ?? []).map((row) => row.keluarga_id));
+    if (!supabase) { setError("Koneksi Supabase belum tersedia."); return; }
+    try {
+      const { data, error: queryError } = await supabase.from("periode_iuran_penerima").select("keluarga_id").eq("periode_iuran_id", period.id);
+      if (queryError) throw queryError;
+      setSelectedHouseholds((data ?? []).map((row) => row.keluarga_id));
+    } catch {
+      setError("Daftar penerima periode belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba lagi.");
+      setSelectedHouseholds([]);
+    }
   }
 
   function startCreate() {
