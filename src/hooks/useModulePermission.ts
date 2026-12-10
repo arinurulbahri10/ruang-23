@@ -32,24 +32,29 @@ const allowed: ModulePermission = {
 };
 
 export function useModulePermission(moduleKey: string, userId: string, isSuperAdmin: boolean) {
-  const [permission, setPermission] = useState<ModulePermission>(isSuperAdmin ? allowed : denied);
-  const [loading, setLoading] = useState(!isSuperAdmin);
+  const [permission, setPermission] = useState<ModulePermission>(denied);
+  const [resolvedKey, setResolvedKey] = useState("");
+  const [loading, setLoading] = useState(true);
+  const requestKey = moduleKey + ":" + userId;
 
   useEffect(() => {
     let active = true;
     if (isSuperAdmin) {
       setPermission(allowed);
+      setResolvedKey(requestKey);
       setLoading(false);
       return () => { active = false; };
     }
     if (!supabase || !userId) {
       setPermission(denied);
+      setResolvedKey(requestKey);
       setLoading(false);
       return () => { active = false; };
     }
 
     setLoading(true);
     setPermission(denied);
+    setResolvedKey("");
     (supabase as any)
       .from("user_module_permissions")
       .select("can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export")
@@ -59,16 +64,19 @@ export function useModulePermission(moduleKey: string, userId: string, isSuperAd
       .then(({ data, error }: { data: ModulePermission | null; error: unknown }) => {
         if (!active) return;
         setPermission(error || !data ? denied : data as ModulePermission);
+        setResolvedKey(requestKey);
         setLoading(false);
       })
       .catch(() => {
         if (!active) return;
         setPermission(denied);
+        setResolvedKey(requestKey);
         setLoading(false);
       });
 
     return () => { active = false; };
   }, [moduleKey, userId, isSuperAdmin]);
 
-  return { ...permission, permissionLoading: loading };
+  const currentPermission = isSuperAdmin ? allowed : resolvedKey === requestKey ? permission : denied;
+  return { ...currentPermission, permissionLoading: isSuperAdmin ? false : loading || resolvedKey !== requestKey };
 }
