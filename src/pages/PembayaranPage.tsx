@@ -10,9 +10,10 @@ type Payment = { id: string; nomor_kwitansi: string; tanggal_bayar: string; nomi
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
 const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
-const canRecord = (role: string | null): boolean => ["super_admin", "ketua_rt", "bendahara"].includes(role ?? "");
 
-export default function PembayaranPage({ role, onBack, onSignOut }: { role: string | null; onBack: () => void; onSignOut: () => void }) {
+
+export default function PembayaranPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
+  const { can_view: canView, can_add: canAdd, permissionLoading } = useModulePermission("pembayaran", userId, role === "super_admin");
   const [bills, setBills] = useState<BillSummary[]>([]);
   const [families, setFamilies] = useState<Family[]>([]);
   const [periods, setPeriods] = useState<Period[]>([]);
@@ -65,7 +66,7 @@ export default function PembayaranPage({ role, onBack, onSignOut }: { role: stri
 
   async function submitPayment(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !canRecord(role) || !selected) return;
+    if (!supabase || !canAdd || !selected) return;
     const nominal = Number(amount);
     if (!paymentDate || !Number.isSafeInteger(nominal) || nominal <= 0 || nominal > Number(selected.sisa_tagihan)) {
       setError("Nominal harus berupa angka positif dan tidak melebihi sisa tagihan.");
@@ -103,7 +104,7 @@ export default function PembayaranPage({ role, onBack, onSignOut }: { role: stri
         <div><strong>{money(bills.reduce((sum, item) => sum + Number(item.sisa_tagihan), 0))}</strong><span>Total tunggakan</span></div>
         <div><strong>{payments.length}</strong><span>Transaksi terbaru</span></div>
       </div>
-      {error && <p className="alert error" role="alert">{error}</p>}
+      {!permissionLoading && !canView && <p className="alert error" role="alert">Anda belum memiliki izin melihat modul Pembayaran.</p>}{error && <p className="alert error" role="alert">{error}</p>}
       {notice && <p className="alert success" role="status">{notice}</p>}
 
       <section className="period-detail payment-panel">
