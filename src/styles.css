@@ -452,3 +452,34 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
  .report-footnote{margin-top:14px!important;font-size:8pt!important}
  .report-total-grid>div,.report-section-heading,.report-signatures{break-inside:avoid}
 }
+
+
+/* Final print refinements: pagination and signature block */
+.report-signatures span{
+  position:relative;
+  min-width:155px;
+  padding-top:38px;
+  border:0!important;
+  text-decoration:none!important;
+}
+.report-signatures span::before{
+  content:"";
+  position:absolute;
+  top:29px;
+  left:0;
+  right:0;
+  border-top:1px solid #64748b;
+}
+.report-table td{overflow-wrap:anywhere}
+@media print{
+  thead{display:table-header-group}
+  tfoot{display:table-footer-group}
+  .report-letterhead,.report-rule,.report-title,.report-total-grid,.report-section-heading{break-inside:avoid}
+  .report-section-heading{break-after:avoid-page}
+  .report-table{width:100%;page-break-inside:auto}
+  .report-table tr{break-inside:avoid;page-break-inside:avoid}
+  .report-table th,.report-table td{overflow-wrap:anywhere;word-break:normal}
+  .report-signatures{break-inside:avoid;page-break-inside:avoid}
+  .report-signatures span::before{border-top:0.7pt solid #475569}
+  .report-footnote{orphans:2;widows:2}
+}
