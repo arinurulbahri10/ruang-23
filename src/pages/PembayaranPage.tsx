@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 
-type Role = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
 type BillSummary = { tagihan_iuran_id: string; periode_iuran_id: string; keluarga_id: string; nominal_awal: number; total_dibayar: number; sisa_tagihan: number; jatuh_tempo: string; status_tagihan: string };
 type Family = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number };
 type Period = { id: string; nama_periode: string; jenis_iuran: { nama: string } | null };
@@ -80,7 +79,7 @@ export default function PembayaranPage({ role, onBack, onSignOut }: { role: stri
       p_nominal: nominal,
       p_alokasi: [{ tagihan_iuran_id: selected.tagihan_iuran_id, nominal }],
       p_request_id: crypto.randomUUID(),
-      p_catatan: note.trim() || null,
+      p_catatan: note.trim() || undefined,
     });
     if (rpcError) setError(rpcError.message || "Pembayaran gagal dicatat.");
     else {
