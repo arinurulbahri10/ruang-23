@@ -7,6 +7,7 @@ import PaymentsPage from './pages/PaymentsPage'
 import CashBookPage from './pages/CashBookPage'
 import ReportsPage from './pages/ReportsPage'
 import ArchivePage from './pages/ArchivePage'
+import SettingsPage from './pages/SettingsPage'
 import {
   ArrowDownLeft, ArrowUpRight, Bell, BookOpen, CalendarDays, ChevronRight,
   CircleHelp, Eye, EyeOff, FileText, LayoutDashboard, LogOut, MoreHorizontal, Plus,
@@ -141,7 +142,7 @@ function Dashboard() {
           })}
         </nav>
         <div className="sidebar-bottom">
-          <a className="side-link" href="#"><Settings2 size={18} />Pengaturan</a>
+          <a className={currentPage === 'Pengaturan' ? 'side-link active' : 'side-link'} href="#" onClick={event => { event.preventDefault(); setCurrentPage('Pengaturan') }}><Settings2 size={18} />Pengaturan</a>
           <a className="side-link" href="#"><CircleHelp size={18} />Bantuan</a>
           <div className="profile-mini">
             <div className="avatar">{firstName.slice(0, 1).toUpperCase()}</div>
@@ -163,7 +164,7 @@ function Dashboard() {
         </header>
 
         <div className="page-wrap">
-          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Buku Kas' ? <CashBookPage /> : currentPage === 'Laporan' ? <ReportsPage /> : currentPage === 'Arsip Dokumen' ? <ArchivePage /> : currentPage === 'Beranda' ? <>
+          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Buku Kas' ? <CashBookPage /> : currentPage === 'Laporan' ? <ReportsPage /> : currentPage === 'Arsip Dokumen' ? <ArchivePage /> : currentPage === 'Pengaturan' ? <SettingsPage /> : currentPage === 'Beranda' ? <>
           <section className="welcome-row">
             <div>
               <p className="eyebrow">RT 02 · RW 03</p>
