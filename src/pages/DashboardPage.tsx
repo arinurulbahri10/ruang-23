@@ -102,7 +102,8 @@ export default function DashboardPage({ displayName, role, notice, onOpenModule,
         </div>
         <div className="dashboard-secondary-nav">
           <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>
-          <button type="button" onClick={() => onOpenModule("Arsip")}>Arsip <span>Dokumen dan undangan RT</span></button>
+          <button type="button" onClick={() => onOpenModule("Arsip")}>Arsip <span>Dokumen penting RT</span></button>
+          <button type="button" onClick={() => onOpenModule("Undangan")}>Undangan <span>Buat surat dan PDF otomatis</span></button>
         </div>
       </section>
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
