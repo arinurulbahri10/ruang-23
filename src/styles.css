@@ -166,3 +166,25 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .type-edit-form input:not([type="checkbox"]), .type-edit-form select { min-height: 40px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: white; }
 .type-active-toggle { display: flex !important; align-items: center; gap: 8px !important; }
 @media (max-width: 520px) { .dues-type-row { flex-wrap: wrap; } }
+
+
+.payment-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.payment-panel { margin-top: 18px; }
+.payment-form { display: grid; gap: 12px; }
+.payment-field { display: grid; gap: 6px; color: #334155; font-size: 11px; font-weight: 700; }
+.payment-field select { width: 100%; min-height: 44px; padding: 0 11px; border: 1px solid #cbd5e1; border-radius: 10px; background: white; color: #0f172a; font-size: 12px; }
+.payment-selected { display: grid; gap: 5px; padding: 14px; border: 1px solid #dbeafe; border-radius: 13px; background: #f8fbff; }
+.payment-selected strong { color: var(--navy); font-size: 14px; }
+.payment-selected > span { color: var(--muted); font-size: 11px; }
+.payment-selected > div { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; margin-top: 8px; padding-top: 10px; border-top: 1px solid #dbeafe; }
+.payment-selected small { color: var(--muted); font-size: 10px; }
+.payment-selected b { color: #334155; font-size: 11px; text-align: right; }
+.payment-selected .payment-remaining { color: #1d4ed8; font-size: 13px; }
+.payment-history { margin-top: 24px; padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: white; }
+.payment-history h3 { margin: 0; color: var(--navy); font-size: 17px; }
+.payment-history-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #f1f5f9; }
+.payment-history-row > div { display: grid; gap: 4px; min-width: 0; }
+.payment-history-row strong { color: var(--navy); font-size: 12px; }
+.payment-history-row small { color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+.payment-history-row > b { color: #0f172a; font-size: 12px; white-space: nowrap; }
+@media (max-width: 520px) { .payment-summary { grid-template-columns: 1fr 1fr; } .payment-history { padding: 14px; } }
