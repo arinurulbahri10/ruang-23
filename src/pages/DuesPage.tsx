@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { CalendarDays, Check, ChevronRight, Plus, Search, Users } from 'lucide-react'
+import { CalendarDays, Check, ChevronRight, Plus, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type DuesType = { id: string; nama: string; tipe: 'monthly' | 'incidental'; is_active: boolean }
