@@ -37,7 +37,8 @@ const emptyForm: FamilyForm = {
 
 
 
-export default function KeluargaPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {\n  const { can_view: canView, can_add: canAdd, can_edit: canEdit, permissionLoading } = useModulePermission("keluarga", userId, role === "super_admin");
+export default function KeluargaPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
+  const { can_view: canView, can_add: canAdd, can_edit: canEdit, permissionLoading } = useModulePermission("keluarga", userId, role === "super_admin");
   const [families, setFamilies] = useState<FamilyRow[]>([]);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<FamilyForm>(emptyForm);
