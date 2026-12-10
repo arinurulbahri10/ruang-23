@@ -35,6 +35,7 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
     catch { return defaults; }
   });
   const [saved, setSaved] = useState(false);
+  const [storageError, setStorageError] = useState("");
 
   useEffect(() => {
     applyPreferences(preferences);
@@ -51,6 +52,7 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
   function update<K extends keyof Preferences>(key: K, value: Preferences[K]) {
     setPreferences((current) => ({ ...current, [key]: value }));
     setSaved(false);
+    setStorageError("");
   }
 
   function save() {
@@ -58,8 +60,10 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
       localStorage.setItem(storageKey(userId), JSON.stringify(preferences));
       applyPreferences(preferences);
       setSaved(true);
+      setStorageError("");
     } catch {
       setSaved(false);
+      setStorageError("Pengaturan tidak dapat disimpan di browser ini. Periksa izin penyimpanan atau ruang perangkat.");
     }
   }
 
@@ -69,8 +73,10 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
     try {
       localStorage.setItem(storageKey(userId), JSON.stringify(defaults));
       setSaved(true);
+      setStorageError("");
     } catch {
       setSaved(false);
+      setStorageError("Tampilan bawaan sudah diterapkan sementara, tetapi belum dapat disimpan di browser ini.");
     }
   }
 
@@ -121,6 +127,7 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
 
       <div className="settings-actions"><button className="secondary-button" type="button" onClick={reset}>Pulihkan bawaan</button><button className="primary-button" type="button" onClick={save}>Simpan pengaturan</button></div>
       {saved && <p className="alert success" role="status">Preferensi tampilan tersimpan pada perangkat ini.</p>}
+      {storageError && <p className="alert error" role="alert">{storageError}</p>}
       <p className="settings-note">Preferensi ini disimpan di browser/perangkat untuk akun yang sedang digunakan. Pengaturan ini tidak mengubah data keuangan atau database.</p>
     </section>
   );
