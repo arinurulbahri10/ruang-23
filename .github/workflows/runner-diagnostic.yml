@@ -1,0 +1,25 @@
+name: Runner Diagnostic (RUANG 23)
+
+on:
+  push:
+    branches:
+      - "diagnostic/runner-test"
+    paths:
+      - ".github/workflows/runner-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-check:
+    name: Check GitHub-hosted runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner allocation
+        run: |
+          echo "RUANG 23 runner diagnostic started."
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          echo "GitHub Actions runner allocation succeeded."
