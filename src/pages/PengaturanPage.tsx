@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 type AppRole = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
 type Props = { role: string | null; userId: string; onBack: () => void; onSignOut: () => void; onOpenAppearance: () => void };
 type RTSettings = { nama_portal: string; tagline: string; rt: string; rw: string; kelurahan: string; kecamatan: string; kabupaten: string; provinsi: string; alamat_surat: string | null; kontak_rt: string | null };
-type AuditRow = { id: string; event_key: string; entity_table: string; reason: string | null; created_at: string; actor_user_id: string | null };
+type AuditRow = { id: string; event_key: string; entity_table: string; reason: string | null; created_at: string; actor_user_id: string | null; actor_name?: string | null };
 
 const sections = [
   { id: "rt", title: "Pengaturan RT", desc: "Identitas portal, wilayah, alamat surat, dan kontak RT.", icon: "01" },
@@ -88,9 +88,16 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function loadAudit() {
     if (!supabase) return;
-    const { data, error } = await supabase.from("audit_logs").select("id,event_key,entity_table,reason,created_at,actor_user_id").order("created_at", { ascending: false }).limit(100);
-    if (error) setError("Riwayat aktivitas tidak dapat dimuat untuk akun ini.");
-    else setAudit((data ?? []) as AuditRow[]);
+    const [logs, people] = await Promise.all([
+      supabase.from("audit_logs").select("id,event_key,entity_table,reason,created_at,actor_user_id").order("created_at", { ascending: false }).limit(100),
+      supabase.from("profiles").select("id,display_name"),
+    ]);
+    if (logs.error || people.error) { setError("Riwayat aktivitas tidak dapat dimuat untuk akun ini."); return; }
+    const names = new Map((people.data ?? []).map((person) => [person.id, person.display_name]));
+    setAudit((logs.data ?? []).map((item) => ({
+      ...item,
+      actor_name: item.actor_user_id ? names.get(item.actor_user_id) ?? null : null,
+    })) as AuditRow[]);
   }
   async function loadUsers() {
     if (!supabase) return;
@@ -199,7 +206,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       <p className="small-note">Super Admin dapat menambah atau mencabut peran yang sudah ada dan mengaktifkan/menonaktifkan akun. Akun yang sedang digunakan dilindungi dari penonaktifan dan pencabutan peran Super Admin.</p>
       <p className="small-note">Pembuatan akun baru dan reset kata sandi pengguna lain belum diaktifkan. Keduanya membutuhkan Edge Function administratif dengan verifikasi JWT dan role Super Admin; jangan pernah menaruh service-role key di browser. Izin per modul juga belum tersedia pada skema saat ini.</p>
     </section>}
-    {section === "audit" && <section className="settings-card"><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></section>}
+    {section === "audit" && <section className="settings-card"><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.actor_name ? " · oleh " + item.actor_name : ""}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></section>}
     {section === "profile" && <section className="settings-card"><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama pengurus" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>Simpan Profil</button></div><div className="settings-divider" /><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 8 karakter" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 8} onClick={() => void changePassword()}>Ubah Kata Sandi</button></div><p className="small-note">Perubahan kata sandi berlaku untuk akun yang sedang masuk.</p></section>}
     {section === "appearance" && <section className="settings-card"><p>Preferensi tampilan tersedia pada halaman khusus.</p><button className="primary-button" type="button" onClick={onOpenAppearance}>Buka Pengaturan Tampilan</button></section>}
     <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
