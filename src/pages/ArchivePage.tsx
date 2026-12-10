@@ -56,7 +56,7 @@ export default function ArchivePage(){
   const storage=supabase.storage.from('ruang23-arsip')
   const stored=await storage.upload(path,file,{contentType:file.type,upsert:false})
   if(stored.error){setError('Berkas gagal diunggah. Periksa peran akun dan koneksi.');setSaving(false);return}
-  const inserted=await supabase.from('arsip_dokumen').insert({judul:title.trim(),jenis_dokumen:kind,storage_path:path,mime_type:file.type,ukuran_byte:file.size,status:'published',metadata:{original_name:file.name}})
+  const inserted=await supabase.from('arsip_dokumen').insert({judul:title.trim(),jenis_dokumen:kind,storage_path:path,mime_type:file.type,ukuran_byte:file.size,template_id:templateId||null,status:'published',metadata:{original_name:file.name}})
   if(inserted.error){
    await storage.remove([path])
    setError('Berkas tersimpan sementara tetapi metadata arsip gagal dicatat. Berkas sementara dibersihkan; periksa hak akses.')
