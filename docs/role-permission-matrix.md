@@ -16,16 +16,16 @@ Status: proposed policy design; not yet implemented in Supabase.
 | View household records | Yes | Yes | Yes | Yes | Yes |
 | Create/update household and members | Yes | Yes | Limited/read | Yes | Yes |
 | Delete household | Controlled | Approve/controlled | No | No | No |
-| Create dues draft and select recipients | Yes | Yes | Yes | No | Delegated |
-| Publish dues period | Yes | Approve | Yes | No | No by default |
-| Record and view payments | Yes | Yes/read | Yes | Read | Delegated |
+| Create dues draft and select recipients | Yes | Oversight | Yes | No | Yes |
+| Publish dues period | Yes | Oversight | Yes | No | Yes |
+| Record and view payments | Yes | Read | Yes | Read | Yes |
 | Reverse/void payment | Controlled | Approve | Yes with reason | No | No |
 | Manage fund pockets and cash accounts | Yes | Read | Yes | No | No |
 | Manage cash categories | Yes | No | Propose only | No | No |
 | Record cash transactions | Yes | Read | Yes | No | Delegated |
 | Set opening balances | Yes | Approve | Propose/enter | No | No |
 | View/export financial reports | Yes | Yes | Yes | Read | Limited |
-| Manage RT identity and app settings | Yes | Approve/read | No | Edit non-financial content | No |
+| Manage RT identity and app settings | Yes | Read | No | Edit non-financial content | No |
 | Manage officer roster | Yes | Approve | Read | Yes | No |
 | Manage announcements/documents | Yes | Yes | Read | Yes | Delegated |
 | Manage admin accounts and roles | Yes | No | No | No | No |
