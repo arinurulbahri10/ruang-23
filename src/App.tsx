@@ -131,7 +131,7 @@ function Dashboard() {
         <div className="side-section-label">MENU UTAMA</div>
         <nav className="side-nav" aria-label="Navigasi utama">
           {navigation.map(({ label, icon: Icon }) => {
-            const selected = label === currentPage
+            const selected = label === currentPage || (label === 'Lainnya' && ['Buku Kas','Laporan','Arsip Dokumen','Pengurus','Pengaturan'].includes(currentPage))
             return <a className={selected ? 'side-link active' : 'side-link'} href="#" key={label} onClick={event => { event.preventDefault(); setCurrentPage(label) }}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>{selected && <span className="active-dot" />}
             </a>
@@ -229,7 +229,7 @@ function Dashboard() {
       </main>
 
       <nav className="mobile-nav" aria-label="Navigasi bawah">
-        {navigation.map(({ label, icon: Icon }) => { const selected = label === currentPage; return <a className={selected ? 'mobile-link active' : 'mobile-link'} href="#" key={label} onClick={event => { event.preventDefault(); setCurrentPage(label) }}><Icon size={19} strokeWidth={1.8} /><span>{label}</span></a> })}
+        {navigation.map(({ label, icon: Icon }) => { const selected = label === currentPage || (label === 'Lainnya' && ['Buku Kas','Laporan','Arsip Dokumen','Pengurus','Pengaturan'].includes(currentPage)); return <a className={selected ? 'mobile-link active' : 'mobile-link'} href="#" key={label} onClick={event => { event.preventDefault(); setCurrentPage(label) }}><Icon size={19} strokeWidth={1.8} /><span>{label}</span></a> })}
       </nav>
     </div>
   )
