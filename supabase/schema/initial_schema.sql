@@ -635,7 +635,11 @@ create or replace view public.v_saldo_akun_kas
 with (security_invoker = true)
 as
 with opening as (
-  select akun_kas_id, sum(nominal_delta) as saldo_awal
+  select
+    akun_kas_id,
+    coalesce(sum(nominal_delta) filter (where is_initial), 0) as saldo_awal,
+    coalesce(sum(nominal_delta) filter (where not is_initial), 0) as saldo_penyesuaian,
+    bool_or(is_initial) as is_initialized
   from public.saldo_awal_kas
   where status = 'approved'
   group by akun_kas_id
@@ -651,8 +655,10 @@ select
   a.kantong_dana_id,
   a.kanal,
   coalesce(o.saldo_awal, 0)::bigint as saldo_awal,
+  coalesce(o.saldo_penyesuaian, 0)::bigint as saldo_penyesuaian,
   coalesce(m.saldo_mutasi, 0)::bigint as saldo_mutasi,
-  (coalesce(o.saldo_awal, 0) + coalesce(m.saldo_mutasi, 0))::bigint as saldo_akhir
+  coalesce(o.is_initialized, false) as is_initialized,
+  (coalesce(o.saldo_awal, 0) + coalesce(o.saldo_penyesuaian, 0) + coalesce(m.saldo_mutasi, 0))::bigint as saldo_akhir
 from public.akun_kas a
 left join opening o on o.akun_kas_id = a.id
 left join movement m on m.akun_kas_id = a.id;
@@ -666,7 +672,9 @@ select
   kd.nama,
   coalesce(sum(s.saldo_akhir), 0)::bigint as saldo_akhir,
   coalesce(sum(s.saldo_awal), 0)::bigint as saldo_awal,
-  coalesce(sum(s.saldo_mutasi), 0)::bigint as saldo_mutasi
+  coalesce(sum(s.saldo_penyesuaian), 0)::bigint as saldo_penyesuaian,
+  coalesce(sum(s.saldo_mutasi), 0)::bigint as saldo_mutasi,
+  coalesce(bool_and(s.is_initialized), false) as is_initialized
 from public.kantong_dana kd
 left join public.v_saldo_akun_kas s on s.kantong_dana_id = kd.id
 group by kd.id, kd.kode, kd.nama;
