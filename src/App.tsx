@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
 import SessionGate from './components/SessionGate'
+import HouseholdsPage from './pages/HouseholdsPage'
 import {
   ArrowDownLeft, ArrowUpRight, Bell, BookOpen, CalendarDays, ChevronRight,
   CircleHelp, FileText, LayoutDashboard, LogOut, MoreHorizontal, Plus,
@@ -53,6 +54,7 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('id-ID', {
 }).format(new Date(value + 'T00:00:00+07:00'))
 
 function Dashboard() {
+  const [currentPage, setCurrentPage] = useState('Beranda')
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -125,11 +127,12 @@ function Dashboard() {
         </a>
         <div className="side-section-label">MENU UTAMA</div>
         <nav className="side-nav" aria-label="Navigasi utama">
-          {navigation.map(({ label, icon: Icon, active: selected }) => (
-            <a className={selected ? 'side-link active' : 'side-link'} href="#" key={label}>
+          {navigation.map(({ label, icon: Icon }) => {
+            const selected = label === currentPage
+            return <a className={selected ? 'side-link active' : 'side-link'} href="#" key={label} onClick={event => { event.preventDefault(); setCurrentPage(label) }}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>{selected && <span className="active-dot" />}
             </a>
-          ))}
+          })}
         </nav>
         <div className="sidebar-bottom">
           <a className="side-link" href="#"><Settings2 size={18} />Pengaturan</a>
@@ -144,7 +147,7 @@ function Dashboard() {
 
       <main className="main-content">
         <header className="topbar">
-          <div className="breadcrumb">RUANG 23 <span>/</span> Beranda</div>
+          <div className="breadcrumb">RUANG 23 <span>/</span> {currentPage}</div>
           <div className="top-actions">
             <span className="date-label">{currentDate}</span>
             <button className="icon-button" aria-label="Cari"><Search size={18} /></button>
@@ -154,6 +157,7 @@ function Dashboard() {
         </header>
 
         <div className="page-wrap">
+          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Beranda' ? <>
           <section className="welcome-row">
             <div>
               <p className="eyebrow">RT 02 · RW 03</p>
@@ -217,11 +221,12 @@ function Dashboard() {
             ) : <div className="empty-state"><div className="empty-icon"><FileText size={21} /></div><strong>Belum ada aktivitas</strong><span>Aktivitas akan tampil di sini setelah transaksi dicatat.</span></div>}
           </section>
           <footer className="page-footer">RUANG 23 <span>·</span> Administrasi & Keuangan RT 02 RW 03</footer>
+          </> : <section className="module-placeholder"><div className="empty-icon"><CalendarDays size={21} /></div><h2>Modul {currentPage}</h2><p>Modul ini sedang disiapkan mengikuti blueprint RUANG 23.</p><button className="secondary-button" onClick={() => setCurrentPage('Beranda')}>Kembali ke Beranda</button></section>}
         </div>
       </main>
 
       <nav className="mobile-nav" aria-label="Navigasi bawah">
-        {navigation.map(({ label, icon: Icon, active: selected }) => <a className={selected ? 'mobile-link active' : 'mobile-link'} href="#" key={label}><Icon size={19} strokeWidth={1.8} /><span>{label}</span></a>)}
+        {navigation.map(({ label, icon: Icon }) => { const selected = label === currentPage; return <a className={selected ? 'mobile-link active' : 'mobile-link'} href="#" key={label} onClick={event => { event.preventDefault(); setCurrentPage(label) }}><Icon size={19} strokeWidth={1.8} /><span>{label}</span></a> })}
       </nav>
     </div>
   )
