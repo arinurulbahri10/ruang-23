@@ -43,7 +43,7 @@ Status: implementation specification draft. This file must be reconciled with th
 - alamat text nullable; no_hp text nullable.
 - status active/inactive.
 - created_by and updated_by references profiles; created_at and updated_at.
-- Duplicate warning is based on explicit household identity/address checks. Same name in different blocks/households is allowed.
+- Duplicate prevention uses normalized kepala_keluarga + blok as the known matching rule; same name in different blocks is allowed. nomor_rumah remains a required positive integer and is never accepted with a leading zero because it is stored numerically.
 
 ### anggota_keluarga
 - id UUID primary key; keluarga_id UUID references keluarga ON DELETE RESTRICT.
@@ -99,11 +99,11 @@ Status: implementation specification draft. This file must be reconciled with th
 
 ### pembayaran_iuran
 - id UUID primary key; nomor_kwitansi text unique not null.
-- tanggal_bayar date not null; metode payment_method (tunai/qris/transfer).
+- tanggal_bayar date not null; metode payment_method (tunai/qris).
 - akun_kas_id UUID references akun_kas; nominal bigint not null check(nominal > 0).
 - status posted/reversed; catatan text nullable; request_id UUID unique not null.
 - dicatat_oleh UUID references profiles; created_at timestamptz.
-- Method-to-channel validation: tunai -> tunai; qris/transfer -> bank.
+- Method-to-channel validation: tunai -> tunai; qris -> bank.
 
 ### pembayaran_iuran_alokasi
 - id UUID primary key; pembayaran_iuran_id UUID references pembayaran_iuran ON DELETE RESTRICT.
