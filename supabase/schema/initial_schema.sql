@@ -146,6 +146,7 @@ create table public.periode_iuran (
   check (tanggal_mulai <= tanggal_akhir)
 );
 
+create unique index periode_iuran_type_name_uidx on public.periode_iuran(jenis_iuran_id, lower(btrim(nama_periode)));
 create index periode_iuran_status_idx on public.periode_iuran(status);
 create index periode_iuran_jenis_idx on public.periode_iuran(jenis_iuran_id);
 
@@ -256,7 +257,7 @@ create table public.transaksi_kas (
 
 create unique index transaksi_kas_source_uidx
   on public.transaksi_kas(source_type, source_id)
-  where source_id is not null;
+  where source_id is not null and source_type <> 'transfer';
 
 create index transaksi_kas_tanggal_idx on public.transaksi_kas(tanggal_transaksi);
 create index transaksi_kas_akun_idx on public.transaksi_kas(akun_kas_id);
@@ -273,6 +274,10 @@ create table public.financial_reversals (
   approved_at timestamptz,
   applied_at timestamptz
 );
+
+create unique index financial_reversals_active_target_uidx
+  on public.financial_reversals(target_type, target_id)
+  where status in ('pending_approval', 'approved', 'applied');
 
 create table public.pengaturan_rt (
   singleton boolean primary key default true check (singleton = true),
@@ -371,6 +376,82 @@ begin
 end;
 $$;
 
+create or replace function private.set_recipient_actor()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.selected_by := auth.uid();
+  new.selected_at := now();
+  return new;
+end;
+$;
+
+create or replace function private.set_updated_by()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.updated_by := auth.uid();
+  return new;
+end;
+$;
+
+create or replace function private.validate_payment_account()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  v_channel public.account_channel;
+begin
+  select kanal into v_channel
+  from public.akun_kas
+  where id = new.akun_kas_id;
+
+  if v_channel is null then
+    raise exception 'Akun kas tidak ditemukan.';
+  end if;
+
+  if (new.metode = 'tunai' and v_channel <> 'tunai')
+     or (new.metode = 'qris' and v_channel <> 'bank') then
+    raise exception 'Metode pembayaran tidak sesuai dengan kanal akun kas.';
+  end if;
+
+  return new;
+end;
+$;
+
+create or replace function private.validate_transaction_category()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  v_direction public.category_direction;
+begin
+  if new.source_type = 'transfer' then
+    return new;
+  end if;
+
+  select arah into v_direction
+  from public.kategori_kas
+  where id = new.kategori_kas_id;
+
+  if v_direction is null then
+    raise exception 'Kategori kas tidak ditemukan.';
+  end if;
+
+  if v_direction::text <> new.arah::text then
+    raise exception 'Arah transaksi tidak sesuai dengan kategori kas.';
+  end if;
+
+  return new;
+end;
+$;
+
 create or replace function private.set_role_assignment_actor()
 returns trigger
 language plpgsql
@@ -423,6 +504,10 @@ $$;
 revoke all on function private.touch_updated_at() from public, anon, authenticated;
 revoke all on function private.set_actor_columns() from public, anon, authenticated;
 revoke all on function private.set_role_assignment_actor() from public, anon, authenticated;
+revoke all on function private.set_recipient_actor() from public, anon, authenticated;
+revoke all on function private.set_updated_by() from public, anon, authenticated;
+revoke all on function private.validate_payment_account() from public, anon, authenticated;
+revoke all on function private.validate_transaction_category() from public, anon, authenticated;
 revoke all on function private.handle_new_auth_user() from public, anon, authenticated;
 revoke all on function private.has_any_role(public.app_role[]) from public, anon;
 grant execute on function private.has_any_role(public.app_role[]) to authenticated;
@@ -434,6 +519,22 @@ create trigger on_auth_user_created
 create trigger user_roles_set_actor
   before insert or update on public.user_roles
   for each row execute function private.set_role_assignment_actor();
+
+create trigger penerima_set_actor
+  before insert on public.periode_iuran_penerima
+  for each row execute function private.set_recipient_actor();
+
+create trigger pengaturan_set_updated_by
+  before update on public.pengaturan_rt
+  for each row execute function private.set_updated_by();
+
+create trigger pembayaran_validate_account
+  before insert on public.pembayaran_iuran
+  for each row execute function private.validate_payment_account();
+
+create trigger transaksi_validate_category
+  before insert on public.transaksi_kas
+  for each row execute function private.validate_transaction_category();
 
 do $$
 declare
@@ -486,7 +587,9 @@ insert into public.kategori_kas (kode, nama, arah, is_system) values
   ('PEMASUKAN-KEGIATAN', 'Pemasukan Kegiatan', 'income', true),
   ('PEMASUKAN-LAIN', 'Pemasukan Lain', 'income', true),
   ('PENGELUARAN-OPERASIONAL', 'Pengeluaran Operasional', 'expense', true),
-  ('PENGELUARAN-KEAMANAN', 'Pengeluaran Keamanan', 'expense', true)
+  ('PENGELUARAN-KEAMANAN', 'Pengeluaran Keamanan', 'expense', true),
+  ('PEMASUKAN-PEMBALIKAN', 'Pemasukan Pembalikan', 'income', true),
+  ('PENGELUARAN-PEMBALIKAN', 'Pengeluaran Pembalikan', 'expense', true)
 on conflict (kode) do nothing;
 
 insert into public.jenis_iuran (kode, nama, tipe, kantong_dana_id)
