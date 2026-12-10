@@ -243,12 +243,20 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       supabase.from("profiles").select("display_name,avatar_path").eq("id", userId).maybeSingle(),
       supabase.auth.getUser(),
     ]);
+    if (profileResult.error || authResult.error || !authResult.data.user) {
+      setSectionLoading(false);
+      setError("Profil akun belum dapat dimuat. Periksa sesi dan hak akses akun.");
+      return;
+    }
     setDisplayName(profileResult.data?.display_name ?? "");
-    setAccountEmail(authResult.data.user?.email ?? "");
+    setAccountEmail(authResult.data.user.email ?? "");
     const path = profileResult.data?.avatar_path ?? null;
     setAvatarPath(path);
-    if (path) { const { data } = await supabase.storage.from("ruang23-profil").createSignedUrl(path, 3600); setAvatarUrl(data?.signedUrl ?? ""); }
-    else setAvatarUrl("");
+    if (path) {
+      const { data, error: avatarError } = await supabase.storage.from("ruang23-profil").createSignedUrl(path, 3600);
+      if (avatarError) setError("Profil berhasil dimuat, tetapi foto profil belum dapat ditampilkan.");
+      setAvatarUrl(data?.signedUrl ?? "");
+    } else setAvatarUrl("");
     setSectionLoading(false);
   }
   async function uploadAvatar(file: File) {
@@ -262,17 +270,26 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     if (uploadError) { setBusy(false); setError("Foto belum berhasil diunggah. Periksa koneksi dan hak akses."); return; }
     const { error: updateError } = await supabase.from("profiles").update({ avatar_path: nextPath }).eq("id", userId);
     if (updateError) { await supabase.storage.from("ruang23-profil").remove([nextPath]); setBusy(false); setError("Foto terunggah, tetapi profil belum berhasil diperbarui."); return; }
-    if (avatarPath) await supabase.storage.from("ruang23-profil").remove([avatarPath]);
-    const { data } = await supabase.storage.from("ruang23-profil").createSignedUrl(nextPath, 3600);
-    setAvatarPath(nextPath); setAvatarUrl(data?.signedUrl ?? ""); setBusy(false); setMessage("Foto profil berhasil diperbarui.");
+    let cleanupWarning = false;
+    if (avatarPath) {
+      const { error: cleanupError } = await supabase.storage.from("ruang23-profil").remove([avatarPath]);
+      cleanupWarning = Boolean(cleanupError);
+    }
+    const { data, error: signedUrlError } = await supabase.storage.from("ruang23-profil").createSignedUrl(nextPath, 3600);
+    setAvatarPath(nextPath); setAvatarUrl(data?.signedUrl ?? ""); setBusy(false);
+    if (signedUrlError) setError("Foto tersimpan, tetapi pratinjau belum dapat dimuat. Buka kembali halaman profil.");
+    else if (cleanupWarning) setMessage("Foto profil diperbarui. Foto lama belum berhasil dibersihkan dari penyimpanan.");
+    else setMessage("Foto profil berhasil diperbarui.");
   }
   async function removeAvatar() {
     if (!supabase || !avatarPath) return;
     setBusy(true); setError(""); setMessage("");
     const { error } = await supabase.from("profiles").update({ avatar_path: null }).eq("id", userId);
     if (error) { setBusy(false); setError("Foto profil belum berhasil dihapus."); return; }
-    await supabase.storage.from("ruang23-profil").remove([avatarPath]);
-    setAvatarPath(null); setAvatarUrl(""); setBusy(false); setMessage("Foto profil berhasil dihapus.");
+    const { error: storageError } = await supabase.storage.from("ruang23-profil").remove([avatarPath]);
+    setAvatarPath(null); setAvatarUrl(""); setBusy(false);
+    if (storageError) setMessage("Foto sudah dilepas dari profil, tetapi berkas lama belum berhasil dibersihkan dari penyimpanan.");
+    else setMessage("Foto profil berhasil dihapus.");
   }
 
   async function saveProfile() {
