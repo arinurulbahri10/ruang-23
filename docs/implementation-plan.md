@@ -12,15 +12,15 @@
 - [x] Record product identity, scope, privacy, dues, cash pockets, and technical guardrails.
 - [x] Draft entity relationship model and data dictionary (review gate remains).
 - [x] Draft role-permission matrix (review gate remains).
-- [ ] Define financial invariants, transaction correction/reversal rules, and audit events.
-- [ ] Review schema and RLS policy design before any production DDL.
+- [x] Draft financial invariants, transaction correction/reversal rules, and audit events.
+- [x] Draft table-level RLS policy matrix; full schema review remains a gate before production DDL.
 
 ## Stage 2 — Application foundation
 - [x] Create React + TypeScript + Vite app shell.
 - [x] Establish responsive navigation and visual tokens.
 - [x] Add Supabase client using Vite environment variables and publishable key only.
-- [ ] Add login/session handling; disable public registration.
-- [x] Add initial CI typecheck/build workflow (first run still needs verification).
+- [x] Add staff-only email/password login and session gate; public registration is not exposed.\n- [ ] Configure project URL and publishable key in deployment environment; create first staff account through Supabase Auth.
+- [x] Verify CI TypeScript check and Vite production build successfully.\n- [ ] Commit generated npm lockfile and switch routine CI to reproducible npm ci.
 
 ## Stage 3 — Database and authorization
 - [ ] Create versioned SQL migration(s) only after Stage 1 review.
