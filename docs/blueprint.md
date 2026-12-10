@@ -27,7 +27,7 @@ Administrative portal for RT officers. Initial release is staff-only; no residen
 - No public sign-up.
 
 ## Household model
-A household is the primary unit for dues and billing. Keep household/head-of-household data separate from individual family-member records. Internal household ID is not a government ID. Duplicate validation must be explicit and understandable; same person name can exist in different households.
+A household is the primary unit for dues and billing. Keep household/head-of-household data separate from individual family-member records. Internal household ID is not a government ID. Record only the head of household, member count (number only), optional WhatsApp, block and house number. Occupancy status is Tetap or Kontrak; record lifecycle is Aktif, Pindah or Nonaktif. Do not collect member names, NIK, or government-issued KK numbers. Duplicate validation rejects the same normalized head-of-household name + block + house number; the same name at a different address is allowed.
 
 ## Dues lifecycle
 1. Officer creates a draft period and chooses the dues type, amount, due date, and recipients.
