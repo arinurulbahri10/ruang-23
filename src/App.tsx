@@ -1,3 +1,5 @@
+import SessionGate from './components/SessionGate'
+import { supabase } from './lib/supabase'
 import {
   ArrowDownLeft,
   ArrowUpRight,
