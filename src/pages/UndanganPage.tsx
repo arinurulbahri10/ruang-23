@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
+import { useModulePermission } from "../hooks/useModulePermission";
 
 type Setting={nama_portal:string|null;tagline:string|null;rt:string|null;rw:string|null;kelurahan:string|null;kecamatan:string|null;kabupaten:string|null;provinsi:string|null;alamat_surat:string|null};
 type Officer={jabatan:string;nama_pengurus:string;is_active:boolean};
@@ -45,8 +46,10 @@ function makePdf(lines:string[]){
 }
 function wrap(text:string,max=82){const words=text.split(/\s+/);const out:string[]=[];let line="";for(const word of words){if((line+" "+word).trim().length>max&&line){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;}
 
-export default function UndanganPage({role,onBack,onSignOut}:{role:string|null;onBack:()=>void;onSignOut:()=>void}){
- const allowed=["super_admin","sekretaris"].includes(role??"");
+export default function UndanganPage({userId,role,onBack,onSignOut}:{userId:string;role:string|null;onBack:()=>void;onSignOut:()=>void}){
+ const {can_view:canViewInvitation,can_add:canAddInvitation,permissionLoading:invitationPermissionLoading}=useModulePermission("undangan",userId,role==="super_admin");
+ const {can_view:canViewArchive,can_add:canAddArchive,permissionLoading:archivePermissionLoading}=useModulePermission("arsip",userId,role==="super_admin");
+ const allowed=["super_admin","sekretaris"].includes(role??"")&&canViewInvitation&&canAddInvitation&&canViewArchive&&canAddArchive;
  const [title,setTitle]=useState("Undangan Rapat Warga"),[date,setDate]=useState(today()),[time,setTime]=useState("19:30"),[place,setPlace]=useState(""),[recipient,setRecipient]=useState("Yth. Bapak/Ibu Warga RT 02 RW 03"),[body,setBody]=useState("Dengan hormat,\nKami mengundang Bapak/Ibu untuk hadir dalam kegiatan tersebut. Kehadiran dan partisipasi Bapak/Ibu sangat kami harapkan.");
  const [setting,setSetting]=useState<Setting|null>(null),[officers,setOfficers]=useState<Officer[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  useEffect(()=>{let live=true;async function load(){if(!supabase){setLoading(false);return;}const [s,o]=await Promise.all([supabase.from("pengaturan_rt").select("nama_portal,tagline,rt,rw,kelurahan,kecamatan,kabupaten,provinsi,alamat_surat").eq("singleton",true).maybeSingle(),supabase.from("susunan_pengurus_rt").select("jabatan,nama_pengurus,is_active").eq("is_active",true)]);if(!live)return;setSetting(s.data as Setting|null);setOfficers((o.data??[]) as Officer[]);setLoading(false);}void load();return()=>{live=false;};},[]);
@@ -59,7 +62,7 @@ export default function UndanganPage({role,onBack,onSignOut}:{role:string|null;o
  return <section className="page-section invitation-page">
   <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">ADMINISTRASI RT</p><h2>Generator Undangan</h2><p className="muted">Buat surat undangan kegiatan warga dan simpan PDF langsung ke Arsip RUANG 23.</p></div>
   {error&&<p className="alert error" role="alert">{error}</p>}{notice&&<p className="alert success" role="status">{notice}</p>}
-  {!allowed?<p className="archive-readonly">Pembuatan undangan hanya tersedia untuk Sekretaris dan Super Admin.</p>:<div className="invitation-layout">
+  {invitationPermissionLoading||archivePermissionLoading?<p className="small-note">Memeriksa izin pembuatan undangan dan penyimpanan arsip…</p>:!allowed?<p className="archive-readonly">Akses pembuatan undangan belum diizinkan. Pastikan peran dan izin modul Undangan serta Arsip sudah diberikan oleh Super Admin.</p>:<div className="invitation-layout">
    <form className="family-form invitation-form" onSubmit={save}><div className="section-heading"><h3>Detail undangan</h3></div>
     <label>Nama kegiatan<input value={title} onChange={e=>setTitle(e.target.value)} required/></label>
     <div className="form-grid"><label>Tanggal<input type="date" value={date} onChange={e=>setDate(e.target.value)} required/></label><label>Waktu<input type="time" value={time} onChange={e=>setTime(e.target.value)} required/></label></div>
