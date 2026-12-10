@@ -1,6 +1,6 @@
 # Migration history reconciliation
 
-The linked live RUANG 23 Supabase project reports these 15 applied migrations:
+The linked live RUANG 23 Supabase project currently reports 17 applied migrations:
 
 | Version | Name |
 |---|---|
@@ -19,26 +19,35 @@ The linked live RUANG 23 Supabase project reports these 15 applied migrations:
 | 20261210024914 | archive_metadata_insert_grant |
 | 20261210025119 | seed_invitation_template |
 | 20261210034203 | financial_row_audit_coverage |
+| 20261210121437 | align_kategori_kas_and_cash_roles |
+| 20261210121600 | index_jenis_iuran_kategori_kas |
 
-## Important repository drift
+## Repository migration inventory
 
-The repository currently contains only one SQL migration file:
-`20261210021500_remove_duplicate_indexes.sql`.
+The repository contains three SQL migration files:
+- `20261210021500_remove_duplicate_indexes.sql`
+- `20261210121437_align_kategori_kas_and_cash_roles.sql`
+- `20261210121600_index_jenis_iuran_kategori_kas.sql`
 
-That file does not represent the complete migration history above. Do not create placeholder SQL files with these names or mark them as applied: that would give a false migration history and could make future deployments unsafe.
+The historical migration SQL for the first 14 versions is not present here. Do not create placeholder files or guess historical SQL from migration names. Recover original files if available; otherwise create and review a verified baseline from the live database before relying on this repository as the sole migration source.
 
-Before any new schema migration is applied:
-1. Recover the original SQL migration files from the source that created them, if available; otherwise create a verified schema baseline from the live database.
-2. Compare the baseline against the live schema, including enums, constraints, indexes, triggers, policies, functions, views, grants, and Storage policies.
-3. Reconcile Supabase migration history using a reviewed, documented process.
-4. Test on a disposable development branch/database before production changes.
+## Current blueprint alignment
 
-## Current blueprint alignment items
+- The agreed cash-book interface is category-based. The visible category list is stored in `kategori_kas`.
+- `jenis_iuran.kategori_kas_id` maps dues types to their income category.
+- One active internal account, `Kas RT · Tunai`, is used for the first cash-only release.
+- The old four pocket records and eight old accounts are retained but inactive; no historical rows or tables were deleted.
+- The payment and manual cash-transaction RPCs authorize Super Admin, Ketua RT, and Bendahara.
+- Publishing a dues period is restricted to Super Admin, Ketua RT, and Bendahara.
+- The initial payment RPC accepts cash only. The QRIS enum is retained for compatibility but not enabled in the app.
+- The household schema supports the approved data fields. Do not collect NIK, official KK number, or individual member names.
 
-- The live schema has `kategori_kas`, which matches the agreed category-based cash-book direction.
-- Legacy `kantong_dana` and `akun_kas` remain and are referenced by payment, opening-balance, transfer, and dues structures/functions/views. They are not dropped or altered in this scaffold.
-- The household table includes the agreed head-of-household, household count, block/house number, optional WhatsApp, and residency/record status fields.
-- `anggota_keluarga` remains in the database but has no records; the app should not collect member names under the approved data-minimization decision.
-- The live payment enum includes QRIS although the agreed first implementation is cash-only. The frontend must not expose QRIS until that capability is approved and implemented end-to-end.
+## Remaining verification
 
-No production database objects were modified during this repository scaffold work.
+1. Test authenticated CRUD under each intended role and verify RLS denials for unauthorized roles.
+2. Test dues publication, partial payments, receipt numbering, category-based cash transactions, balance guards, and reversals with disposable test data.
+3. Review all legacy pocket/account-dependent views and functions before considering any physical removal.
+4. Enable leaked-password protection in Supabase Auth security settings.
+5. Reconcile historical migration files before future schema rollout.
+
+Portal Digital RT 02 RW 03 and its Supabase project remain separate and must not be modified by RUANG 23 changes.
