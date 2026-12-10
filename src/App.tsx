@@ -63,10 +63,10 @@ export default function App() {
     try {
       const saved = localStorage.getItem(`ruang23:appearance:${session.user.id}`);
       if (saved) {
-        const prefs = JSON.parse(saved) as { theme?: string; textSize?: string; accent?: string };
-        theme = prefs.theme ?? theme;
-        textSize = prefs.textSize ?? textSize;
-        accent = prefs.accent ?? accent;
+        const prefs = JSON.parse(saved) as { theme?: unknown; textSize?: unknown; accent?: unknown };
+        theme = prefs.theme === "dark" || prefs.theme === "system" || prefs.theme === "light" ? prefs.theme : theme;
+        textSize = prefs.textSize === "small" || prefs.textSize === "normal" || prefs.textSize === "large" ? prefs.textSize : textSize;
+        accent = prefs.accent === "navy" || prefs.accent === "sky" || prefs.accent === "blue" ? prefs.accent : accent;
       }
     } catch { /* Keep default preferences if local data is invalid. */ }
     const sync = () => {
