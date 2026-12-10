@@ -122,6 +122,10 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function revokeRole(targetUserId: string, targetRole: AppRole) {
     if (!supabase || !isSuper) return;
+    if (targetRole === "super_admin" && users.filter((u) => u.is_active && u.roles.includes("super_admin")).length <= 1) {
+      setError("Peran Super Admin terakhir pada akun aktif tidak dapat dicabut. Tetapkan Super Admin pengganti terlebih dahulu.");
+      return;
+    }
     if (targetUserId === userId && targetRole === "super_admin") {
       setError("Peran Super Admin akun yang sedang digunakan tidak dapat dicabut dari halaman ini."); return;
     }
@@ -133,6 +137,11 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function toggleUserActive(targetUserId: string, active: boolean) {
     if (!supabase || !isSuper) return;
+    const target = users.find((u) => u.id === targetUserId);
+    if (!active && target?.is_active && target.roles.includes("super_admin") && users.filter((u) => u.is_active && u.roles.includes("super_admin")).length <= 1) {
+      setError("Super Admin aktif terakhir tidak dapat dinonaktifkan. Aktifkan akun Super Admin pengganti terlebih dahulu.");
+      return;
+    }
     if (targetUserId === userId && !active) { setError("Akun yang sedang digunakan tidak dapat dinonaktifkan dari sini."); return; }
     setBusy(true); setError(""); setMessage("");
     const { error } = await supabase.from("profiles").update({ is_active: active }).eq("id", targetUserId);
