@@ -1,0 +1,245 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { supabase } from "../lib/supabase";
+
+type Role = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
+type DuesType = { id: string; kode: string; nama: string; tipe: "monthly" | "incidental"; kategori_kas_id: string; is_active: boolean };
+type Category = { id: string; nama: string };
+type Household = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number; status: string; status_pendataan: string };
+type Period = { id: string; jenis_iuran_id: string; nama_periode: string; tanggal_mulai: string; tanggal_akhir: string; jatuh_tempo: string; nominal: number; status: "draft" | "published" | "closed" | "cancelled"; catatan: string | null; jenis_iuran?: { nama: string } | null };
+type PeriodForm = { jenis_iuran_id: string; nama_periode: string; tanggal_mulai: string; tanggal_akhir: string; jatuh_tempo: string; nominal: string; catatan: string };
+const emptyForm: PeriodForm = { jenis_iuran_id: "", nama_periode: "", tanggal_mulai: "", tanggal_akhir: "", jatuh_tempo: "", nominal: "", catatan: "" };
+const draftRoles: Role[] = ["super_admin", "ketua_rt", "bendahara", "admin_petugas"];
+const publishRoles: Role[] = ["super_admin", "ketua_rt", "bendahara"];
+const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
+const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
+const statusLabel: Record<Period["status"], string> = { draft: "Draf", published: "Terbit", closed: "Ditutup", cancelled: "Dibatalkan" };
+
+export default function IuranPage({ role, onBack, onSignOut }: { role: string | null; onBack: () => void; onSignOut: () => void }) {
+  const [types, setTypes] = useState<DuesType[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [households, setHouseholds] = useState<Household[]>([]);
+  const [periods, setPeriods] = useState<Period[]>([]);
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null);
+  const [selectedHouseholds, setSelectedHouseholds] = useState<string[]>([]);
+  const [form, setForm] = useState<PeriodForm>(emptyForm);
+  const [showForm, setShowForm] = useState(false);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    if (!supabase) return;
+    setLoading(true);
+    setError("");
+    const [typeResult, categoryResult, familyResult, periodResult] = await Promise.all([
+      supabase.from("jenis_iuran").select("id,kode,nama,tipe,kategori_kas_id,is_active").eq("is_active", true).order("nama"),
+      supabase.from("kategori_kas").select("id,nama").eq("arah", "income").eq("is_active", true).order("nama"),
+      supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah,status,status_pendataan").eq("status", "active").eq("status_pendataan", "aktif").order("blok").order("nomor_rumah"),
+      supabase.from("periode_iuran").select("id,jenis_iuran_id,nama_periode,tanggal_mulai,tanggal_akhir,jatuh_tempo,nominal,status,catatan,jenis_iuran(nama)").order("created_at", { ascending: false }),
+    ]);
+    const failed = typeResult.error || categoryResult.error || familyResult.error || periodResult.error;
+    if (failed) setError("Data Iuran belum dapat dimuat. Periksa koneksi dan hak akses pengurus.");
+    else {
+      setTypes((typeResult.data ?? []) as DuesType[]);
+      setCategories((categoryResult.data ?? []) as Category[]);
+      setHouseholds((familyResult.data ?? []) as Household[]);
+      setPeriods((periodResult.data ?? []) as Period[]);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const activePeriod = periods.find((item) => item.id === selectedPeriod) ?? null;
+  const filteredHouseholds = useMemo(() => {
+    const needle = search.trim().toLocaleLowerCase("id");
+    if (!needle) return households;
+    return households.filter((item) => [item.kepala_keluarga, item.blok, String(item.nomor_rumah)].some((v) => v.toLocaleLowerCase("id").includes(needle)));
+  }, [households, search]);
+
+  async function openPeriod(period: Period) {
+    setSelectedPeriod(period.id);
+    setShowForm(false);
+    setError("");
+    setNotice("");
+    if (!supabase) return;
+    const { data, error: queryError } = await supabase.from("periode_iuran_penerima").select("keluarga_id").eq("periode_iuran_id", period.id);
+    if (queryError) setError("Daftar penerima periode gagal dimuat.");
+    else setSelectedHouseholds((data ?? []).map((row) => row.keluarga_id));
+  }
+
+  function startCreate() {
+    setSelectedPeriod(null);
+    setSelectedHouseholds(households.map((item) => item.id));
+    setForm({ ...emptyForm, jenis_iuran_id: types[0]?.id ?? "" });
+    setShowForm(true);
+    setError("");
+    setNotice("");
+  }
+
+  function startEdit(period: Period) {
+    if (period.status !== "draft") return;
+    setSelectedPeriod(period.id);
+    setForm({ jenis_iuran_id: period.jenis_iuran_id, nama_periode: period.nama_periode, tanggal_mulai: period.tanggal_mulai, tanggal_akhir: period.tanggal_akhir, jatuh_tempo: period.jatuh_tempo, nominal: String(period.nominal), catatan: period.catatan ?? "" });
+    setShowForm(true);
+    setError("");
+  }
+
+  function toggleHousehold(id: string, checked: boolean) {
+    setSelectedHouseholds((current) => checked ? [...new Set([...current, id])] : current.filter((value) => value !== id));
+  }
+
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !draftRoles.includes(role as Role)) return;
+    const amount = Number(form.nominal);
+    if (!form.jenis_iuran_id || !form.nama_periode.trim() || !form.tanggal_mulai || !form.tanggal_akhir || !form.jatuh_tempo || !Number.isSafeInteger(amount) || amount <= 0) {
+      setError("Lengkapi jenis, nama periode, rentang tanggal, jatuh tempo, dan nominal yang valid.");
+      return;
+    }
+    if (form.tanggal_akhir < form.tanggal_mulai || form.jatuh_tempo < form.tanggal_mulai) {
+      setError("Tanggal akhir dan jatuh tempo tidak boleh lebih awal dari tanggal mulai.");
+      return;
+    }
+    if (selectedHouseholds.length === 0) {
+      setError("Pilih minimal satu keluarga penerima tagihan.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    setNotice("");
+    const payload = { jenis_iuran_id: form.jenis_iuran_id, nama_periode: form.nama_periode.trim(), tanggal_mulai: form.tanggal_mulai, tanggal_akhir: form.tanggal_akhir, jatuh_tempo: form.jatuh_tempo, nominal: amount, catatan: form.catatan.trim() || null };
+    let periodId = selectedPeriod;
+    if (periodId) {
+      const { error: updateError } = await supabase.from("periode_iuran").update(payload).eq("id", periodId).eq("status", "draft");
+      if (updateError) {
+        setError("Perubahan draf gagal disimpan. Pastikan periode masih berstatus draf.");
+        setSaving(false);
+        return;
+      }
+    } else {
+      const { data, error: insertError } = await supabase.from("periode_iuran").insert(payload).select("id").single();
+      if (insertError || !data) {
+        setError("Draf periode gagal dibuat. Periksa hak akses dan kemungkinan periode ganda.");
+        setSaving(false);
+        return;
+      }
+      periodId = data.id;
+    }
+    const { error: deleteError } = await supabase.from("periode_iuran_penerima").delete().eq("periode_iuran_id", periodId);
+    if (deleteError) {
+      setError("Draf tersimpan, tetapi daftar penerima lama belum dapat diperbarui. Muat ulang sebelum mencoba lagi.");
+      setSaving(false);
+      await load();
+      return;
+    }
+    const rows = selectedHouseholds.map((keluarga_id) => ({ periode_iuran_id: periodId as string, keluarga_id }));
+    const { error: recipientError } = await supabase.from("periode_iuran_penerima").insert(rows);
+    if (recipientError) {
+      setError("Draf tersimpan, tetapi daftar penerima gagal disimpan. Periksa kembali sebelum menerbitkan.");
+      setSaving(false);
+      await load();
+      return;
+    }
+    setNotice("Draf periode dan daftar penerima berhasil disimpan.");
+    setShowForm(false);
+    setSelectedPeriod(periodId);
+    setSaving(false);
+    await load();
+  }
+
+  async function publishPeriod(period: Period) {
+    if (!supabase || !publishRoles.includes(role as Role)) return;
+    if (!window.confirm(`Terbitkan tagihan untuk periode “${period.nama_periode}” kepada ${selectedHouseholds.length} keluarga? Setelah diterbitkan, daftar penerima tidak dapat diubah melalui draf.`)) return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    const { error: publishError } = await supabase.rpc("publish_periode_iuran", { p_periode_id: period.id });
+    if (publishError) setError(publishError.message || "Periode gagal diterbitkan.");
+    else {
+      setNotice("Tagihan berhasil diterbitkan. Tagihan dibuat satu kali untuk setiap keluarga penerima.");
+      setSelectedPeriod(null);
+      setSelectedHouseholds([]);
+      await load();
+    }
+    setSaving(false);
+  }
+
+  async function closePeriod(period: Period) {
+    if (!supabase || !publishRoles.includes(role as Role)) return;
+    if (!window.confirm(`Tutup periode “${period.nama_periode}”? Pastikan seluruh proses penagihan periode ini sudah selesai.`)) return;
+    setSaving(true);
+    const { error: closeError } = await supabase.rpc("tutup_periode_iuran", { p_periode_id: period.id });
+    if (closeError) setError(closeError.message || "Periode gagal ditutup.");
+    else { setNotice("Periode berhasil ditutup."); setSelectedPeriod(null); await load(); }
+    setSaving(false);
+  }
+
+  const typeName = (id: string) => types.find((item) => item.id === id)?.nama ?? "Jenis iuran";
+  const categoryName = (id: string) => categories.find((item) => item.id === id)?.nama ?? "Kategori tidak ditemukan";
+
+  return (
+    <section className="page-section">
+      <div className="page-heading">
+        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
+        <p className="eyebrow">TAGIHAN WARGA</p><h2>Iuran</h2>
+        <p className="muted">Kelola jenis iuran, periode penagihan, dan daftar keluarga penerima.</p>
+      </div>
+
+      <div className="family-summary iuran-summary">
+        <div><strong>{types.length}</strong><span>Jenis aktif</span></div>
+        <div><strong>{periods.filter((p) => p.status === "draft").length}</strong><span>Draf</span></div>
+        <div><strong>{periods.filter((p) => p.status === "published").length}</strong><span>Terbit</span></div>
+        <div><strong>{households.length}</strong><span>Keluarga aktif</span></div>
+      </div>
+
+      {error && <p className="alert error" role="alert">{error}</p>}
+      {notice && <p className="alert success" role="status">{notice}</p>}
+
+      <div className="section-heading iuran-list-heading"><div><p className="eyebrow">PENGELOLAAN</p><h2>Periode iuran</h2></div>{draftRoles.includes(role as Role) && <button className="primary-button" type="button" onClick={startCreate} disabled={types.length === 0}>+ Buat periode</button>}</div>
+
+      {types.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Siapkan jenis iuran terlebih dahulu melalui pengaturan keuangan.</p>}
+      {loading ? <div className="empty-state">Memuat data iuran…</div> : periods.length === 0 ? <div className="empty-state">Belum ada periode iuran. Buat draf periode pertama untuk memulai.</div> : (
+        <div className="period-list">{periods.map((period) => (
+          <button key={period.id} className={`period-card ${selectedPeriod === period.id ? "selected" : ""}`} type="button" onClick={() => void openPeriod(period)}>
+            <span className={`period-status status-${period.status}`}>{statusLabel[period.status]}</span>
+            <strong>{period.nama_periode}</strong><span>{typeName(period.jenis_iuran_id)} · {money(period.nominal)}</span>
+            <small>{dateLabel(period.tanggal_mulai)} – {dateLabel(period.tanggal_akhir)} · Jatuh tempo {dateLabel(period.jatuh_tempo)}</small>
+          </button>
+        ))}</div>
+      )}
+
+      {showForm && (
+        <form className="family-form iuran-form" onSubmit={handleSave}>
+          <div className="section-heading"><h3>{selectedPeriod ? "Ubah draf periode" : "Buat draf periode"}</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}>Tutup</button></div>
+          <div className="form-grid">
+            <label>Jenis iuran<select value={form.jenis_iuran_id} onChange={(e) => setForm({ ...form, jenis_iuran_id: e.target.value })} required><option value="">Pilih jenis iuran</option>{types.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.tipe === "monthly" ? "Bulanan" : "Insidental"}</option>)}</select></label>
+            <label>Nama periode<input value={form.nama_periode} onChange={(e) => setForm({ ...form, nama_periode: e.target.value })} placeholder="Contoh: Januari 2027" required /></label>
+            <label>Tanggal mulai<input type="date" value={form.tanggal_mulai} onChange={(e) => setForm({ ...form, tanggal_mulai: e.target.value })} required /></label>
+            <label>Tanggal akhir<input type="date" value={form.tanggal_akhir} onChange={(e) => setForm({ ...form, tanggal_akhir: e.target.value })} required /></label>
+            <label>Jatuh tempo<input type="date" value={form.jatuh_tempo} onChange={(e) => setForm({ ...form, jatuh_tempo: e.target.value })} required /></label>
+            <label>Nominal per keluarga (Rp)<input type="number" min="1" step="1" value={form.nominal} onChange={(e) => setForm({ ...form, nominal: e.target.value })} placeholder="Contoh: 50000" required /></label>
+            <label className="full-field">Catatan (opsional)<input value={form.catatan} onChange={(e) => setForm({ ...form, catatan: e.target.value })} /></label>
+          </div>
+          <div className="recipient-heading"><div><h3>Pilih keluarga penerima</h3><p className="small-note">{selectedHouseholds.length} dari {households.length} keluarga aktif dipilih.</p></div><button className="text-button" type="button" onClick={() => setSelectedHouseholds(filteredHouseholds.map((item) => item.id))}>Pilih hasil</button></div>
+          <input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, blok, nomor rumah…" aria-label="Cari keluarga penerima" />
+          <div className="recipient-list">{filteredHouseholds.map((item) => <label key={item.id} className="recipient-row"><input type="checkbox" checked={selectedHouseholds.includes(item.id)} onChange={(e) => toggleHousehold(item.id, e.target.checked)} /><span><strong>{item.kepala_keluarga}</strong><small>Blok {item.blok} · No. {item.nomor_rumah}</small></span></label>)}</div>
+          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan draf"}</button></div>
+        </form>
+      )}
+
+      {activePeriod && !showForm && (
+        <section className="period-detail">
+          <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && draftRoles.includes(role as Role) && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
+          <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
+          {activePeriod.status === "draft" && publishRoles.includes(role as Role) && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
+          {activePeriod.status === "published" && publishRoles.includes(role as Role) && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
+        </section>
+      )}
+      <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>
+    </section>
+  );
+}
