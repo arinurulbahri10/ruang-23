@@ -78,7 +78,7 @@ export default function ArchivePage(){
  }
  function previewInvitation(){
   const content=escapeHtml(generatedBody).replace(/\n/g,'<br/>')
-  const w=window.open('','_blank','noopener,noreferrer')
+  const w=window.open('','_blank')
   if(!w){setError('Izinkan pop-up untuk membuka pratinjau undangan.');return}
   w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${escapeHtml(generatedTitle)}</title><style>body{font-family:Arial,sans-serif;color:#172554;margin:0;padding:35px}header{text-align:center;border-bottom:3px double #172554;padding-bottom:15px}header h1{font-size:19px;margin:0}header p{font-size:12px;margin:5px}main{padding:25px 8px;line-height:1.8;color:#1e293b}h2{text-align:center;font-size:16px;text-decoration:underline}footer{text-align:right;margin-top:55px;font-size:12px}@media print{@page{size:A4;margin:22mm}}</style></head><body><header><h1>RT 02 · RW 03</h1><p>Kelurahan Pabuaran · Kecamatan Cibinong · Kabupaten Bogor</p><p>RUANG 23 · Administrasi & Keuangan RT</p></header><main><h2>${escapeHtml(generatedTitle)}</h2><p>${content}</p></main><footer>Pengurus RT 02 / RW 03</footer><script>window.onload=()=>window.print()<\/script></body></html>`)
   w.document.close()
