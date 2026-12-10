@@ -20,13 +20,13 @@ The linked live RUANG 23 Supabase project currently reports 17 applied migration
 | 20261210025119 | seed_invitation_template |
 | 20261210034203 | financial_row_audit_coverage |
 | 20261210121437 | align_kategori_kas_and_cash_roles |
-| 20261210121600 | index_jenis_iuran_kategori_kas |
+| 20261210121515 | index_jenis_iuran_kategori_kas |
 
 ## Repository migration inventory
 
 The repository contains three SQL migration files. Two match the latest applied migrations:
 - `20261210121437_align_kategori_kas_and_cash_roles.sql` — applied to the linked project.
-- `20261210121600_index_jenis_iuran_kategori_kas.sql` — applied to the linked project.
+- `20261210121515_index_jenis_iuran_kategori_kas.sql` — applied to the linked project.
 
 One older local file, `20261210021500_remove_duplicate_indexes.sql`, is not present in the live migration history returned by Supabase. Treat it as pending/unreconciled and do not apply it until its effects are checked against current indexes. The historical SQL for the first 15 applied versions is also not present here. Do not create placeholder files or guess historical SQL from migration names. Recover original files if available; otherwise create and review a verified baseline from the live database before relying on this repository as the sole migration source.
 
