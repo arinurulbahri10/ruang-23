@@ -208,19 +208,25 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   async function createUser() {
     if (!createName.trim() || !createEmail.trim() || createPassword.length < 12) { setError("Nama, email, dan kata sandi awal minimal 12 karakter wajib diisi."); return; }
     setBusy(true); setError(""); setMessage("");
-    const ok = await callAdminUserFunction({ action: "create_user", email: createEmail, display_name: createName, temporary_password: createPassword, role: createRole });
-    setBusy(false);
-    if (!ok) return;
-    setCreateEmail(""); setCreateName(""); setCreatePassword(""); setCreateRole("admin_petugas");
-    setMessage("Akun pengurus berhasil dibuat."); await loadUsers();
+    try {
+      const ok = await callAdminUserFunction({ action: "create_user", email: createEmail, display_name: createName, temporary_password: createPassword, role: createRole });
+      if (!ok) return;
+      setCreateEmail(""); setCreateName(""); setCreatePassword(""); setCreateRole("admin_petugas");
+      setMessage("Akun pengurus berhasil dibuat."); await loadUsers();
+    } catch {
+      setError("Koneksi terputus. Status pembuatan akun belum dapat dipastikan; periksa daftar pengguna sebelum mengulang.");
+    } finally { setBusy(false); }
   }
   async function resetUserPassword(targetUserId: string) {
     if (resetPassword.length < 12) { setError("Kata sandi baru minimal 12 karakter."); return; }
     setBusy(true); setError(""); setMessage("");
-    const ok = await callAdminUserFunction({ action: "reset_password", user_id: targetUserId, temporary_password: resetPassword });
-    setBusy(false);
-    if (!ok) return;
-    setResetTarget(null); setResetPassword(""); setMessage("Kata sandi akun berhasil direset.");
+    try {
+      const ok = await callAdminUserFunction({ action: "reset_password", user_id: targetUserId, temporary_password: resetPassword });
+      if (!ok) return;
+      setResetTarget(null); setResetPassword(""); setMessage("Kata sandi akun berhasil direset.");
+    } catch {
+      setError("Koneksi terputus. Status reset kata sandi belum dapat dipastikan; pastikan dengan pengguna sebelum mengulang.");
+    } finally { setBusy(false); }
   }
 
   async function grantRole(targetUserId: string) {
@@ -228,10 +234,13 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     const selectedRole = roleDrafts[targetUserId];
     if (!selectedRole) return;
     setBusy(true); setError(""); setMessage("");
-    const { error } = await supabase.from("user_roles").insert({ user_id: targetUserId, role: selectedRole as AppRole, assigned_by: userId });
-    setBusy(false);
-    if (error) setError("Peran tidak berhasil ditambahkan. Mungkin peran tersebut sudah dimiliki akun ini.");
-    else { setMessage("Peran berhasil ditambahkan."); await loadUsers(); }
+    try {
+      const { error } = await supabase.from("user_roles").insert({ user_id: targetUserId, role: selectedRole as AppRole, assigned_by: userId });
+      if (error) setError("Peran tidak berhasil ditambahkan. Mungkin peran tersebut sudah dimiliki akun ini.");
+      else { setMessage("Peran berhasil ditambahkan."); await loadUsers(); }
+    } catch {
+      setError("Koneksi terputus. Perubahan peran belum dapat dipastikan; periksa daftar peran sebelum mengulang.");
+    } finally { setBusy(false); }
   }
   async function revokeRole(targetUserId: string, targetRole: AppRole) {
     if (!supabase || !isSuper) return;
@@ -243,10 +252,13 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       setError("Peran Super Admin akun yang sedang digunakan tidak dapat dicabut dari halaman ini."); return;
     }
     setBusy(true); setError(""); setMessage("");
-    const { error } = await supabase.from("user_roles").delete().eq("user_id", targetUserId).eq("role", targetRole);
-    setBusy(false);
-    if (error) setError("Peran belum berhasil dicabut.");
-    else { setMessage("Peran berhasil dicabut."); await loadUsers(); }
+    try {
+      const { error } = await supabase.from("user_roles").delete().eq("user_id", targetUserId).eq("role", targetRole);
+      if (error) setError("Peran belum berhasil dicabut.");
+      else { setMessage("Peran berhasil dicabut."); await loadUsers(); }
+    } catch {
+      setError("Koneksi terputus. Status pencabutan peran belum dapat dipastikan; periksa daftar peran sebelum mengulang.");
+    } finally { setBusy(false); }
   }
   async function toggleUserActive(targetUserId: string, active: boolean) {
     if (!supabase || !isSuper) return;
@@ -257,10 +269,13 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     }
     if (targetUserId === userId && !active) { setError("Akun yang sedang digunakan tidak dapat dinonaktifkan dari sini."); return; }
     setBusy(true); setError(""); setMessage("");
-    const { error } = await supabase.from("profiles").update({ is_active: active }).eq("id", targetUserId);
-    setBusy(false);
-    if (error) setError("Status akun belum berhasil diperbarui.");
-    else { setMessage(active ? "Akun diaktifkan." : "Akun dinonaktifkan."); await loadUsers(); }
+    try {
+      const { error } = await supabase.from("profiles").update({ is_active: active }).eq("id", targetUserId);
+      if (error) setError("Status akun belum berhasil diperbarui.");
+      else { setMessage(active ? "Akun diaktifkan." : "Akun dinonaktifkan."); await loadUsers(); }
+    } catch {
+      setError("Koneksi terputus. Status akun belum dapat dipastikan; periksa daftar pengguna sebelum mengulang.");
+    } finally { setBusy(false); }
   }
   async function loadProfile() {
     if (!supabase) return;
