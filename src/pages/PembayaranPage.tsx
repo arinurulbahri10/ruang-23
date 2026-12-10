@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { useModulePermission } from "../hooks/useModulePermission";
 
 type BillSummary = { tagihan_iuran_id: string; periode_iuran_id: string; keluarga_id: string; nominal_awal: number; total_dibayar: number; sisa_tagihan: number; jatuh_tempo: string; status_tagihan: string };
 type Family = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number };
@@ -107,7 +108,7 @@ export default function PembayaranPage({ role, onBack, onSignOut }: { role: stri
 
       <section className="period-detail payment-panel">
         <div className="section-heading"><div><p className="eyebrow">PENCATATAN</p><h3>Catat pembayaran tunai</h3></div><span className="small-note">Bendahara / Ketua RT / Super Admin</span></div>
-        {!canRecord(role) ? <p className="muted">Akun Anda hanya dapat melihat riwayat pembayaran. Pencatatan dilakukan oleh Bendahara, Ketua RT, atau Super Admin.</p> : (
+        {!canAdd ? <p className="muted">Akun Anda hanya dapat melihat riwayat pembayaran. Pencatatan dilakukan oleh Bendahara, Ketua RT, atau Super Admin.</p> : (
           <form className="payment-form" onSubmit={submitPayment}>
             <label className="payment-field">Pilih tagihan<select value={selectedBill} onChange={(e) => { setSelectedBill(e.target.value); setAmount(""); }} required><option value="">Pilih tagihan warga</option>{filteredBills.map((bill) => { const family = familyMap.get(bill.keluarga_id); const period = periodMap.get(bill.periode_iuran_id); return <option key={bill.tagihan_iuran_id} value={bill.tagihan_iuran_id}>{family?.kepala_keluarga ?? "Keluarga"} · {period?.nama_periode ?? "Periode"} · Sisa {money(Number(bill.sisa_tagihan))}</option>; })}</select></label>
             <input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Saring nama, blok, nomor rumah, periode…" aria-label="Cari tagihan" />
