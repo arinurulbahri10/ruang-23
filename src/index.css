@@ -219,3 +219,6 @@ h1 { margin: 0; color: var(--navy); font-size: clamp(21px, 2vw, 27px); letter-sp
   .form-two-col { gap: 8px; }
   .household-table th,.household-table td { padding: 11px 8px; }
 }
+
+.household-status-select { max-width: 112px; height: 29px; padding: 0 7px; border: 1px solid #e2e8f0; border-radius: 8px; color: #475569; background: #fff; font: inherit; font-size: 9px; }
+.household-status-select:focus { outline: 2px solid #bfdbfe; border-color: #2563eb; }
