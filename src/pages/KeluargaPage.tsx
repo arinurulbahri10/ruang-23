@@ -176,6 +176,7 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
       setShowForm(false);
       setEditingId(null);
       setForm(emptyForm);
+      await loadFamilies();
   
     } catch {
       setError("Koneksi terputus. Data keluarga belum dapat dipastikan tersimpan. Muat ulang daftar sebelum mencoba lagi.");
