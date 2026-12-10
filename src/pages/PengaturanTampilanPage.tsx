@@ -12,7 +12,7 @@ const storageKey = (userId: string) => `ruang23:appearance:${userId}`;
 
 function applyPreferences(value: Preferences) {
   const root = document.documentElement;
-  root.dataset.theme = value.theme;
+  root.dataset.theme = value.theme === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : value.theme;
   root.dataset.textSize = value.textSize;
   root.dataset.accent = value.accent;
 }
@@ -26,7 +26,7 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
   });
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => { applyPreferences(preferences); }, [preferences]);
+  useEffect(() => {\n    applyPreferences(preferences);\n    if (preferences.theme !== "system") return;\n    const media = window.matchMedia("(prefers-color-scheme: dark)");\n    const sync = () => applyPreferences(preferences);\n    media.addEventListener("change", sync);\n    return () => media.removeEventListener("change", sync);\n  }, [preferences]);
   useEffect(() => () => {
     // Keep the selected appearance active when navigating to other modules.
   }, []);
