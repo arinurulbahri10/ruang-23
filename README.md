@@ -9,9 +9,9 @@ RUANG 23 is a mobile-first RT administration and finance portal. This repository
 
 - Product/data blueprint and implementation plan are documented in `docs/`.
 - Initial React + TypeScript + Vite dashboard shell is on the `foundation/ruang23-blueprint` branch.
-- Supabase project is provisioned, but application schema and migrations have not yet been applied.
+- Supabase project is provisioned and the browser client is connected using the publishable key; application schema and migrations have not yet been applied.
 - Dashboard figures are placeholders; the browser client is not yet connected to production data.
-- No public resident registration is planned for the initial staff-only release.
+- Staff-only email/password login is implemented; public sign-up is not exposed.\n- No public resident registration is planned for the initial staff-only release.
 
 ## Local development
 
@@ -29,7 +29,7 @@ Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` when
 
 - [Product & data blueprint](docs/blueprint.md)
 - [Proposed relational data model](docs/data-model.md)
-- [Role and permission matrix](docs/role-permission-matrix.md)
+- [Role and permission matrix](docs/role-permission-matrix.md)\n- [Table-level RLS policy matrix](docs/rls-policy-matrix.md)\n- [Financial invariants](docs/financial-invariants.md)\n- [Database schema specification](docs/schema-specification.md)\n- [Initial staff account bootstrap](docs/auth-bootstrap.md)
 - [Implementation plan](docs/implementation-plan.md)
 
 ## Safety guardrails
