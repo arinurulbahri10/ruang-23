@@ -1,6 +1,6 @@
 # Migration history reconciliation
 
-The linked live RUANG 23 Supabase project currently reports 17 applied migrations:
+The linked live RUANG 23 Supabase project currently reports 19 applied migrations:
 
 | Version | Name |
 |---|---|
@@ -21,10 +21,12 @@ The linked live RUANG 23 Supabase project currently reports 17 applied migration
 | 20261210034203 | financial_row_audit_coverage |
 | 20261210121437 | align_kategori_kas_and_cash_roles |
 | 20261210121515 | index_jenis_iuran_kategori_kas |
+| 20261210121901 | align_period_authorization_roles |
+| 20261210121923 | restore_draft_period_staff_roles |
 
 ## Repository migration inventory
 
-The repository contains three SQL migration files. Two match the latest applied migrations:
+The repository contains five SQL migration files matching the latest applied migrations:
 - `20261210121437_align_kategori_kas_and_cash_roles.sql` — applied to the linked project.
 - `20261210121515_index_jenis_iuran_kategori_kas.sql` — applied to the linked project.
 
