@@ -3,6 +3,7 @@ import { supabase } from './lib/supabase'
 import SessionGate from './components/SessionGate'
 import HouseholdsPage from './pages/HouseholdsPage'
 import DuesPage from './pages/DuesPage'
+import PaymentsPage from './pages/PaymentsPage'
 import {
   ArrowDownLeft, ArrowUpRight, Bell, BookOpen, CalendarDays, ChevronRight,
   CircleHelp, FileText, LayoutDashboard, LogOut, MoreHorizontal, Plus,
@@ -17,7 +18,7 @@ const navigation = [
   { label: 'Beranda', icon: LayoutDashboard, active: true },
   { label: 'Keluarga', icon: Users },
   { label: 'Iuran', icon: CalendarDays },
-  { label: 'Buku Kas', icon: Wallet },
+  { label: 'Bayar', icon: Wallet },
   { label: 'Lainnya', icon: MoreHorizontal },
 ]
 
@@ -158,7 +159,7 @@ function Dashboard() {
         </header>
 
         <div className="page-wrap">
-          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Beranda' ? <>
+          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Beranda' ? <>
           <section className="welcome-row">
             <div>
               <p className="eyebrow">RT 02 · RW 03</p>
