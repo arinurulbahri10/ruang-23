@@ -93,7 +93,7 @@ export default function App() {
     const loadProfile = async () => {
       const [profileResult, roleResult] = await Promise.all([
         client.from("profiles").select("display_name,is_active").eq("id", session.user.id).maybeSingle(),
-        client.from("user_roles").select("role").eq("user_id", session.user.id).maybeSingle(),
+        client.from("user_roles").select("role").eq("user_id", session.user.id),
       ]);
 
       if (!alive) return;
@@ -104,7 +104,7 @@ export default function App() {
       }
       setProfile({
         display_name: profileResult.data.display_name ?? session.user.email ?? "Pengurus",
-        role: roleResult.data?.role ?? null,
+        role: ([ "super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas" ] as const).find((candidate) => (roleResult.data ?? []).some((item) => item.role === candidate)) ?? null,
         is_active: profileResult.data.is_active,
       });
     };
