@@ -1,0 +1,112 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": Deno.env.get("APP_ORIGIN") ?? "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+const respond = (status: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), { status, headers: corsHeaders });
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return respond(405, { error: "Method not allowed" });
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !anonKey || !serviceKey) return respond(500, { error: "Server configuration is incomplete" });
+
+  const authorization = req.headers.get("Authorization") ?? "";
+  const token = authorization.replace(/^Bearer\s+/i, "");
+  if (!token) return respond(401, { error: "Authentication required" });
+
+  const callerClient = createClient(url, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: authData, error: authError } = await callerClient.auth.getUser(token);
+  if (authError || !authData.user) return respond(401, { error: "Invalid session" });
+
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const callerId = authData.user.id;
+  const { data: callerProfile, error: profileError } = await admin
+    .from("profiles").select("is_active").eq("id", callerId).maybeSingle();
+  const { data: callerRoles, error: roleError } = await admin
+    .from("user_roles").select("role").eq("user_id", callerId);
+  if (profileError || roleError) return respond(500, { error: "Unable to verify administrator access" });
+  if (!callerProfile?.is_active || !callerRoles?.some((r) => r.role === "super_admin")) {
+    return respond(403, { error: "Only an active Super Admin may manage accounts" });
+  }
+
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return respond(400, { error: "Invalid JSON body" }); }
+  const action = body.action;
+  const audit = async (event: string, targetId: string, reason: string) => {
+    const { error } = await admin.from("audit_logs").insert({
+      actor_user_id: callerId, event_key: event, entity_table: "auth.users",
+      entity_id: targetId, reason,
+    });
+    if (error) throw error;
+  };
+
+  if (action === "create_user") {
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const displayName = typeof body.display_name === "string" ? body.display_name.trim() : "";
+    const password = typeof body.temporary_password === "string" ? body.temporary_password : "";
+    const allowedRoles = ["ketua_rt", "bendahara", "sekretaris", "admin_petugas"];
+    const role = typeof body.role === "string" ? body.role : "";
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !displayName || displayName.length > 100) {
+      return respond(400, { error: "Email or display name is invalid" });
+    }
+    if (password.length < 12 || password.length > 72) return respond(400, { error: "Temporary password must be 12–72 characters" });
+    if (!allowedRoles.includes(role)) return respond(400, { error: "Role is not assignable" });
+
+    const { data, error } = await admin.auth.admin.createUser({
+      email, password, email_confirm: true, user_metadata: { display_name: displayName },
+    });
+    if (error || !data.user) return respond(400, { error: error?.message ?? "Could not create account" });
+    const userId = data.user.id;
+    const { error: insertProfileError } = await admin.from("profiles").insert({
+      id: userId, display_name: displayName, is_active: true,
+    });
+    if (insertProfileError) {
+      await admin.auth.admin.deleteUser(userId);
+      return respond(500, { error: "Could not create user profile" });
+    }
+    const { error: insertRoleError } = await admin.from("user_roles").insert({
+      user_id: userId, role, assigned_by: callerId,
+    });
+    if (insertRoleError) {
+      await admin.auth.admin.deleteUser(userId);
+      return respond(500, { error: "Could not assign user role" });
+    }
+    try { await audit("admin.auth_user_created", userId, `Created account for ${email} with role ${role}`); }
+    catch { return respond(500, { error: "Account created, but audit logging failed. Check audit log immediately." }); }
+    return respond(200, { user: { id: userId, email, display_name: displayName, role } });
+  }
+
+  if (action === "reset_password") {
+    const userId = typeof body.user_id === "string" ? body.user_id : "";
+    const password = typeof body.temporary_password === "string" ? body.temporary_password : "";
+    if (!userId || password.length < 12 || password.length > 72) {
+      return respond(400, { error: "User ID or temporary password is invalid" });
+    }
+    if (userId === callerId) return respond(400, { error: "Use the profile security screen to change your own password" });
+    const { data: target, error: targetError } = await admin.from("profiles")
+      .select("id,is_active").eq("id", userId).maybeSingle();
+    if (targetError || !target) return respond(404, { error: "User not found" });
+    const { error } = await admin.auth.admin.updateUserById(userId, { password });
+    if (error) return respond(400, { error: error.message });
+    try { await audit("admin.auth_password_reset", userId, "Password reset by Super Admin"); }
+    catch { return respond(500, { error: "Password reset, but audit logging failed. Check audit log immediately." }); }
+    return respond(200, { success: true, user_id: userId });
+  }
+
+  return respond(400, { error: "Unsupported action" });
+});
