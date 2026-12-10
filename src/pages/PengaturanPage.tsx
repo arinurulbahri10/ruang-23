@@ -19,7 +19,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const [section, setSection] = useState<string>("home");
   const [settings, setSettings] = useState<RTSettings | null>(null);
   const [audit, setAudit] = useState<AuditRow[]>([]);
-  const [users, setUsers] = useState<{ id: string; display_name: string | null; is_active: boolean; roles: string[] }[]>([]);
+  const [users, setUsers] = useState<{ id: string; display_name: string | null; is_active: boolean; roles: AppRole[] }[]>([]);
   const [roleDrafts, setRoleDrafts] = useState<Record<string, AppRole>>({});
   const [officers, setOfficers] = useState<{ id: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }[]>([]);
   const [officerDraft, setOfficerDraft] = useState<{ id?: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }>({ kode_jabatan: "", jabatan: "", nama_pengurus: "", urutan: 1, tampil_tanda_tangan: true, is_active: true });
