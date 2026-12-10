@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { useModulePermission } from "../hooks/useModulePermission";
 
 type Direction = "income" | "expense";
 type Transaction = { id:string; tanggal_transaksi:string; arah:Direction; nominal:number; deskripsi:string; kategori:string|null; nama_pencatat:string|null };
@@ -11,7 +12,8 @@ const dateLabel=(s:string)=>new Intl.DateTimeFormat("id-ID",{day:"2-digit",month
 const csvCell=(v:unknown)=>'"'+String(v??"").replace(/"/g,'""')+'"';
 const monthName=(v:string)=>{const [y,m]=v.split("-").map(Number);return new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(new Date(y,m-1,1));};
 
-export default function LaporanPage({onBack,onSignOut}:{onBack:()=>void;onSignOut:()=>void}) {
+export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:string;role:string|null;onBack:()=>void;onSignOut:()=>void}) {
+ const { can_view: canView, can_export: canExport, permissionLoading } = useModulePermission("laporan", userId, role === "super_admin");
  const [month,setMonth]=useState(todayMonth()),[rows,setRows]=useState<Transaction[]>([]),[setting,setSetting]=useState<Setting|null>(null),[officers,setOfficers]=useState<Officer[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const load=useCallback(async()=>{
   if(!supabase){setLoading(false);return;}
@@ -40,8 +42,8 @@ export default function LaporanPage({onBack,onSignOut}:{onBack:()=>void;onSignOu
  const chair=officers.find(x=>/ketua/i.test(x.jabatan)),treasurer=officers.find(x=>/bendahara/i.test(x.jabatan));
  return <section className="page-section report-page">
   <div className="page-heading report-toolbar no-print"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">DOKUMEN KEUANGAN</p><h2>Laporan Keuangan</h2><p className="muted">Rekap pemasukan dan pengeluaran berdasarkan transaksi Buku Kas.</p></div>
-  <div className="report-controls no-print"><label>Periode laporan<input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><div><button className="secondary-button" type="button" onClick={()=>void load()} disabled={loading}>↻ Perbarui</button><button className="secondary-button" type="button" onClick={exportCsv} disabled={loading}>Ekspor Excel (CSV)</button><button className="primary-button" type="button" onClick={()=>window.print()} disabled={loading}>Cetak / Simpan PDF</button></div></div>
-  {error&&<p className="alert error no-print" role="alert">{error}</p>}
+  <div className="report-controls no-print"><label>Periode laporan<input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><div><button className="secondary-button" type="button" onClick={()=>void load()} disabled={loading}>↻ Perbarui</button><button className="secondary-button" type="button" onClick={exportCsv} disabled={loading||permissionLoading||!canExport}>Ekspor Excel (CSV)</button><button className="primary-button" type="button" onClick={()=>window.print()} disabled={loading||permissionLoading||!canExport}>Cetak / Simpan PDF</button></div></div>
+  {!permissionLoading&&!canView&&<p className="alert error no-print" role="alert">Anda belum memiliki izin melihat modul Laporan.</p>}{!permissionLoading&&canView&&!canExport&&<p className="small-note no-print">Ekspor dan cetak PDF hanya tersedia jika izin Ekspor diaktifkan oleh Super Admin.</p>}{error&&<p className="alert error no-print" role="alert">{error}</p>}
   <article className="report-paper">
    <header className="report-letterhead"><div className="report-logo">23</div><div><p className="report-kicker">RUKUN TETANGGA {rt} · RUKUN WARGA {rw}</p><h1>{setting?.nama_portal||"RUANG 23"}</h1><p>{setting?.tagline||"Administrasi & Keuangan RT"}</p><small>{setting?.alamat_surat||location}</small></div></header>
    <div className="report-rule"/><div className="report-title"><h2>LAPORAN KEUANGAN</h2><p>Periode {monthName(month)}</p></div>
