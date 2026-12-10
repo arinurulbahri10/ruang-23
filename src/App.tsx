@@ -9,6 +9,7 @@ import BukuKasPage from "./pages/BukuKasPage";
 import DashboardPage from "./pages/DashboardPage";
 import LaporanPage from "./pages/LaporanPage";
 import ArsipPage from "./pages/ArsipPage";
+import UndanganPage from "./pages/UndanganPage";
 
 type ProfileSummary = { display_name: string | null; role: string | null; is_active: boolean };
 
@@ -153,17 +154,17 @@ export default function App() {
     );
   }
 
-  if (activeModule === "Keluarga" || activeModule === "Iuran" || activeModule === "Pembayaran" || activeModule === "Buku Kas" || activeModule === "Laporan" || activeModule === "Arsip") {
+  if (activeModule === "Keluarga" || activeModule === "Iuran" || activeModule === "Pembayaran" || activeModule === "Buku Kas" || activeModule === "Laporan" || activeModule === "Arsip" || activeModule === "Undangan") {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
     if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
-    return <main className="app-shell">{activeModule === "Keluarga" ? <KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pembayaran" ? <PembayaranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />  : activeModule === "Buku Kas" ? <BukuKasPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />  : activeModule === "Laporan" ? <LaporanPage onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : <ArsipPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />}</main>;
+    return <main className="app-shell">{activeModule === "Keluarga" ? <KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pembayaran" ? <PembayaranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />  : activeModule === "Buku Kas" ? <BukuKasPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />  : activeModule === "Laporan" ? <LaporanPage onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Arsip" ? <ArsipPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : <UndanganPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />}</main>;
   }
 
   if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
   if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
 
   return <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} role={profile.role} notice={notice} onSignOut={handleSignOut} onOpenModule={(module) => {
-    if (["Keluarga", "Iuran", "Pembayaran", "Buku Kas", "Laporan", "Arsip"].includes(module)) setActiveModule(module);
+    if (["Keluarga", "Iuran", "Pembayaran", "Buku Kas", "Laporan", "Arsip", "Undangan"].includes(module)) setActiveModule(module);
     else setNotice(`${module} sedang disiapkan dan belum dibuka.`);
   }} />;
 }
