@@ -7,7 +7,6 @@ import {
   ChevronRight,
   CircleHelp,
   FileText,
-  Home,
   LayoutDashboard,
   LogOut,
   MoreHorizontal,
@@ -17,6 +16,8 @@ import {
   Users,
   Wallet,
 } from 'lucide-react'
+
+const currentDate = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date())
 
 const navigation = [
   { label: 'Beranda', icon: LayoutDashboard, active: true },
@@ -71,7 +72,7 @@ function App() {
         <header className="topbar">
           <div className="breadcrumb">RUANG 23 <span>/</span> Beranda</div>
           <div className="top-actions">
-            <span className="date-label">Kamis, 10 Desember 2026</span>
+            <span className="date-label">{currentDate}</span>
             <button className="icon-button" aria-label="Cari"><Search size={18} /></button>
             <button className="icon-button notification-button" aria-label="Notifikasi"><Bell size={18} /><i /></button>
             <div className="avatar top-avatar">A</div>
@@ -84,6 +85,7 @@ function App() {
               <p className="eyebrow">RT 02 · RW 03</p>
               <h1>Selamat datang di RUANG 23</h1>
               <p className="subheading">Ringkasan administrasi dan keuangan lingkungan.</p>
+              <span className="preview-pill">Pratinjau awal · data belum terhubung</span>
             </div>
             <button className="primary-button"><Plus size={17} /> Catat Transaksi</button>
           </section>
