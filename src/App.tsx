@@ -28,7 +28,7 @@ const navigation = [
 ]
 
 const funds = [
-  { name: 'Dana Iuran Warga', amount: 'Rp 0', tone: 'blue', mark: 'IW' },
+  { name: 'Dana Iuran Warga', amount: '—', tone: 'blue', mark: 'IW' },
   { name: 'Dana Iuran Warung', amount: 'Rp 0', tone: 'violet', mark: 'IW' },
   { name: 'Dana Operasional', amount: 'Rp 0', tone: 'amber', mark: 'OP' },
   { name: 'Dana Sosial', amount: 'Rp 0', tone: 'green', mark: 'SO' },
@@ -94,7 +94,7 @@ function App() {
             <div className="balance-top">
               <div>
                 <span className="balance-label">TOTAL SALDO KAS</span>
-                <div className="balance-value">Rp 0<span>,00</span></div>
+                <div className="balance-value">Belum tersedia</div>
                 <div className="balance-note"><span className="status-dot" /> Saldo gabungan seluruh kantong dana</div>
               </div>
               <div className="balance-icon"><Wallet size={22} /></div>
@@ -103,7 +103,7 @@ function App() {
             <div className="balance-stats">
               <div className="balance-stat income">
                 <ArrowDownLeft size={16} />
-                <div><small>Total Pemasukan</small><strong>Rp 0</strong></div>
+                <div><small>Total Pemasukan</small><strong>—</strong></div>
               </div>
               <div className="balance-stat expense">
                 <ArrowUpRight size={16} />
