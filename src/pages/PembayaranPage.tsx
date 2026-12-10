@@ -76,22 +76,28 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
     }
     if (!selectedAccount) { setError("Rekening tunai untuk kantong dana jenis iuran ini belum aktif. Periksa pengaturan kantong dana."); return; }
     setSaving(true); setError(""); setNotice("");
-    const { data, error: rpcError } = await supabase.rpc("catat_pembayaran_iuran", {
-      p_tanggal_bayar: paymentDate,
-      p_metode: "tunai",
-      p_akun_kas_id: selectedAccount.id,
-      p_nominal: nominal,
-      p_alokasi: [{ tagihan_iuran_id: selected.tagihan_iuran_id, nominal }],
-      p_request_id: crypto.randomUUID(),
-      p_catatan: note.trim() || undefined,
-    });
-    if (rpcError) setError(rpcError.message || "Pembayaran gagal dicatat.");
-    else {
-      setNotice("Pembayaran berhasil dicatat. Kwitansi telah dibuat: " + String(data));
-      setSelectedBill(""); setAmount(""); setNote(""); setPaymentDate(today());
-      await load();
+    try {
+      const { data, error: rpcError } = await supabase.rpc("catat_pembayaran_iuran", {
+        p_tanggal_bayar: paymentDate,
+        p_metode: "tunai",
+        p_akun_kas_id: selectedAccount.id,
+        p_nominal: nominal,
+        p_alokasi: [{ tagihan_iuran_id: selected.tagihan_iuran_id, nominal }],
+        p_request_id: crypto.randomUUID(),
+        p_catatan: note.trim() || undefined,
+      });
+      if (rpcError) setError(rpcError.message || "Pembayaran gagal dicatat.");
+      else {
+        setNotice("Pembayaran berhasil dicatat. Kwitansi telah dibuat: " + String(data));
+        setSelectedBill(""); setAmount(""); setNote(""); setPaymentDate(today());
+        await load();
+      }
+  
+    } catch {
+      setError("Koneksi terputus. Status pembayaran belum dapat dipastikan. Periksa riwayat pembayaran sebelum mencoba lagi.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   return (
