@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
+import KeluargaPage from "./pages/KeluargaPage";
 
 const modules = [
   { title: "Keluarga", description: "Data kepala keluarga, blok, nomor rumah, dan status hunian" },
@@ -23,6 +24,7 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [activeModule, setActiveModule] = useState("Beranda");
 
   useEffect(() => {
     if (!supabase) {
@@ -152,6 +154,10 @@ export default function App() {
     );
   }
 
+  if (activeModule === "Keluarga") {
+    return <main className="app-shell"><KeluargaPage role={profile?.role ?? null} onBack={() => setActiveModule("Beranda")} /></main>;
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -173,12 +179,12 @@ export default function App() {
         </div>
         <div className="module-grid">
           {modules.map((module, index) => (
-            <article className="module-card" key={module.title}>
+            <button className="module-card module-action" type="button" key={module.title} onClick={() => module.title === "Keluarga" ? setActiveModule("Keluarga") : setNotice(`${module.title} sedang disiapkan dan belum dibuka.`)}>
               <span className="module-index">{String(index + 1).padStart(2, "0")}</span>
               <h3>{module.title}</h3>
               <p>{module.description}</p>
-              <span className="module-status">Tahap pembangunan</span>
-            </article>
+              <span className="module-status">{module.title === "Keluarga" ? "Buka modul" : "Tahap pembangunan"}</span>
+            </button>
           ))}
         </div>
       </section>
