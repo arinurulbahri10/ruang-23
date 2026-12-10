@@ -3,7 +3,6 @@ import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
-type Role = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
 type DuesType = { id: string; kode: string; nama: string; tipe: "monthly" | "incidental"; kategori_kas_id: string; is_active: boolean };
 type Category = { id: string; nama: string };
 type Household = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number; status: string; status_pendataan: string };
