@@ -8,6 +8,8 @@ import CashBookPage from './pages/CashBookPage'
 import ReportsPage from './pages/ReportsPage'
 import ArchivePage from './pages/ArchivePage'
 import SettingsPage from './pages/SettingsPage'
+import OfficersPage from './pages/OfficersPage'
+import AnnouncementsPage from './pages/AnnouncementsPage'
 import {
   ArrowDownLeft, ArrowUpRight, Bell, BookOpen, CalendarDays, ChevronRight,
   CircleHelp, Eye, EyeOff, FileText, LayoutDashboard, LogOut, MoreHorizontal, Plus,
@@ -135,7 +137,7 @@ function Dashboard() {
         <div className="side-section-label">MENU UTAMA</div>
         <nav className="side-nav" aria-label="Navigasi utama">
           {navigation.map(({ label, icon: Icon }) => {
-            const selected = label === currentPage || (label === 'Lainnya' && ['Buku Kas','Laporan','Arsip Dokumen','Pengurus','Pengaturan'].includes(currentPage))
+            const selected = label === currentPage || (label === 'Lainnya' && ['Buku Kas','Laporan','Arsip Dokumen','Pengurus','Pengaturan','Pengumuman'].includes(currentPage))
             return <a className={selected ? 'side-link active' : 'side-link'} href="#" key={label} onClick={event => { event.preventDefault(); setCurrentPage(label) }}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>{selected && <span className="active-dot" />}
             </a>
@@ -164,7 +166,7 @@ function Dashboard() {
         </header>
 
         <div className="page-wrap">
-          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Buku Kas' ? <CashBookPage /> : currentPage === 'Laporan' ? <ReportsPage /> : currentPage === 'Arsip Dokumen' ? <ArchivePage /> : currentPage === 'Pengaturan' ? <SettingsPage /> : currentPage === 'Beranda' ? <>
+          {currentPage === 'Keluarga' ? <HouseholdsPage /> : currentPage === 'Iuran' ? <DuesPage /> : currentPage === 'Bayar' ? <PaymentsPage /> : currentPage === 'Buku Kas' ? <CashBookPage /> : currentPage === 'Laporan' ? <ReportsPage /> : currentPage === 'Arsip Dokumen' ? <ArchivePage /> : currentPage === 'Pengaturan' ? <SettingsPage /> : currentPage === 'Pengurus' ? <OfficersPage /> : currentPage === 'Pengumuman' ? <AnnouncementsPage /> : currentPage === 'Beranda' ? <>
           <section className="welcome-row">
             <div>
               <p className="eyebrow">RT 02 · RW 03</p>
