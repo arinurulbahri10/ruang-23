@@ -1,95 +1,71 @@
-# RUANG 23 — Proposed Relational Data Model
+# RUANG 23 — Relational Data Model
 
-Status: design draft only. This document is not an applied database migration. Finalize with the permission matrix and financial invariants before creating SQL.
+Status: implemented baseline, with this document serving as the maintained model reference. The live RUANG-23 Supabase project has the schema and migrations applied; this is not a migration script.
 
 ## Conventions
-- UUID primary keys; `created_at` / `updated_at` timestamps in timestamptz.
-- Use Asia/Jakarta for display and business-date interpretation; store timestamps in UTC.
-- Use numeric(14,2) or integer rupiah consistently for money; prefer integer rupiah to avoid fractional currency.
+- UUID primary keys; timestamps use timestamptz.
+- Asia/Jakarta for display and business-date interpretation; timestamps stored in UTC.
+- Rupiah values use integer amounts.
 - Never store NIK or government-issued KK numbers.
-- Use generated internal household codes, not government identifiers.
-- Financial and published billing facts are append-only snapshots; corrections use reversal/adjustment records rather than silent edits.
+- Household codes are internal identifiers, not government identifiers.
+- Published billing facts and financial records are corrected through controlled reversal/adjustment workflows, not silent edits.
 
 ## Identity and access
-| Table | Purpose | Key relationships |
-|---|---|---|
-| profiles | App profile for an Auth user (display name, active state) | id = auth.users.id |
-| user_roles | One or more assigned roles for a user, with assignment metadata | user_id -> profiles |
-| audit_logs | Security-sensitive and business-critical change log | actor_user_id -> profiles; entity type/id |
+| Table | Purpose |
+|---|---|
+| profiles | App profile for an Auth user, including display name and active state |
+| user_roles | Protected role assignments |
+| audit_logs | Database-controlled audit trail for sensitive changes |
 
-Role values: `super_admin`, `ketua_rt`, `bendahara`, `sekretaris`, `admin_petugas`. The role source must be protected from self-assignment. Do not authorize using user-editable user_metadata.
+Roles: `super_admin`, `ketua_rt`, `bendahara`, `sekretaris`, `admin_petugas`. Authorization is based on protected database role records, never user-editable user metadata.
 
-## Household and members
-| Table | Purpose | Key relationships |
-|---|---|---|
-| keluarga | Household record; internal generated `kode_kk`, head name, block/house number, address, status | primary entity |
-| anggota_keluarga | People belonging to a household; name, family relationship, optional operational contact fields | keluarga_id -> keluarga |
-
-A household is the unit for billing. Head-of-household is represented explicitly (for example, a designated head member or a head-name field with a clear single source of truth). Unique checks should prevent duplicate internal codes. Name similarity alone must not block different households.
+## Household
+- `keluarga` stores head of household, internal code, block/house number, member count, occupancy and lifecycle status, optional WhatsApp and address.
+- `anggota_keluarga` is a separate optional member table; the initial product workflow records only the head and member count.
+- No NIK or government-issued KK number is collected.
+- Duplicate checks use normalized head name + block + house number.
 
 ## Dues and billing
-| Table | Purpose | Key relationships |
-|---|---|---|
-| jenis_iuran | Dues type (monthly, incidental) and active state | — |
-| periode_iuran | Draft/published/closed billing period, amount, due date, creator and publication metadata | jenis_iuran_id |
-| periode_iuran_penerima | Snapshot of households selected for the period | periode_iuran_id, keluarga_id |
-| tagihan_iuran | Published obligation snapshot per household; original amount and status metadata | periode_iuran_id, keluarga_id |
-| pembayaran_iuran | Payment header: date, method/channel, amount, recorder, reference | — |
-| pembayaran_iuran_alokasi | Allocates a payment to one or more bills; supports partial payments | pembayaran_iuran_id, tagihan_iuran_id |
+| Table | Purpose |
+|---|---|
+| jenis_iuran | Dues type and destination fund pocket |
+| periode_iuran | Draft, published and closed billing period |
+| periode_iuran_penerima | Selected household recipients |
+| tagihan_iuran | Published obligation snapshot per household |
+| pembayaran_iuran | Payment header, method, account, recorder and receipt |
+| pembayaran_iuran_alokasi | Allocation of a payment to one or more bills |
 
-Required constraints:
-- Unique `(periode_iuran_id, keluarga_id)` for recipients and bills.
-- Published amount and recipient set cannot be changed by later period edits.
-- Sum of allocations cannot exceed payment amount or bill outstanding amount unless a separately approved credit/overpayment workflow is designed.
-- A payment must not be deleted to correct an error; use reversal/void with reason and audit event.
-- Derive outstanding balance from original bill amount less valid allocations. Keep status consistent with the facts; overdue can be derived from due date and remaining balance.
+The live schema enforces one bill per household per period. Published snapshots are protected from routine editing. Outstanding amounts and display statuses are derived from original bill amount and posted allocations. Payments are posted through a transactional RPC; corrections use a reversal workflow.
 
 ## Cash book and fund pockets
-| Table | Purpose | Key relationships |
-|---|---|---|
-| kantong_dana | The four fixed fund pockets: Iuran Warga, Iuran Warung, Operasional, Sosial | — |
-| akun_kas | Balance channel/account within a pocket: Tunai or Bank/QRIS | kantong_dana_id |
-| kategori_kas | Income/expense categories; protected management permissions | — |
-| saldo_awal_kas | Opening balance per account and effective date; auditable | akun_kas_id |
-| transaksi_kas | Cash movement: date, direction, amount, account, category, description, recorder, source link | akun_kas_id, kategori_kas_id |
-| transfer_kas | Optional transfer grouping for paired internal movements | paired transaction IDs |
+| Table | Purpose |
+|---|---|
+| kantong_dana | Four fixed fund pockets: Iuran Warga, Iuran Warung, Operasional, Sosial |
+| akun_kas | Tunai and Bank/QRIS accounts within each pocket |
+| kategori_kas | Controlled income/expense categories |
+| saldo_awal_kas | Opening balance and approved adjustments |
+| transaksi_kas | Immutable-by-client ledger movements with actor and source |
+| transfer_kas | Linked internal transfers between channels in the same pocket |
+| financial_reversals | Controlled financial reversal requests and decisions |
 
-Do not model the four pockets as four mutable balance columns. Keep account-level ledger entries and calculate balances from opening balances plus movements. A transfer between cash/bank or pockets must create linked debit/credit movements and must not inflate income or expense totals.
+Balances are calculated from approved opening balances and ledger movements. Financial posting uses database RPCs with role checks, positive-amount validation, category/direction validation, insufficient-balance protection and idempotency request IDs. Browser roles have read-only table access to financial ledger rows; mutations go through RPCs. Transfers are paired ledger entries and excluded from income/expense totals.
 
-Dues payment to a specific pocket must have an explicit mapping rule (or a controlled posting operation) so that the payment record and cash ledger cannot diverge. Avoid writing payment and ledger rows independently from the browser.
+## Audit and views
+The database audit trigger records before/after snapshots for audited row mutations. Finance audit coverage includes cash transactions, payment headers and allocations, opening balances, reversal records and transfers. Additional RPC-level finance events record successful posting actions.
+
+Read views include `v_saldo_akun_kas`, `v_ringkasan_kantong_dana`, `v_ringkasan_mutasi_kas`, `v_ringkasan_tagihan` and `v_buku_kas`; verified views use `security_invoker = true`.
 
 ## Documents and RT configuration
-| Table | Purpose | Key relationships |
-|---|---|---|
-| pengaturan_rt | RT identity, address, letterhead and report configuration | — |
-| susunan_pengurus_rt | Officer positions and signatory display information | profiles optional |
-| pengumuman_rt | Announcements and publication state | creator |
-| template_dokumen | Reusable invitation/document templates | creator |
-| arsip_dokumen | Generated PDF metadata, storage path, type, creator, created time | template optional |
+- `pengaturan_rt`: RT identity, address and letterhead configuration.
+- `susunan_pengurus_rt`: officer positions and signatory information.
+- `pengumuman_rt`: announcements.
+- `template_dokumen`: reusable invitation/document templates.
+- `arsip_dokumen`: private archive metadata and storage paths.
 
-Generated invitation PDFs should be created by a trusted server-side process and archived with metadata. Do not place privileged storage credentials in the browser.
-
-## Views and RPC candidates
-Potential read views (all should use `security_invoker = true` on PostgreSQL 15+):
-- `v_saldo_akun_kas`: opening balance plus valid ledger movements by account.
-- `v_ringkasan_kantong_dana`: aggregated balance by fund pocket and channel.
-- `v_ringkasan_tagihan`: bill amount, valid allocations, outstanding amount, derived status.
-- `v_buku_kas`: chronological ledger view.
-
-Potential transactional RPCs, to be reviewed before implementation:
-- publish a dues period and create bill snapshots atomically.
-- record a payment and allocations atomically, then post cash movement.
-- reverse a payment/transaction with reason and linked compensating entry.
-- close a period after validating outstanding/period rules.
+The `ruang23-arsip` bucket is private. Access is mediated by Storage policies and short-lived signed URLs.
 
 ## API exposure and grants
-Supabase changed Data API exposure defaults: new public tables are not automatically exposed to Data/GraphQL APIs (enforced for existing projects from 30 October 2026). For each intended Data API table/function, explicitly grant only the needed privileges to `authenticated` (and do not grant `anon` for this staff-only app), while enabling RLS and writing restrictive policies. Verify project Data API settings after migration.
+The live project grants the required Data API access to `authenticated` only; no `anon` table grants were found in the inspected public schema. RLS is enabled on all 22 inspected public tables. Continue to review table grants, RLS policies, views and function execute privileges whenever the schema changes.
 
-## Migration gate
-Do not apply DDL until:
-1. all table columns and constraints are specified;
-2. role-permission matrix is approved;
-3. RLS policies are mapped table-by-table;
-4. transaction posting/reversal invariants are tested on paper;
-5. explicit Data API grants are included;
-6. rollback and verification queries are prepared.
+## Operational caution
+This reference documents the inspected baseline, not a guarantee that every future feature is complete. Verify the live database and test each workflow before operational use. Never run migrations against the legacy PORTAL DIGITAL database.
