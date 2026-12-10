@@ -13,7 +13,7 @@ import UndanganPage from "./pages/UndanganPage";
 import PengaturanTampilanPage from "./pages/PengaturanTampilanPage";
 import PengaturanPage from "./pages/PengaturanPage";
 
-type ProfileSummary = { display_name: string | null; role: string | null; is_active: boolean };
+type ProfileSummary = { display_name: string | null; role: string | null; is_active: boolean; avatar_url: string | null };
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -92,7 +92,7 @@ export default function App() {
     let alive = true;
     const loadProfile = async () => {
       const [profileResult, roleResult] = await Promise.all([
-        client.from("profiles").select("display_name,is_active").eq("id", session.user.id).maybeSingle(),
+        client.from("profiles").select("display_name,is_active,avatar_path").eq("id", session.user.id).maybeSingle(),
         client.from("user_roles").select("role").eq("user_id", session.user.id),
       ]);
 
@@ -102,8 +102,12 @@ export default function App() {
         setProfile({ display_name: session.user.email ?? "Pengurus", role: null, is_active: false });
         return;
       }
+      const avatarPath = profileResult.data.avatar_path;
+      const avatarResult = avatarPath ? await client.storage.from("ruang23-profil").createSignedUrl(avatarPath, 3600) : null;
+      if (!alive) return;
       setProfile({
         display_name: profileResult.data.display_name ?? session.user.email ?? "Pengurus",
+        avatar_url: avatarResult?.data?.signedUrl ?? null,
         role: ([ "super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas" ] as const).find((candidate) => (roleResult.data ?? []).some((item) => item.role === candidate)) ?? null,
         is_active: profileResult.data.is_active,
       });
@@ -204,7 +208,7 @@ export default function App() {
   if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
   if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
 
-  return <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} role={profile.role} notice={notice} onSignOut={handleSignOut} onOpenModule={(module) => {
+  return <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} avatarUrl={profile.avatar_url} role={profile.role} notice={notice} onSignOut={handleSignOut} onOpenModule={(module) => {
     if (["Keluarga", "Iuran", "Pembayaran", "Buku Kas", "Laporan", "Arsip", "Undangan", "Pengaturan", "Pengaturan Tampilan"].includes(module)) setActiveModule(module);
     else setNotice(`${module} sedang disiapkan dan belum dibuka.`);
   }} />;
