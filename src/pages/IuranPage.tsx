@@ -263,8 +263,8 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
         <section className="period-detail">
           <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
           <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
-          {activePeriod.status === "draft" && publishRoles.includes(role as Role) && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
-          {activePeriod.status === "published" && draftRoles.includes(role as Role) && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
+          {activePeriod.status === "draft" && canApprove && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
+          {activePeriod.status === "published" && canApprove && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
         </section>
       )}
       <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>
