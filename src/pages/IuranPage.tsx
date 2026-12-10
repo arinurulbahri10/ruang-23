@@ -192,7 +192,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   }
 
   async function closePeriod(period: Period) {
-    if (!supabase || !canApprove) return;
+    if (!supabase || !publishRoles.includes(role ?? "") || !canApprove) return;
     if (!window.confirm(`Tutup periode “${period.nama_periode}”? Pastikan seluruh proses penagihan periode ini sudah selesai.`)) return;
     setSaving(true);
     const { error: closeError } = await supabase.rpc("tutup_periode_iuran", { p_periode_id: period.id });
@@ -262,7 +262,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
 
       {activePeriod && !showForm && (
         <section className="period-detail">
-          <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
+          <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
           <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
           {activePeriod.status === "draft" && canApprove && publishRoles.includes(role ?? "") && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
           {activePeriod.status === "published" && canApprove && publishRoles.includes(role ?? "") && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
