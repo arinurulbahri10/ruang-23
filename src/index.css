@@ -176,3 +176,46 @@ h1 { margin: 0; color: var(--navy); font-size: clamp(21px, 2vw, 27px); letter-sp
   .activity-copy span { max-width: 165px; }
   .activity-amount { font-size: 9px; }
 }
+
+.households-page { width: 100%; }
+.household-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 20px 0; }
+.household-stats article { display: grid; gap: 7px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.household-stats span { color: #64748b; font-size: 9px; font-weight: 600; }
+.household-stats strong { color: var(--navy); font-size: 22px; }
+.household-form-card,.household-list-card { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: white; margin-top: 14px; }
+.form-card-heading,.household-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.form-card-heading h2,.household-list-heading h2 { margin: 0; color: var(--navy); font-size: 14px; }
+.form-card-heading p,.household-list-heading p { margin: 5px 0 0; color: var(--muted); font-size: 9px; }
+.household-form { display: grid; gap: 12px; margin-top: 16px; }
+.household-form label { display: grid; gap: 6px; color: #475569; font-size: 10px; font-weight: 700; }
+.household-form input,.household-form select { width: 100%; height: 39px; padding: 0 11px; border: 1px solid #dbe3ef; border-radius: 9px; color: #0f172a; background: white; font: inherit; font-size: 11px; outline: none; }
+.household-form input:focus,.household-form select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb18; }
+.form-two-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.secondary-button { min-height: 37px; padding: 0 14px; border: 1px solid #dbe3ef; border-radius: 9px; color: #475569; background: white; font-size: 10px; font-weight: 700; }
+.household-search { display: flex; align-items: center; gap: 8px; width: min(100%,260px); padding: 0 10px; height: 35px; border: 1px solid #e2e8f0; border-radius: 9px; color: #94a3b8; }
+.household-search input { width: 100%; border: 0; outline: 0; font: inherit; font-size: 10px; color: #334155; }
+.household-table-wrap { overflow-x: auto; margin-top: 14px; }
+.household-table { width: 100%; border-collapse: collapse; text-align: left; }
+.household-table th { padding: 11px 10px; color: #94a3b8; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--line); }
+.household-table td { padding: 13px 10px; color: #475569; font-size: 10px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+.household-table td:first-child { min-width: 160px; }
+.household-table td strong,.household-table td small { display: block; }
+.household-table td strong { color: #172554; font-size: 10px; }
+.household-table td small { margin-top: 4px; color: #94a3b8; font-size: 8px; }
+.household-badge,.household-status { display: inline-flex; padding: 4px 7px; border-radius: 999px; color: #475569; background: #f1f5f9; font-size: 8px; font-weight: 700; }
+.household-status.active { color: #15803d; background: #f0fdf4; }
+.household-empty { min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #94a3b8; text-align: center; font-size: 10px; }
+.household-empty strong { color: #334155; }
+.household-empty span { font-size: 9px; }
+.module-placeholder { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.module-placeholder h2 { margin: 0; color: var(--navy); font-size: 17px; }
+.module-placeholder p { margin: 0; color: var(--muted); font-size: 10px; }
+@media (max-width:700px) {
+  .household-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .household-form-card,.household-list-card { padding: 13px; }
+  .household-list-heading { align-items: flex-start; flex-direction: column; }
+  .household-search { width: 100%; }
+  .form-two-col { gap: 8px; }
+  .household-table th,.household-table td { padding: 11px 8px; }
+}
