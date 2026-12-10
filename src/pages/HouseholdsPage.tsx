@@ -58,6 +58,16 @@ export default function HouseholdsPage() {
     inactive: rows.filter(row => row.status_pendataan === 'nonaktif').length,
   }), [rows])
 
+  async function updateRecordStatus(id: string, status_pendataan: Household['status_pendataan']) {
+    if (!supabase) return
+    const { error: updateError } = await supabase.from('keluarga').update({ status_pendataan }).eq('id', id)
+    if (updateError) {
+      setError('Status keluarga belum berhasil diperbarui. Periksa hak akses lalu coba lagi.')
+      return
+    }
+    await loadRows()
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase) return
@@ -123,8 +133,8 @@ export default function HouseholdsPage() {
         <div className="household-list-heading"><div><h2>Daftar Keluarga</h2><p>{filtered.length} data ditampilkan</p></div><div className="household-search"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari nama, blok, nomor…" /></div></div>
         {error && <div className="dashboard-alert">{error}</div>}
         {loading ? <div className="household-empty">Memuat data keluarga…</div> : filtered.length === 0 ? <div className="household-empty"><Users size={25} /><strong>{rows.length ? 'Data tidak ditemukan' : 'Belum ada data keluarga'}</strong><span>{rows.length ? 'Coba kata kunci pencarian lain.' : 'Tambahkan data keluarga pertama untuk mulai menggunakan modul ini.'}</span></div> : (
-          <div className="household-table-wrap"><table className="household-table"><thead><tr><th>Kepala Keluarga</th><th>Lokasi</th><th>Anggota</th><th>Hunian</th><th>Status</th></tr></thead><tbody>
-            {filtered.map(row => <tr key={row.id}><td><strong>{row.kepala_keluarga}</strong><small>{row.kode_kk}</small></td><td>{row.blok} / {row.nomor_rumah}</td><td>{row.jumlah_anggota} orang</td><td><span className="household-badge">{row.status_hunian === 'tetap' ? 'Tetap' : 'Kontrak'}</span></td><td><span className={row.status_pendataan === 'aktif' ? 'household-status active' : 'household-status'}>{row.status_pendataan}</span></td></tr>)}
+          <div className="household-table-wrap"><table className="household-table"><thead><tr><th>Kepala Keluarga</th><th>Lokasi</th><th>Anggota</th><th>Hunian</th><th>Status Pendataan</th></tr></thead><tbody>
+            {filtered.map(row => <tr key={row.id}><td><strong>{row.kepala_keluarga}</strong><small>{row.kode_kk}</small></td><td>{row.blok} / {row.nomor_rumah}</td><td>{row.jumlah_anggota} orang</td><td><span className="household-badge">{row.status_hunian === 'tetap' ? 'Tetap' : 'Kontrak'}</span></td><td><select className="household-status-select" aria-label={`Status pendataan ${row.kepala_keluarga}`} value={row.status_pendataan} onChange={event => void updateRecordStatus(row.id, event.target.value as Household['status_pendataan'])}><option value="aktif">Aktif</option><option value="pindah">Pindah</option><option value="nonaktif">Nonaktif</option></select></td></tr>)}
           </tbody></table></div>
         )}
       </section>
