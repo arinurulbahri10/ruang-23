@@ -129,7 +129,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     const { data, error } = await db.from("user_module_permissions").select("module_key,can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export").eq("user_id", targetUserId);
     if (error) { setError("Pengaturan izin modul belum dapat dimuat."); return; }
     const rows = (data ?? []) as unknown as ModulePermission[];
-    setModulePermissions(permissionModules.map((m) => rows.find((r) => r.module_key === m.key) ?? ({ module_key: m.key, can_view: true, can_add: false, can_edit: false, can_delete: false, can_correct: false, can_approve: false, can_export: false })));
+    setModulePermissions(permissionModules.map((m) => rows.find((r) => r.module_key === m.key) ?? ({ module_key: m.key, can_view: false, can_add: false, can_edit: false, can_delete: false, can_correct: false, can_approve: false, can_export: false })));
   }
   async function saveModulePermissions() {
     if (!supabase || !isSuper || !permissionUserId) return;
@@ -154,14 +154,14 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   }
   async function callAdminUserFunction(payload: Record<string, unknown>) {
     if (!supabase || !isSuper) return false;
-    const { data, error } = await supabase.functions.invoke("admin-users", { body: payload });
+    const { data, error } = await supabase.functions.invoke("admin-user-management", { body: payload });
     if (error || data?.error) { setError(data?.error ?? error?.message ?? "Permintaan admin gagal."); return false; }
     return true;
   }
   async function createUser() {
     if (!createName.trim() || !createEmail.trim() || createPassword.length < 12) { setError("Nama, email, dan kata sandi awal minimal 12 karakter wajib diisi."); return; }
     setBusy(true); setError(""); setMessage("");
-    const ok = await callAdminUserFunction({ action: "create_user", email: createEmail, display_name: createName, temporary_password: createPassword, role: createRole });
+    const ok = await callAdminUserFunction({ action: "create_user", email: createEmail, display_name: createName, password: createPassword, role: createRole });
     setBusy(false);
     if (!ok) return;
     setCreateEmail(""); setCreateName(""); setCreatePassword(""); setCreateRole("admin_petugas");
@@ -170,7 +170,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   async function resetUserPassword(targetUserId: string) {
     if (resetPassword.length < 12) { setError("Kata sandi baru minimal 12 karakter."); return; }
     setBusy(true); setError(""); setMessage("");
-    const ok = await callAdminUserFunction({ action: "reset_password", user_id: targetUserId, temporary_password: resetPassword });
+    const ok = await callAdminUserFunction({ action: "reset_password", user_id: targetUserId, password: resetPassword });
     setBusy(false);
     if (!ok) return;
     setResetTarget(null); setResetPassword(""); setMessage("Kata sandi akun berhasil direset.");
