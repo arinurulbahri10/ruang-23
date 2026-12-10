@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Archive, Download, FileText, Plus, Search, Upload, X } from 'lucide-react'
+import { Archive, Download, FileText, Search, Upload, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type ArchiveItem={id:string;judul:string;jenis_dokumen:string;storage_path:string;mime_type:string;ukuran_byte:number|null;template_id:string|null;metadata:Record<string,unknown>;status:'draft'|'published'|'archived';created_at:string}
