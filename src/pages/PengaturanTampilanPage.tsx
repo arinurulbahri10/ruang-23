@@ -26,7 +26,14 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
   });
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {\n    applyPreferences(preferences);\n    if (preferences.theme !== "system") return;\n    const media = window.matchMedia("(prefers-color-scheme: dark)");\n    const sync = () => applyPreferences(preferences);\n    media.addEventListener("change", sync);\n    return () => media.removeEventListener("change", sync);\n  }, [preferences]);
+  useEffect(() => {
+    applyPreferences(preferences);
+    if (preferences.theme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => applyPreferences(preferences);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [preferences]);
   useEffect(() => () => {
     // Keep the selected appearance active when navigating to other modules.
   }, []);
