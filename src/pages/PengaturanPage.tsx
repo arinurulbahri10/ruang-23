@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
@@ -56,6 +56,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const isSuper = role === "super_admin";
   const { can_view: canViewSettings, can_add: canAddSettings, can_edit: canEditSettings, permissionLoading: settingsPermissionLoading } = useModulePermission("pengaturan", userId, isSuper);
   const [permissionsLoading, setPermissionsLoading] = useState(false);
+  const permissionRequestId = useRef(0);
 
   useEffect(() => {
     if (!supabase) return;
@@ -128,11 +129,13 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     })) as AuditRow[]);
   }
   async function loadModulePermissions(targetUserId: string) {
-    if (!supabase || !isSuper || !targetUserId) { setModulePermissions([]); return; }
+    const requestId = ++permissionRequestId.current;
+    if (!supabase || !isSuper || !targetUserId) { setModulePermissions([]); setPermissionsLoading(false); return; }
     setPermissionsLoading(true);
     setModulePermissions([]);
     const db = supabase as any;
     const { data, error } = await db.from("user_module_permissions").select("module_key,can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export").eq("user_id", targetUserId);
+    if (requestId !== permissionRequestId.current) return;
     if (error) { setPermissionsLoading(false); setError("Pengaturan izin modul belum dapat dimuat."); return; }
     const rows = (data ?? []) as unknown as ModulePermission[];
     setModulePermissions(permissionModules.map((m) => rows.find((r) => r.module_key === m.key) ?? ({ module_key: m.key, can_view: false, can_add: false, can_edit: false, can_delete: false, can_correct: false, can_approve: false, can_export: false })));
