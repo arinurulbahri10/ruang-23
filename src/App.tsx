@@ -7,7 +7,7 @@ import PaymentsPage from './pages/PaymentsPage'
 import CashBookPage from './pages/CashBookPage'
 import {
   ArrowDownLeft, ArrowUpRight, Bell, BookOpen, CalendarDays, ChevronRight,
-  CircleHelp, FileText, LayoutDashboard, LogOut, MoreHorizontal, Plus,
+  CircleHelp, Eye, EyeOff, FileText, LayoutDashboard, LogOut, MoreHorizontal, Plus,
   Search, Settings2, Users, Wallet,
 } from 'lucide-react'
 
@@ -58,6 +58,7 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('id-ID', {
 
 function Dashboard() {
   const [currentPage, setCurrentPage] = useState('Beranda')
+  const [showBalance, setShowBalance] = useState(false)
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -175,16 +176,16 @@ function Dashboard() {
           <section className="balance-card">
             <div className="balance-top">
               <div>
-                <span className="balance-label">TOTAL SALDO KAS</span>
-                <div className="balance-value">{loading ? 'Memuat…' : allInitialized ? rupiah(totalBalance) : 'Belum diinisialisasi'}</div>
+                <div className="balance-label-row"><span className="balance-label">TOTAL SALDO KAS</span><button className="balance-visibility" onClick={() => setShowBalance(value => !value)} aria-label={showBalance ? 'Sembunyikan saldo' : 'Tampilkan saldo'}>{showBalance ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>
+                <div className="balance-value">{loading ? 'Memuat…' : allInitialized ? (showBalance ? rupiah(totalBalance) : '••••••••') : 'Belum diinisialisasi'}</div>
                 <div className="balance-note"><span className="status-dot" /> {allInitialized ? 'Saldo gabungan seluruh kantong dana' : 'Saldo awal belum disahkan untuk seluruh akun kas'}</div>
               </div>
               <div className="balance-icon"><Wallet size={22} /></div>
             </div>
             <div className="balance-divider" />
             <div className="balance-stats">
-              <div className="balance-stat income"><ArrowDownLeft size={16} /><div><small>Total Pemasukan</small><strong>{loading ? '—' : rupiah(data?.income ?? 0)}</strong></div></div>
-              <div className="balance-stat expense"><ArrowUpRight size={16} /><div><small>Total Pengeluaran</small><strong>{loading ? '—' : rupiah(data?.expense ?? 0)}</strong></div></div>
+              <div className="balance-stat income"><ArrowDownLeft size={16} /><div><small>Total Pemasukan</small><strong>{loading ? '—' : showBalance ? rupiah(data?.income ?? 0) : '••••••'}</strong></div></div>
+              <div className="balance-stat expense"><ArrowUpRight size={16} /><div><small>Total Pengeluaran</small><strong>{loading ? '—' : showBalance ? rupiah(data?.expense ?? 0) : '••••••'}</strong></div></div>
             </div>
           </section>
 
@@ -197,8 +198,8 @@ function Dashboard() {
                 return <article className="fund-card" key={fund.id}>
                   <div className={`fund-mark ${style.tone}`}>{style.mark}</div>
                   <span className="fund-name">{fund.nama}</span>
-                  <strong>{loading ? '—' : initialized ? rupiah(fund.saldo) : 'Belum diatur'}</strong>
-                  <span className="fund-detail">{fund.tunaiInitialized ? `Tunai ${rupiah(fund.tunai)}` : 'Tunai belum diatur'} · {fund.bankInitialized ? `Bank ${rupiah(fund.bank)}` : 'Bank belum diatur'}</span>
+                  <strong>{loading ? '—' : initialized ? (showBalance ? rupiah(fund.saldo) : '••••••') : 'Belum diatur'}</strong>
+                  <span className="fund-detail">{showBalance ? (fund.tunaiInitialized ? `Tunai ${rupiah(fund.tunai)}` : 'Tunai belum diatur') + ' · ' + (fund.bankInitialized ? `Bank ${rupiah(fund.bank)}` : 'Bank belum diatur') : 'Tunai ••• · Bank •••'}</span>
                 </article>
               })}
             </div>
