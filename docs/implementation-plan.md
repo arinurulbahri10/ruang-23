@@ -19,8 +19,10 @@
 - [x] Create React + TypeScript + Vite app shell.
 - [x] Establish responsive navigation and visual tokens.
 - [x] Add Supabase client using Vite environment variables and publishable key only.
-- [x] Add staff-only email/password login and session gate; public registration is not exposed.\n- [ ] Configure project URL and publishable key in deployment environment; create first staff account through Supabase Auth.
-- [x] Verify CI TypeScript check and Vite production build successfully.\n- [ ] Commit generated npm lockfile and switch routine CI to reproducible npm ci.
+- [x] Add staff-only email/password login and session gate; public registration is not exposed.
+- [ ] Configure project URL and publishable key in deployment environment; create first staff account through Supabase Auth.
+- [x] Verify CI TypeScript check and Vite production build successfully.
+- [ ] Commit generated npm lockfile and switch routine CI to reproducible npm ci.
 
 ## Stage 3 — Database and authorization
 - [ ] Create versioned SQL migration(s) only after Stage 1 review.
