@@ -16,9 +16,9 @@ This ledger records the migration versions confirmed in Supabase on 10 December 
 | 20261210020505 | non_negative_finance_guards | Reject cash outflows and reversals that exceed available balance; restrict transfer to cash/bank channels within the same fund pocket |
 | 20261210020633 | serialize_cash_outflows | Lock cash accounts while checking outflows and approving balance changes to reduce concurrent overspending |
 
-## Verified database state
+| 20261210021020 | dashboard_financial_summary | Security-invoker dashboard totals excluding internal transfers from operating income/expense |\n| 20261210021122 | household_model_alignment | Household member count, occupancy status, record lifecycle and duplicate key on name + block + house number |\n\n## Verified database state
 
-- 23 public application tables; RLS enabled on all 23.
+- 23 public application tables; RLS enabled on all 23. Household table includes member count, occupancy and record lifecycle fields.
 - Four financial views configured with `security_invoker`.
 - Seeded master data: four fund pockets, eight cash/bank accounts, nine cash categories and one initial dues type.
 - Anonymous table access is revoked.
@@ -29,7 +29,7 @@ This ledger records the migration versions confirmed in Supabase on 10 December 
 
 1. Reconcile the exact SQL text for every applied migration into `supabase/migrations/` and verify the Git migration chain against the live database before treating repository migrations as reproducible.
 2. Run authenticated integration tests with dedicated temporary users. A rollback-based test attempt was blocked by the execution safety gate; no test users or sample financial transactions were created.
-3. Test concurrent outflows, payment posting/reversal, transfer reversal, initial-balance approval and balance-adjustment reversal.
-4. Create the first real `super_admin` account only after the owner supplies the intended administrator email through the secure Supabase Auth workflow. Do not request passwords or secret keys in chat.
+3. Test concurrent outflows, payment posting/reversal, transfer reversal, initial-balance approval and balance-adjustment reversal.\n4. Verify the dashboard summary view excludes internal transfers and all historical reversals reconcile correctly.
+5. Create the first real `super_admin` account only after the owner supplies the intended administrator email through the secure Supabase Auth workflow. Do not request passwords or secret keys in chat.
 
 No production resident data or opening balances have been inserted. The legacy portal repository and database remain untouched.
