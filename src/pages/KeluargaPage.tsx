@@ -25,6 +25,8 @@ type FamilyForm = {
   no_hp: string;
 };
 
+const canManageRole = (role: string | null) => ["super_admin", "ketua_rt", "sekretaris", "admin_petugas"].includes(role ?? "");
+
 const emptyForm: FamilyForm = {
   kepala_keluarga: "",
   blok: "",
@@ -99,7 +101,7 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !(editingId ? canEdit : canAdd)) return;
+    if (!supabase || !canManageRole(role) || !(editingId ? canEdit : canAdd)) return;
     setSaving(true);
     setError("");
     setNotice("");
@@ -191,7 +193,7 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
 
       <div className="family-toolbar">
         <input aria-label="Cari keluarga" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, blok, nomor rumah…" />
-        {canAdd && <button className="primary-button" type="button" onClick={startCreate}>+ Tambah keluarga</button>}
+        {canAdd && canManageRole(role) && <button className="primary-button" type="button" onClick={startCreate}>+ Tambah keluarga</button>}
       </div>
 
       {error && <p className="alert error" role="alert">{error}</p>}
@@ -224,7 +226,7 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
               <span>Blok {family.blok} · No. {family.nomor_rumah} · {family.jumlah_anggota} anggota</span>
               <span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan}</span>
             </div>
-            {canEdit && <button className="text-button" type="button" onClick={() => startEdit(family)}>Ubah</button>}
+            {canEdit && canManageRole(role) && <button className="text-button" type="button" onClick={() => startEdit(family)}>Ubah</button>}
           </article>
         ))}
       </div>
