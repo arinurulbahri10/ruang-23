@@ -9,6 +9,8 @@ type Household = { id: string; kepala_keluarga: string; blok: string; nomor_ruma
 type Period = { id: string; jenis_iuran_id: string; nama_periode: string; tanggal_mulai: string; tanggal_akhir: string; jatuh_tempo: string; nominal: number; status: "draft" | "published" | "closed" | "cancelled"; catatan: string | null; jenis_iuran?: { nama: string } | null };
 type PeriodForm = { jenis_iuran_id: string; nama_periode: string; tanggal_mulai: string; tanggal_akhir: string; jatuh_tempo: string; nominal: string; catatan: string };
 const emptyForm: PeriodForm = { jenis_iuran_id: "", nama_periode: "", tanggal_mulai: "", tanggal_akhir: "", jatuh_tempo: "", nominal: "", catatan: "" };
+const draftRoles = ["super_admin", "ketua_rt", "bendahara", "admin_petugas"];
+const publishRoles = ["super_admin", "ketua_rt", "bendahara"];
 
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
@@ -104,7 +106,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
 
   async function saveType(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !canEdit || !editingType) return;
+    if (!supabase || !canEdit || !["super_admin", "bendahara"].includes(role ?? "") || !editingType) return;
     if (!typeForm.nama.trim() || !typeForm.kategori_kas_id) { setError("Nama jenis dan kategori kas wajib diisi."); return; }
     setSaving(true); setError(""); setNotice("");
     const { error: updateError } = await supabase.from("jenis_iuran").update({ nama: typeForm.nama.trim(), tipe: typeForm.tipe, kategori_kas_id: typeForm.kategori_kas_id, is_active: typeForm.is_active }).eq("id", editingType);
@@ -115,7 +117,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !(selectedPeriod ? canEdit && canDelete && canAdd : canAdd)) return;
+    if (!supabase || !draftRoles.includes(role ?? "") || !(selectedPeriod ? canEdit && canDelete && canAdd : canAdd)) return;
     const amount = Number(form.nominal);
     if (!form.jenis_iuran_id || !form.nama_periode.trim() || !form.tanggal_mulai || !form.tanggal_akhir || !form.jatuh_tempo || !Number.isSafeInteger(amount) || amount <= 0) {
       setError("Lengkapi jenis, nama periode, rentang tanggal, jatuh tempo, dan nominal yang valid.");
@@ -173,7 +175,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   }
 
   async function publishPeriod(period: Period) {
-    if (!supabase || !canApprove) return;
+    if (!supabase || !publishRoles.includes(role ?? "") || !canApprove) return;
     if (!window.confirm(`Terbitkan tagihan untuk periode “${period.nama_periode}” kepada ${selectedHouseholds.length} keluarga? Setelah diterbitkan, daftar penerima tidak dapat diubah melalui draf.`)) return;
     setSaving(true);
     setError("");
@@ -222,11 +224,11 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
 
       <section className="period-detail dues-type-panel">
         <div className="section-heading"><div><p className="eyebrow">PENGATURAN</p><h3>Jenis iuran</h3></div><span className="small-note">Edit: Super Admin / Bendahara</span></div>
-        <div className="dues-type-list">{types.map((item) => <div className="dues-type-row" key={item.id}><div><strong>{item.nama}</strong><small>{item.tipe === "monthly" ? "Bulanan" : "Insidental"} · {categoryName(item.kategori_kas_id)}</small></div><span className={item.is_active ? "type-active" : "type-inactive"}>{item.is_active ? "Aktif" : "Nonaktif"}</span>{canEdit && <button className="text-button" type="button" onClick={() => startEditType(item)}>Ubah</button>}</div>)}</div>
+        <div className="dues-type-list">{types.map((item) => <div className="dues-type-row" key={item.id}><div><strong>{item.nama}</strong><small>{item.tipe === "monthly" ? "Bulanan" : "Insidental"} · {categoryName(item.kategori_kas_id)}</small></div><span className={item.is_active ? "type-active" : "type-inactive"}>{item.is_active ? "Aktif" : "Nonaktif"}</span>{canEdit && ["super_admin", "bendahara"].includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEditType(item)}>Ubah</button>}</div>)}</div>
         {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
       </section>
 
-      <div className="section-heading iuran-list-heading"><div><p className="eyebrow">PENGELOLAAN</p><h2>Periode iuran</h2></div>{canAdd && <button className="primary-button" type="button" onClick={startCreate} disabled={activeTypes.length === 0}>+ Buat periode</button>}</div>
+      <div className="section-heading iuran-list-heading"><div><p className="eyebrow">PENGELOLAAN</p><h2>Periode iuran</h2></div>{canAdd && draftRoles.includes(role ?? "") && <button className="primary-button" type="button" onClick={startCreate} disabled={activeTypes.length === 0}>+ Buat periode</button>}</div>
 
       {activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
       {loading ? <div className="empty-state">Memuat data iuran…</div> : periods.length === 0 ? <div className="empty-state">Belum ada periode iuran. Buat draf periode pertama untuk memulai.</div> : (
@@ -262,8 +264,8 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
         <section className="period-detail">
           <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
           <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
-          {activePeriod.status === "draft" && canApprove && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
-          {activePeriod.status === "published" && canApprove && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
+          {activePeriod.status === "draft" && canApprove && publishRoles.includes(role ?? "") && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
+          {activePeriod.status === "published" && canApprove && publishRoles.includes(role ?? "") && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
         </section>
       )}
       <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>
