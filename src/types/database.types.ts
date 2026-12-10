@@ -307,6 +307,7 @@ export type Database = {
           id: string
           is_active: boolean
           kantong_dana_id: string
+          kategori_kas_id: string
           kode: string
           nama: string
           tipe: Database["public"]["Enums"]["dues_type"]
@@ -320,6 +321,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           kantong_dana_id: string
+          kategori_kas_id: string
           kode: string
           nama: string
           tipe: Database["public"]["Enums"]["dues_type"]
@@ -332,6 +334,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           kantong_dana_id?: string
+          kategori_kas_id?: string
           kode?: string
           nama?: string
           tipe?: Database["public"]["Enums"]["dues_type"]
@@ -366,6 +369,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_ringkasan_kantong_dana"
             referencedColumns: ["kantong_dana_id"]
+          },
+          {
+            foreignKeyName: "jenis_iuran_kategori_kas_id_fkey"
+            columns: ["kategori_kas_id"]
+            isOneToOne: false
+            referencedRelation: "kategori_kas"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "jenis_iuran_updated_by_fkey"
