@@ -42,7 +42,7 @@
 - [x] Household schema supports head of household, member count, Tetap/Kontrak occupancy, and Aktif/Pindah/Nonaktif lifecycle.
 - [x] Household list, search, create form, and record-status updates connected to Supabase.
 - [x] Dashboard connected to live financial, household, dues, and archive summaries.
-- [x] Dues period draft, household recipient selection, publish via transactional RPC, and period closure UI.\n- [ ] Payment entry, allocation, receipt, and reversal UI.
+- [x] Dues period draft, household recipient selection, publish via transactional RPC, and period closure UI.\n- [x] Payment entry UI with Tunai/QRIS account mapping, multi-bill allocation, and database RPC posting.\n- [ ] Receipt detail/export and reversal request/approval UI.
 - [ ] Four cash pockets with cash/bank balances UI.
 - [ ] Financial reports.
 - [ ] Document archive and invitation generator.
