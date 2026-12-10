@@ -52,6 +52,36 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!session?.user.id) {
+      delete document.documentElement.dataset.theme;
+      delete document.documentElement.dataset.textSize;
+      delete document.documentElement.dataset.accent;
+      return;
+    }
+    let theme = "light", textSize = "normal", accent = "blue";
+    try {
+      const saved = localStorage.getItem(`ruang23:appearance:${session.user.id}`);
+      if (saved) {
+        const prefs = JSON.parse(saved) as { theme?: string; textSize?: string; accent?: string };
+        theme = prefs.theme ?? theme;
+        textSize = prefs.textSize ?? textSize;
+        accent = prefs.accent ?? accent;
+      }
+    } catch { /* Keep default preferences if local data is invalid. */ }
+    const sync = () => {
+      document.documentElement.dataset.theme = theme === "system"
+        ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+        : theme;
+      document.documentElement.dataset.textSize = textSize;
+      document.documentElement.dataset.accent = accent;
+    };
+    sync();
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    if (theme === "system") media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [session?.user.id]);
+
+  useEffect(() => {
     if (!supabase || !session?.user.id) {
       setProfile(null);
       return;
