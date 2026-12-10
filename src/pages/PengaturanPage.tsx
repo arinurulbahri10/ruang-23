@@ -37,6 +37,8 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const [officerDraft, setOfficerDraft] = useState<{ id?: string; kode_jabatan: string; jabatan: string; nama_pengurus: string; urutan: number; tampil_tanda_tangan: boolean; is_active: boolean }>({ kode_jabatan: "", jabatan: "", nama_pengurus: "", urutan: 1, tampil_tanda_tangan: true, is_active: true });
   const [displayName, setDisplayName] = useState("");
   const [accountEmail, setAccountEmail] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [createEmail, setCreateEmail] = useState("");
@@ -216,12 +218,40 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   async function loadProfile() {
     if (!supabase) return;
     const [profileResult, authResult] = await Promise.all([
-      supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
+      supabase.from("profiles").select("display_name,avatar_path").eq("id", userId).maybeSingle(),
       supabase.auth.getUser(),
     ]);
     setDisplayName(profileResult.data?.display_name ?? "");
     setAccountEmail(authResult.data.user?.email ?? "");
+    const path = profileResult.data?.avatar_path ?? null;
+    setAvatarPath(path);
+    if (path) { const { data } = await supabase.storage.from("ruang23-profil").createSignedUrl(path, 3600); setAvatarUrl(data?.signedUrl ?? ""); }
+    else setAvatarUrl("");
   }
+  async function uploadAvatar(file: File) {
+    if (!supabase) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("Foto harus JPG, PNG, atau WebP."); return; }
+    if (file.size > 2 * 1024 * 1024) { setError("Ukuran foto maksimal 2 MB."); return; }
+    setBusy(true); setError(""); setMessage("");
+    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const nextPath = userId + "/" + crypto.randomUUID() + "." + extension;
+    const { error: uploadError } = await supabase.storage.from("ruang23-profil").upload(nextPath, file, { contentType: file.type, upsert: false });
+    if (uploadError) { setBusy(false); setError("Foto belum berhasil diunggah. Periksa koneksi dan hak akses."); return; }
+    const { error: updateError } = await supabase.from("profiles").update({ avatar_path: nextPath }).eq("id", userId);
+    if (updateError) { await supabase.storage.from("ruang23-profil").remove([nextPath]); setBusy(false); setError("Foto terunggah, tetapi profil belum berhasil diperbarui."); return; }
+    if (avatarPath) await supabase.storage.from("ruang23-profil").remove([avatarPath]);
+    const { data } = await supabase.storage.from("ruang23-profil").createSignedUrl(nextPath, 3600);
+    setAvatarPath(nextPath); setAvatarUrl(data?.signedUrl ?? ""); setBusy(false); setMessage("Foto profil berhasil diperbarui.");
+  }
+  async function removeAvatar() {
+    if (!supabase || !avatarPath) return;
+    setBusy(true); setError(""); setMessage("");
+    const { error } = await supabase.from("profiles").update({ avatar_path: null }).eq("id", userId);
+    if (error) { setBusy(false); setError("Foto profil belum berhasil dihapus."); return; }
+    await supabase.storage.from("ruang23-profil").remove([avatarPath]);
+    setAvatarPath(null); setAvatarUrl(""); setBusy(false); setMessage("Foto profil berhasil dihapus.");
+  }
+
   async function saveProfile() {
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
@@ -287,7 +317,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       {isSuper && <div className="settings-user-create"><h3>Hak Akses per Modul</h3><label className="settings-field"><span>Pilih akun pengurus</span><select value={permissionUserId} onChange={(e) => { setPermissionUserId(e.target.value); void loadModulePermissions(e.target.value); }}><option value="">Pilih akun…</option>{users.map((u) => <option key={u.id} value={u.id}>{u.display_name || u.id} · {u.roles.join(", ") || "Tanpa peran"}</option>)}</select></label>{permissionUserId && <><div className="settings-permission-grid">{modulePermissions.map((p) => <div className="settings-permission-row" key={p.module_key}><strong>{permissionModules.find((m) => m.key === p.module_key)?.label}</strong><div>{permissionActions.map(([key,label]) => <label key={key}><input type="checkbox" checked={p[key]} onChange={(e) => setModulePermissions((rows) => rows.map((row) => row.module_key === p.module_key ? { ...row, [key]: e.target.checked } : row))} />{label}</label>)}</div></div>)}</div><div className="settings-actions"><button className="primary-button" type="button" disabled={busy} onClick={() => void saveModulePermissions()}>{busy ? "Menyimpan…" : "Simpan Hak Akses"}</button></div><p className="small-note">Izin disimpan per akun dan modul. Penguncian akses langsung di seluruh tabel/RPC akan diselesaikan pada tahap penerapan kebijakan RLS berikutnya; jangan gunakan pengaturan ini sebagai satu-satunya kontrol keamanan sebelum tahap itu selesai.</p></>}</div>}
     </section>}
     {section === "audit" && <section className="settings-card"><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.actor_name ? " · oleh " + item.actor_name : ""}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></section>}
-    {section === "profile" && <section className="settings-card"><h3>Informasi Akun</h3><label className="settings-field"><span>Email login</span><input value={accountEmail} readOnly disabled /></label><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama lengkap pengurus" maxLength={80} /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>{busy ? "Menyimpan…" : "Simpan Profil"}</button></div><div className="settings-divider" /><h3>Keamanan Akun</h3><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 12 karakter" /></label><label className="settings-field"><span>Ulangi kata sandi baru</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ketik ulang kata sandi baru" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 12 || newPassword !== confirmPassword} onClick={() => void changePassword()}>{busy ? "Memproses…" : "Ubah Kata Sandi"}</button></div><p className="small-note">Email login ditampilkan sebagai informasi akun. Untuk keamanan, perubahan email belum disediakan. Kata sandi baru minimal 12 karakter dan harus dikonfirmasi.</p></section>}
+    {section === "profile" && <section className="settings-card"><h3>Foto Profil</h3><div className="profile-avatar-editor"><div className="profile-avatar-preview">{avatarUrl ? <img src={avatarUrl} alt="Foto profil saat ini" /> : <span>{(displayName.trim()[0] || accountEmail[0] || "P").toUpperCase()}</span>}</div><div className="profile-avatar-actions"><label className="secondary-button profile-upload-button" htmlFor="profile-avatar-file">{busy ? "Memproses…" : avatarPath ? "Ganti Foto" : "Unggah Foto"}</label><input id="profile-avatar-file" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadAvatar(file); e.currentTarget.value = ""; }} /><small>JPG, PNG, atau WebP · Maksimal 2 MB</small>{avatarPath && <button className="text-button" type="button" disabled={busy} onClick={() => void removeAvatar()}>Hapus foto</button>}</div></div><div className="settings-divider" /><h3>Informasi Akun</h3><label className="settings-field"><span>Email login</span><input value={accountEmail} readOnly disabled /></label><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama lengkap pengurus" maxLength={80} /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>{busy ? "Menyimpan…" : "Simpan Profil"}</button></div><div className="settings-divider" /><h3>Keamanan Akun</h3><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 12 karakter" /></label><label className="settings-field"><span>Ulangi kata sandi baru</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ketik ulang kata sandi baru" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 12 || newPassword !== confirmPassword} onClick={() => void changePassword()}>{busy ? "Memproses…" : "Ubah Kata Sandi"}</button></div><p className="small-note">Email login ditampilkan sebagai informasi akun. Untuk keamanan, perubahan email belum disediakan. Kata sandi baru minimal 12 karakter dan harus dikonfirmasi.</p></section>}
     {section === "appearance" && <section className="settings-card"><p>Preferensi tampilan tersedia pada halaman khusus.</p><button className="primary-button" type="button" onClick={onOpenAppearance}>Buka Pengaturan Tampilan</button></section>}
     <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
   </main>;
