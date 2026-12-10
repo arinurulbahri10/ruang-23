@@ -1,0 +1,111 @@
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+
+type Props = { displayName: string; role: string | null; onOpenModule: (module: string) => void; onSignOut: () => void };
+type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
+const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
+const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; };
+const roleLabel = (role: string | null) => ({ super_admin: "Super Admin", ketua_rt: "Ketua RT", bendahara: "Bendahara", sekretaris: "Sekretaris", admin_petugas: "Admin / Petugas" } as Record<string, string>)[role ?? ""] ?? "Pengurus";
+
+const cards = [
+  { title: "Data Keluarga", description: "Kelola kepala keluarga dan status hunian.", module: "Keluarga", icon: "01" },
+  { title: "Pembayaran", description: "Catat pembayaran dan lihat tunggakan.", module: "Pembayaran", icon: "02" },
+  { title: "Buku Kas", description: "Pantau pemasukan dan pengeluaran RT.", module: "Buku Kas", icon: "03" },
+  { title: "Laporan", description: "Rekap dan ekspor laporan keuangan.", module: "Laporan", icon: "04" },
+];
+
+export default function DashboardPage({ displayName, role, onOpenModule, onSignOut }: Props) {
+  const [summary, setSummary] = useState<Summary>(empty);
+  const [loading, setLoading] = useState(true);
+  const [showBalance, setShowBalance] = useState(false);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    if (!supabase) { setLoading(false); return; }
+    setLoading(true); setError("");
+    const start = monthStart();
+    const [families, bills, transactions, accounts] = await Promise.all([
+      supabase.from("keluarga").select("id,status_pendataan"),
+      supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar"),
+      supabase.from("v_buku_kas").select("tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start),
+      supabase.from("akun_kas").select("id").eq("is_active", true).eq("kanal", "tunai"),
+    ]);
+    const failed = families.error || bills.error || transactions.error || accounts.error;
+    if (failed) {
+      setError("Sebagian ringkasan belum dapat dimuat. Periksa koneksi atau hak akses akun.");
+      setLoading(false); return;
+    }
+    const familyRows = families.data ?? [];
+    const billRows = bills.data ?? [];
+    const txRows = transactions.data ?? [];
+    let balance: number | null = null;
+    const accountIds = (accounts.data ?? []).map((a) => a.id);
+    if (accountIds.length) {
+      const balanceResult = await supabase.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir").in("akun_kas_id", accountIds);
+      if (!balanceResult.error) balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
+    }
+    setSummary({
+      families: familyRows.length,
+      activeFamilies: familyRows.filter((row) => row.status_pendataan === "aktif").length,
+      bills: billRows.length,
+      outstanding: billRows.filter((row) => Number(row.sisa_tagihan ?? 0) > 0).length,
+      paid: billRows.reduce((sum, row) => sum + Number(row.total_dibayar ?? 0), 0),
+      income: txRows.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
+      expense: txRows.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
+      balance,
+    });
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  return (
+    <main className="dashboard-page">
+      <header className="dashboard-topbar">
+        <div className="brand"><div className="brand-mark">23</div><div><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div></div>
+        <button className="signout-button" type="button" onClick={onSignOut}>Keluar</button>
+      </header>
+
+      <section className="dashboard-welcome">
+        <div><p className="eyebrow">RUANG KERJA PENGURUS</p><h2>Selamat datang, {displayName}.</h2><p>Administrasi RT, lebih tertata.</p></div>
+        <span className="role-chip">{roleLabel(role)}</span>
+      </section>
+
+      {error && <p className="alert error" role="alert">{error}</p>}
+
+      <section className="dashboard-finance" aria-label="Ringkasan keuangan">
+        <div className="dashboard-balance">
+          <div className="dashboard-balance-head"><span>Saldo kas saat ini</span><button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}>{showBalance ? "Sembunyikan" : "Lihat saldo"} <span aria-hidden="true">{showBalance ? "◉" : "◎"}</span></button></div>
+          <strong>{loading ? "Memuat…" : summary.balance === null ? "Belum tersedia" : showBalance ? money(summary.balance) : "••••••••"}</strong>
+          <small>Kas RT · Tunai</small>
+        </div>
+        <div className="dashboard-month">
+          <div><span>Pemasukan bulan ini</span><strong>{loading ? "—" : money(summary.income)}</strong></div>
+          <div><span>Pengeluaran bulan ini</span><strong>{loading ? "—" : money(summary.expense)}</strong></div>
+        </div>
+      </section>
+
+      <section className="dashboard-quick">
+        <div className="dashboard-section-title"><div><p className="eyebrow">RINGKASAN</p><h2>Ikhtisar RT</h2></div><button type="button" className="refresh-button" onClick={() => void load()} disabled={loading}>↻ Perbarui</button></div>
+        <div className="dashboard-metrics">
+          <div><span>Data keluarga</span><strong>{loading ? "—" : summary.families}</strong><small>{summary.activeFamilies} keluarga aktif</small></div>
+          <div><span>Total tagihan</span><strong>{loading ? "—" : summary.bills}</strong><small>{summary.outstanding} masih memiliki sisa</small></div>
+          <div><span>Pembayaran tercatat</span><strong>{loading ? "—" : money(summary.paid)}</strong><small>Akumulasi pembayaran</small></div>
+        </div>
+      </section>
+
+      <section className="dashboard-modules">
+        <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Kelola RUANG 23</h2></div></div>
+        <div className="dashboard-module-grid">
+          {cards.map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span>{card.icon}</span><div><strong>{card.title}</strong><small>{card.description}</small></div><b aria-hidden="true">↗</b></button>)}
+        </div>
+        <div className="dashboard-secondary-nav">
+          <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>
+          <button type="button" onClick={() => onOpenModule("Arsip")}>Arsip <span>Dokumen dan undangan RT</span></button>
+        </div>
+      </section>
+      <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
+    </main>
+  );
+}
