@@ -109,8 +109,17 @@ export default function App() {
       });
     };
 
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadProfile();
+    };
     void loadProfile();
-    return () => { alive = false; };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      alive = false;
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, [session]);
 
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
