@@ -161,7 +161,7 @@ export default function App() {
   if (activeModule === "Keluarga" || activeModule === "Iuran" || activeModule === "Pembayaran") {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
     if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
-    return <main className="app-shell">{activeModule === "Keluarga" ? <KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : {activeModule === "Iuran" ? <IuranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : <PembayaranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />}}</main>;
+    return <main className="app-shell">{activeModule === "Keluarga" ? <KeluargaPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : <PembayaranPage role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />}</main>;
   }
 
   return (
