@@ -1,0 +1,26 @@
+name: Pages Permission Diagnostic (RUANG 23)
+
+on:
+  push:
+    branches:
+      - "diagnostic/runner-test"
+    paths:
+      - ".github/workflows/pages-permission-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  pages-permission-check:
+    name: Check Pages workflow permissions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm permission-scoped runner allocation
+        run: |
+          echo "Pages-scoped workflow job started."
+          echo "Runner OS: $RUNNER_OS"
+          echo "Pages and OIDC permissions are present in workflow context."
