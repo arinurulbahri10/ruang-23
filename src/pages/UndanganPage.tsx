@@ -9,20 +9,36 @@ const dateLabel=(v:string)=>v?new Intl.DateTimeFormat("id-ID",{day:"numeric",mon
 const slug=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55)||"undangan";
 const safe=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7E]/g," ").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
 function makePdf(lines:string[]){
- const commands=["BT","/F1 11 Tf","50 790 Td","15 TL"];
- lines.forEach((line,i)=>{if(i)commands.push("T*");commands.push("("+safe(line)+") Tj");});
- commands.push("ET");
- const stream=commands.join("\n");
- const objects=[
+ const prepared=lines.flatMap((line)=>line===""?[""]:wrap(line,88)).slice(0,180);
+ const pages:string[][]=[];
+ for(let i=0;i<prepared.length;i+=43)pages.push(prepared.slice(i,i+43));
+ if(!pages.length)pages.push([]);
+ const objects:string[]=[
   "<< /Type /Catalog /Pages 2 0 R >>",
-  "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-  "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+  "<< /Type /Pages /Kids ["+pages.map((_,i)=>(6+i*2)+" 0 R").join(" ")+"] /Count "+pages.length+" >>",
   "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-  "<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream"
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>"
  ];
- let pdf="%PDF-1.4\n", offsets=[0];
+ pages.forEach((page,i)=>{
+  const pageId=6+i*2, streamId=pageId+1;
+  const commands:string[]=["q","0.09 0.16 0.33 rg","50 790 495 2 re f","Q","BT","/F2 10 Tf","50 810 Td","(RUKUN TETANGGA 02 / RUKUN WARGA 03) Tj","ET","BT","/F2 17 Tf","50 765 Td","(RUANG 23) Tj","ET","BT","/F2 13 Tf","50 735 Td","(SURAT UNDANGAN) Tj","ET","0.09 0.16 0.33 RG","1 w","50 720 m","545 720 l","S"];
+  let y=690;
+  page.forEach((line,j)=>{
+   if(line===""){y-=10;return;}
+   const font=(line==="SURAT UNDANGAN"||line.startsWith("Acara")||line.startsWith("Hari/Tanggal")||line.startsWith("Waktu")||line.startsWith("Tempat"))?"/F2":"/F1";
+   commands.push("BT",font+" 10 Tf","50 "+y+" Td","("+safe(line)+") Tj","ET");
+   y-=15;
+  });
+  commands.push("BT","/F3 8 Tf","50 32 Td","(Administrasi dan Keuangan RT 02 / RW 03) Tj","ET");
+  const stream=commands.join("\n");
+  objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+streamId+" 0 R >>");
+  objects.push("<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+ });
+ let pdf="%PDF-1.4\n",offsets=[0];
  objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+obj+"\nendobj\n";});
- const xref=pdf.length;pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+ const xref=pdf.length;
+ pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
  offsets.slice(1).forEach(n=>{pdf+=String(n).padStart(10,"0")+" 00000 n \n";});
  pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
  return new Blob([new TextEncoder().encode(pdf)],{type:"application/pdf"});
