@@ -178,14 +178,3 @@ function Brand() {
 function Footer() {
   return <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>;
 }
-
-function roleLabel(role: string) {
-  const labels: Record<string, string> = {
-    super_admin: "Super Admin",
-    ketua_rt: "Ketua RT",
-    bendahara: "Bendahara",
-    sekretaris: "Sekretaris",
-    admin_petugas: "Admin / Petugas",
-  };
-  return labels[role] ?? role;
-}
