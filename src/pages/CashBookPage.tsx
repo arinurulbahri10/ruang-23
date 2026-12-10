@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Plus, RefreshCw, Search, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
@@ -45,7 +46,6 @@ export default function CashBookPage(){
 
  useEffect(()=>{void load()},[])
  const visibleEntries=useMemo(()=>entries.filter(row=>(row.deskripsi+' '+(row.kategori??'')+' '+row.kantong_dana).toLocaleLowerCase('id-ID').includes(search.toLocaleLowerCase('id-ID'))),[entries,search])
- const account=accounts.find(row=>row.id===form.akun_kas_id)
  const categoriesForDirection=categories.filter(row=>row.arah===form.arah)
  const sourceAccount=accounts.find(row=>row.id===form.akun_asal)
  const destinationAccounts=accounts.filter(row=>row.kantong_dana_id===sourceAccount?.kantong_dana_id&&row.id!==form.akun_asal)
@@ -58,7 +58,7 @@ export default function CashBookPage(){
   setForm({...form,akun_kas_id:accounts[0]?.id??'',akun_asal:accounts[0]?.id??'',akun_tujuan:'',kategori_kas_id:'',nominal:'',deskripsi:''})
  }
 
- async function submit(event:React.FormEvent<HTMLFormElement>){
+ async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault()
   if(!supabase)return
   setSaving(true);setError('');setNotice('')
