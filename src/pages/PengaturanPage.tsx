@@ -99,7 +99,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       supabase.from("user_roles").select("user_id,role"),
     ]);
     if (p.error || r.error) { setError("Daftar pengguna hanya dapat dibaca oleh akun yang berwenang."); return; }
-    const roleMap = new Map<string, string[]>();
+    const roleMap = new Map<string, AppRole[]>();
     (r.data ?? []).forEach((x) => roleMap.set(x.user_id, [...(roleMap.get(x.user_id) ?? []), x.role]));
     setUsers((p.data ?? []).map((x) => ({ ...x, roles: roleMap.get(x.id) ?? [] })));
   }
