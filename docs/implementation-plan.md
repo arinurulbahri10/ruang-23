@@ -27,11 +27,16 @@
 - [x] Commit generated npm lockfile and switch routine CI to reproducible npm ci.
 
 ## Stage 3 — Database and authorization
-- [ ] Create versioned SQL migration(s) only after Stage 1 review.
-- [ ] Enable RLS on every exposed table.
-- [ ] Implement role-aware policies and audit logging.
-- [ ] Add safe views/RPCs only where needed.
-- [ ] Verify with SQL queries and Supabase issue/advisor checks.
+- [x] Apply initial schema to the dedicated RUANG-23 project (23 public tables; all 23 with RLS).
+- [x] Apply explicit authenticated grants with no anonymous table access.
+- [x] Add security-invoker financial views and role-aware RLS policies.
+- [x] Add transactional billing/payment/cash/transfer/period RPCs.
+- [x] Add audit triggers for role, household, settings, and document changes.
+- [x] Add opening-balance maker-checker and financial reversal approval RPCs.
+- [x] Add database guards against insufficient cash and concurrent outflows.
+- [x] Verify Supabase security, performance, and health checks at warning severity (all complete; no findings).
+- [ ] Reconcile every applied database migration into the repository migration directory; do not treat the current Git migration folder as a complete schema source yet.
+- [ ] Run authenticated end-to-end financial tests using dedicated test users before production data.
 
 ## Stage 4 — Functional modules
 - [ ] Household data.
