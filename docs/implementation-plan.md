@@ -10,17 +10,17 @@
 
 ## Stage 1 — Product and data design
 - [x] Record product identity, scope, privacy, dues, cash pockets, and technical guardrails.
-- [ ] Complete entity relationship model and data dictionary.
-- [ ] Complete role-permission matrix.
+- [x] Draft entity relationship model and data dictionary (review gate remains).
+- [x] Draft role-permission matrix (review gate remains).
 - [ ] Define financial invariants, transaction correction/reversal rules, and audit events.
 - [ ] Review schema and RLS policy design before any production DDL.
 
 ## Stage 2 — Application foundation
-- [ ] Create React + TypeScript + Vite app shell.
-- [ ] Establish responsive navigation and visual tokens.
-- [ ] Add Supabase client using Vite environment variables and publishable key only.
+- [x] Create React + TypeScript + Vite app shell.
+- [x] Establish responsive navigation and visual tokens.
+- [x] Add Supabase client using Vite environment variables and publishable key only.
 - [ ] Add login/session handling; disable public registration.
-- [ ] Add lint, typecheck, and build checks.
+- [x] Add initial CI typecheck/build workflow (first run still needs verification).
 
 ## Stage 3 — Database and authorization
 - [ ] Create versioned SQL migration(s) only after Stage 1 review.
