@@ -50,7 +50,7 @@ export function useModulePermission(moduleKey: string, userId: string, isSuperAd
 
     setLoading(true);
     setPermission(denied);
-    supabase
+    (supabase as any)
       .from("user_module_permissions")
       .select("can_view,can_add,can_edit,can_delete,can_correct,can_approve,can_export")
       .eq("user_id", userId)
