@@ -18,16 +18,21 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
  const load=useCallback(async()=>{
   if(!supabase){setLoading(false);return;}
   setLoading(true);setError("");
-  const [y,m]=month.split("-").map(Number);
-  const next=m===12?(y+1)+"-01-01":y+"-"+String(m+1).padStart(2,"0")+"-01";
-  const [tx,config,management]=await Promise.all([
-   supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,nama_pencatat,created_at").gte("tanggal_transaksi",month+"-01").lt("tanggal_transaksi",next).order("tanggal_transaksi",{ascending:true}).order("created_at",{ascending:true}).limit(2000),
-   supabase.from("pengaturan_rt").select("nama_portal,tagline,rt,rw,kelurahan,kecamatan,kabupaten,provinsi,alamat_surat").eq("singleton",true).maybeSingle(),
-   supabase.from("susunan_pengurus_rt").select("jabatan,nama_pengurus,urutan,is_active,tampil_tanda_tangan").eq("is_active",true).order("urutan",{ascending:true})
-  ]);
-  if(tx.error){setError("Data transaksi laporan belum dapat dimuat. Periksa koneksi dan hak akses.");setRows([]);}else setRows((tx.data??[]) as Transaction[]);
-  if(config.error||management.error)setError("Transaksi dimuat, tetapi sebagian identitas atau susunan pengurus belum dapat dibaca.");
-  setSetting((config.data??null) as Setting|null);setOfficers((management.data??[]) as Officer[]);setLoading(false);
+  try {
+   const [y,m]=month.split("-").map(Number);
+   const next=m===12?(y+1)+"-01-01":y+"-"+String(m+1).padStart(2,"0")+"-01";
+   const [tx,config,management]=await Promise.all([
+    supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,nama_pencatat,created_at").gte("tanggal_transaksi",month+"-01").lt("tanggal_transaksi",next).order("tanggal_transaksi",{ascending:true}).order("created_at",{ascending:true}).limit(2000),
+    supabase.from("pengaturan_rt").select("nama_portal,tagline,rt,rw,kelurahan,kecamatan,kabupaten,provinsi,alamat_surat").eq("singleton",true).maybeSingle(),
+    supabase.from("susunan_pengurus_rt").select("jabatan,nama_pengurus,urutan,is_active,tampil_tanda_tangan").eq("is_active",true).order("urutan",{ascending:true})
+   ]);
+   if(tx.error){setError("Data transaksi laporan belum dapat dimuat. Periksa koneksi dan hak akses.");setRows([]);}else setRows((tx.data??[]) as Transaction[]);
+   if(config.error||management.error)setError("Transaksi dimuat, tetapi sebagian identitas atau susunan pengurus belum dapat dibaca.");
+   setSetting((config.data??null) as Setting|null);setOfficers((management.data??[]) as Officer[]);
+  } catch {
+   setRows([]);setSetting(null);setOfficers([]);
+   setError("Koneksi terputus saat memuat laporan. Silakan coba lagi.");
+  } finally { setLoading(false); }
  },[month]);
  useEffect(()=>{void load();},[load]);
  const income=useMemo(()=>rows.filter(x=>x.arah==="income").reduce((s,x)=>s+Number(x.nominal),0),[rows]);
