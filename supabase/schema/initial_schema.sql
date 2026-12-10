@@ -346,6 +346,7 @@ create table public.arsip_dokumen (
   metadata jsonb not null default '{}'::jsonb,
   status public.document_status not null default 'published',
   created_by uuid references public.profiles(id) on delete set null,
+  updated_by uuid references public.profiles(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
