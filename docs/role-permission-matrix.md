@@ -43,8 +43,8 @@ Status: proposed policy design; not yet implemented in Supabase.
 9. Do not authorize from `raw_user_meta_data` / user-editable `user_metadata`. Use protected role tables or trusted app metadata.
 10. Public `anon` role receives no access to staff data.
 
-## Items requiring finalization before SQL
-- Whether Ketua RT approval is mandatory for period publication, payment reversal and opening-balance changes.
-- Whether admin_petugas can create dues drafts or only record payments and household updates.
-- Whether sekretaris can view full household contact details or only limited fields.
-- Whether super_admin is also allowed to perform financial operations by default (recommended: yes, with audit).
+## Workflow decisions captured for schema design
+- Ketua RT has oversight and visibility; routine period creation, recipient selection, publication, and period closure are delegated to Bendahara and authorized admin/petugas, with audit logging.
+- Sekretaris receives only the household and document fields required for administration; financial operations remain restricted.
+- super_admin can perform all operations, with audit logging.
+- Payment reversal and opening-balance changes require a reason and an audit trail; Ketua RT oversight/approval should be represented explicitly if the final operating procedure requires it.
