@@ -83,10 +83,13 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   async function saveSettings() {
     if (!supabase || !settings || !isSuper || !canEditSettings) return;
     setBusy(true); setError(""); setMessage("");
-    const { error } = await supabase.from("pengaturan_rt").update({ ...settings, updated_by: userId, updated_at: new Date().toISOString() }).eq("singleton", true);
-    setBusy(false);
-    if (error) setError("Perubahan belum tersimpan. Pastikan akun memiliki hak Super Admin.");
-    else setMessage("Pengaturan RT berhasil disimpan.");
+    try {
+      const { error } = await supabase.from("pengaturan_rt").update({ ...settings, updated_by: userId, updated_at: new Date().toISOString() }).eq("singleton", true);
+      if (error) setError("Perubahan belum tersimpan. Pastikan akun memiliki hak Super Admin.");
+      else setMessage("Pengaturan RT berhasil disimpan.");
+    } catch {
+      setError("Koneksi terputus. Perubahan Pengaturan RT belum dapat dipastikan tersimpan; muat ulang sebelum mencoba lagi.");
+    } finally { setBusy(false); }
   }
   async function loadOfficers() {
     if (!supabase) { setError("Koneksi database belum tersedia."); return; }
@@ -118,14 +121,17 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       is_active: officerDraft.is_active,
       updated_by: userId,
     };
-    const result = officerDraft.id
-      ? await supabase.from("susunan_pengurus_rt").update(payload).eq("id", officerDraft.id)
-      : await supabase.from("susunan_pengurus_rt").insert({ ...payload, created_by: userId });
-    setBusy(false);
-    if (result.error) { setError("Data pengurus belum tersimpan. Periksa kembali hak akses dan isian."); return; }
-    setMessage("Susunan pengurus berhasil disimpan.");
-    resetOfficerDraft();
-    await loadOfficers();
+    try {
+      const result = officerDraft.id
+        ? await supabase.from("susunan_pengurus_rt").update(payload).eq("id", officerDraft.id)
+        : await supabase.from("susunan_pengurus_rt").insert({ ...payload, created_by: userId });
+      if (result.error) { setError("Data pengurus belum tersimpan. Periksa kembali hak akses dan isian."); return; }
+      setMessage("Susunan pengurus berhasil disimpan.");
+      resetOfficerDraft();
+      await loadOfficers();
+    } catch {
+      setError("Koneksi terputus. Perubahan susunan pengurus belum dapat dipastikan tersimpan.");
+    } finally { setBusy(false); }
   }
   async function loadAudit() {
     if (!supabase) return;
@@ -166,13 +172,16 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   async function saveModulePermissions() {
     if (!supabase || !isSuper || !permissionUserId) return;
     setBusy(true); setError(""); setMessage("");
-    const payload = modulePermissions.map((p) => ({ ...p, can_view: p.can_view || p.can_add || p.can_edit || p.can_delete || p.can_correct || p.can_approve || p.can_export, user_id: permissionUserId, updated_by: userId, updated_at: new Date().toISOString() }));
-    const db = supabase as any;
-    const { error } = await db.from("user_module_permissions").upsert(payload, { onConflict: "user_id,module_key" });
-    setBusy(false);
-    if (error) { setError("Izin modul belum tersimpan. Periksa kebijakan akses database."); return; }
-    setModulePermissions(payload.map(({ user_id, updated_by, updated_at, ...permission }) => permission));
-    setMessage("Pengaturan izin modul berhasil disimpan.");
+    try {
+      const payload = modulePermissions.map((p) => ({ ...p, can_view: p.can_view || p.can_add || p.can_edit || p.can_delete || p.can_correct || p.can_approve || p.can_export, user_id: permissionUserId, updated_by: userId, updated_at: new Date().toISOString() }));
+      const db = supabase as any;
+      const { error } = await db.from("user_module_permissions").upsert(payload, { onConflict: "user_id,module_key" });
+      if (error) { setError("Izin modul belum tersimpan. Periksa kebijakan akses database."); return; }
+      setModulePermissions(payload.map(({ user_id, updated_by, updated_at, ...permission }) => permission));
+      setMessage("Pengaturan izin modul berhasil disimpan.");
+    } catch {
+      setError("Koneksi terputus. Izin modul belum dapat dipastikan tersimpan; muat ulang sebelum mencoba lagi.");
+    } finally { setBusy(false); }
   }
   async function loadUsers() {
     if (!supabase || !isSuper) return;
@@ -314,10 +323,13 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   async function saveProfile() {
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
-    const { error } = await supabase.from("profiles").update({ display_name: displayName.trim() }).eq("id", userId);
-    setBusy(false);
-    if (error) setError("Nama profil belum berhasil diperbarui.");
-    else setMessage("Profil berhasil diperbarui.");
+    try {
+      const { error } = await supabase.from("profiles").update({ display_name: displayName.trim() }).eq("id", userId);
+      if (error) setError("Nama profil belum berhasil diperbarui.");
+      else setMessage("Profil berhasil diperbarui.");
+    } catch {
+      setError("Koneksi terputus. Nama profil belum dapat dipastikan tersimpan.");
+    } finally { setBusy(false); }
   }
   async function changePassword() {
     if (!supabase || newPassword.length < 12) { setError("Kata sandi baru minimal 12 karakter."); return; }
