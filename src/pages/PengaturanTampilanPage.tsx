@@ -10,6 +10,18 @@ type Props = { userId: string; onBack: () => void; onSignOut: () => void };
 const defaults: Preferences = { theme: "light", textSize: "normal", accent: "blue" };
 const storageKey = (userId: string) => `ruang23:appearance:${userId}`;
 
+function parsePreferences(raw: string | null): Preferences {
+  if (!raw) return defaults;
+  try {
+    const value = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      theme: value.theme === "dark" || value.theme === "system" || value.theme === "light" ? value.theme : defaults.theme,
+      textSize: value.textSize === "small" || value.textSize === "large" || value.textSize === "normal" ? value.textSize : defaults.textSize,
+      accent: value.accent === "navy" || value.accent === "sky" || value.accent === "blue" ? value.accent : defaults.accent,
+    };
+  } catch { return defaults; }
+}
+
 function applyPreferences(value: Preferences) {
   const root = document.documentElement;
   root.dataset.theme = value.theme === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : value.theme;
@@ -19,10 +31,8 @@ function applyPreferences(value: Preferences) {
 
 export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Props) {
   const [preferences, setPreferences] = useState<Preferences>(() => {
-    try {
-      const saved = localStorage.getItem(storageKey(userId));
-      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
-    } catch { return defaults; }
+    try { return parsePreferences(localStorage.getItem(storageKey(userId))); }
+    catch { return defaults; }
   });
   const [saved, setSaved] = useState(false);
 
@@ -44,16 +54,24 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
   }
 
   function save() {
-    localStorage.setItem(storageKey(userId), JSON.stringify(preferences));
-    applyPreferences(preferences);
-    setSaved(true);
+    try {
+      localStorage.setItem(storageKey(userId), JSON.stringify(preferences));
+      applyPreferences(preferences);
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
   }
 
   function reset() {
     setPreferences(defaults);
-    localStorage.setItem(storageKey(userId), JSON.stringify(defaults));
     applyPreferences(defaults);
-    setSaved(true);
+    try {
+      localStorage.setItem(storageKey(userId), JSON.stringify(defaults));
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
   }
 
   return (
