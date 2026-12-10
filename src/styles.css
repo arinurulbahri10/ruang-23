@@ -102,3 +102,14 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .module-action { width: 100%; text-align: left; cursor: pointer; font: inherit; }
 .module-action:hover { border-color: #93c5fd; box-shadow: 0 5px 18px rgb(37 99 235 / 7%); }
 .module-action:focus-visible, .primary-button:focus-visible, .back-button:focus-visible, .text-button:focus-visible { outline: 3px solid rgb(37 99 235 / 28%); outline-offset: 2px; }
+
+.family-page-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.family-page-actions .back-button { margin-bottom: 0; }
+.family-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 520px) {
+  .family-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .family-toolbar { align-items: stretch; flex-direction: column; }
+  .family-toolbar .primary-button { width: 100%; }
+  .form-grid { grid-template-columns: 1fr; }
+  .full-field { grid-column: auto; }
+}
