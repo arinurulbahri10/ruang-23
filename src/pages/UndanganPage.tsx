@@ -24,7 +24,7 @@ function makePdf(lines:string[]){
   const pageId=6+i*2, streamId=pageId+1;
   const commands:string[]=["q","0.09 0.16 0.33 rg","50 790 495 2 re f","Q","BT","/F2 10 Tf","50 810 Td","(RUKUN TETANGGA 02 / RUKUN WARGA 03) Tj","ET","BT","/F2 17 Tf","50 765 Td","(RUANG 23) Tj","ET","BT","/F2 13 Tf","50 735 Td","(SURAT UNDANGAN) Tj","ET","0.09 0.16 0.33 RG","1 w","50 720 m","545 720 l","S"];
   let y=690;
-  page.forEach((line,j)=>{
+  page.forEach((line)=>{
    if(line===""){y-=10;return;}
    const font=(line==="SURAT UNDANGAN"||line.startsWith("Acara")||line.startsWith("Hari/Tanggal")||line.startsWith("Waktu")||line.startsWith("Tempat"))?"/F2":"/F1";
    commands.push("BT",font+" 10 Tf","50 "+y+" Td","("+safe(line)+") Tj","ET");
