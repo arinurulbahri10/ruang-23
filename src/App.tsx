@@ -35,8 +35,15 @@ export default function App() {
     let alive = true;
     supabase.auth.getSession().then(({ data, error: sessionError }) => {
       if (!alive) return;
-      if (sessionError) setError("Sesi tidak dapat diperiksa. Silakan muat ulang halaman.");
-      setSession(data.session);
+      if (sessionError) {
+        setError("Sesi tidak dapat diperiksa. Silakan masuk kembali.");
+        setSession(null);
+      } else setSession(data.session);
+      setLoading(false);
+    }).catch(() => {
+      if (!alive) return;
+      setSession(null);
+      setError("Koneksi autentikasi gagal diperiksa. Periksa jaringan lalu muat ulang halaman.");
       setLoading(false);
     });
 
@@ -91,26 +98,32 @@ export default function App() {
 
     let alive = true;
     const loadProfile = async () => {
-      const [profileResult, roleResult] = await Promise.all([
-        client.from("profiles").select("display_name,is_active,avatar_path").eq("id", session.user.id).maybeSingle(),
-        client.from("user_roles").select("role").eq("user_id", session.user.id),
-      ]);
+      try {
+        const [profileResult, roleResult] = await Promise.all([
+          client.from("profiles").select("display_name,is_active,avatar_path").eq("id", session.user.id).maybeSingle(),
+          client.from("user_roles").select("role").eq("user_id", session.user.id),
+        ]);
 
-      if (!alive) return;
-      if (profileResult.error || roleResult.error || !profileResult.data) {
-        setError("Profil atau peran akun belum dapat dibaca. Hubungi Super Admin untuk pemeriksaan akses.");
+        if (!alive) return;
+        if (profileResult.error || roleResult.error || !profileResult.data) {
+          setError("Profil atau peran akun belum dapat dibaca. Hubungi Super Admin untuk pemeriksaan akses.");
+          setProfile({ display_name: session.user.email ?? "Pengurus", role: null, is_active: false, avatar_url: null });
+          return;
+        }
+        const avatarPath = profileResult.data.avatar_path;
+        const avatarResult = avatarPath ? await client.storage.from("ruang23-profil").createSignedUrl(avatarPath, 3600) : null;
+        if (!alive) return;
+        setProfile({
+          display_name: profileResult.data.display_name ?? session.user.email ?? "Pengurus",
+          avatar_url: avatarResult?.data?.signedUrl ?? null,
+          role: ([ "super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas" ] as const).find((candidate) => (roleResult.data ?? []).some((item) => item.role === candidate)) ?? null,
+          is_active: profileResult.data.is_active,
+        });
+      } catch {
+        if (!alive) return;
+        setError("Koneksi gagal saat memeriksa profil dan peran akun. Akses dibatasi sampai pemeriksaan berhasil.");
         setProfile({ display_name: session.user.email ?? "Pengurus", role: null, is_active: false, avatar_url: null });
-        return;
       }
-      const avatarPath = profileResult.data.avatar_path;
-      const avatarResult = avatarPath ? await client.storage.from("ruang23-profil").createSignedUrl(avatarPath, 3600) : null;
-      if (!alive) return;
-      setProfile({
-        display_name: profileResult.data.display_name ?? session.user.email ?? "Pengurus",
-        avatar_url: avatarResult?.data?.signedUrl ?? null,
-        role: ([ "super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas" ] as const).find((candidate) => (roleResult.data ?? []).some((item) => item.role === candidate)) ?? null,
-        is_active: profileResult.data.is_active,
-      });
     };
 
     const refreshWhenVisible = () => {
@@ -132,23 +145,32 @@ export default function App() {
     setSubmitting(true);
     setError("");
     setNotice("");
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setSubmitting(false);
-    if (signInError) {
-      setError("Email atau kata sandi tidak sesuai, atau akun belum diaktifkan.");
-      return;
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (signInError) {
+        setError("Email atau kata sandi tidak sesuai, atau akun belum diaktifkan.");
+        return;
+      }
+      setPassword("");
+      setNotice("Berhasil masuk. Memuat ruang kerja…");
+    } catch {
+      setError("Login gagal karena koneksi atau layanan autentikasi bermasalah. Silakan coba kembali.");
+    } finally {
+      setSubmitting(false);
     }
-    setPassword("");
-    setNotice("Berhasil masuk. Memuat ruang kerja…");
   }
 
   async function handleSignOut() {
     if (!supabase) return;
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) setError("Keluar belum berhasil. Silakan coba kembali.");
-    else {
-      setProfile(null);
-      setNotice("Anda sudah keluar dengan aman.");
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) setError("Keluar belum berhasil. Silakan coba kembali.");
+      else {
+        setProfile(null);
+        setNotice("Anda sudah keluar dengan aman.");
+      }
+    } catch {
+      setError("Koneksi gagal saat keluar. Periksa jaringan lalu coba kembali.");
     }
   }
 
