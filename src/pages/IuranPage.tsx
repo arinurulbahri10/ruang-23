@@ -15,7 +15,8 @@ const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "curren
 const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
 const statusLabel: Record<Period["status"], string> = { draft: "Draf", published: "Terbit", closed: "Ditutup", cancelled: "Dibatalkan" };
 
-export default function IuranPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {\n  const { can_view: canView, can_add: canAdd, can_edit: canEdit, can_delete: canDelete, can_approve: canApprove, permissionLoading } = useModulePermission("iuran", userId, role === "super_admin");
+export default function IuranPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
+  const { can_view: canView, can_add: canAdd, can_edit: canEdit, can_delete: canDelete, can_approve: canApprove, permissionLoading } = useModulePermission("iuran", userId, role === "super_admin");
   const [types, setTypes] = useState<DuesType[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [households, setHouseholds] = useState<Household[]>([]);
