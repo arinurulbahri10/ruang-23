@@ -9,6 +9,8 @@ type Props = { children: ReactNode }
 export default function SessionGate({ children }: Props) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [authorized, setAuthorized] = useState(false)
+  const [checkingRole, setCheckingRole] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -20,7 +22,7 @@ export default function SessionGate({ children }: Props) {
       return
     }
 
-    supabase.auth.getSession().then(({ data }) => {
+    void supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoading(false)
     })
@@ -32,6 +34,29 @@ export default function SessionGate({ children }: Props) {
 
     return () => listener.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    let active = true
+    if (!session || !supabase) {
+      setAuthorized(false)
+      setCheckingRole(false)
+      return
+    }
+
+    setCheckingRole(true)
+    void (async () => {
+      const [{ data: profile }, { data: roleRows }] = await Promise.all([
+        supabase.from('profiles').select('is_active').eq('id', session.user.id).maybeSingle(),
+        supabase.from('user_roles').select('role').eq('user_id', session.user.id),
+      ])
+      if (!active) return
+      const allowedRoles = ['super_admin', 'ketua_rt', 'bendahara', 'sekretaris', 'admin_petugas']
+      setAuthorized(Boolean(profile?.is_active && roleRows?.some(row => allowedRoles.includes(row.role))))
+      setCheckingRole(false)
+    })()
+
+    return () => { active = false }
+  }, [session])
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -59,8 +84,26 @@ export default function SessionGate({ children }: Props) {
     </main>
   }
 
-  if (!session) {
+  if (session && checkingRole) {
+    return <main className="auth-screen"><div className="auth-card"><span className="brand-mark">23</span><p>Memeriksa hak akses pengurus…</p></div></main>
+  }
+
+  if (session && authorized) return <>{children}</>
+
+  if (session && !authorized) {
     return <main className="auth-screen">
+      <section className="auth-card">
+        <span className="brand-mark">23</span>
+        <p className="auth-eyebrow">AKSES TERBATAS</p>
+        <h1>Akun belum memiliki akses</h1>
+        <p className="auth-description">Akun berhasil masuk, tetapi belum terdaftar sebagai pengurus aktif RUANG 23. Hubungi super admin untuk aktivasi peran.</p>
+        <button className="auth-submit" onClick={() => void supabase.auth.signOut()}>Keluar</button>
+      </section>
+    </main>
+  }
+
+  return (
+    <main className="auth-screen">
       <section className="auth-card">
         <span className="brand-mark">23</span>
         <p className="auth-eyebrow">RT 02 · RW 03</p>
@@ -78,7 +121,5 @@ export default function SessionGate({ children }: Props) {
       </section>
       <p className="auth-footer">RUANG 23 <span>·</span> Administrasi & Keuangan RT</p>
     </main>
-  }
-
-  return <>{children}</>
+  )
 }
