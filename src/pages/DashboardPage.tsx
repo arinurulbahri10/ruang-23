@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
-type Props = { displayName: string; role: string | null; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
+type Props = { displayName: string; avatarUrl?: string | null; role: string | null; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
@@ -15,7 +15,7 @@ const cards = [
   { title: "Laporan", description: "Rekap dan ekspor laporan keuangan.", module: "Laporan", icon: "04" },
 ];
 
-export default function DashboardPage({ displayName, role, notice, onOpenModule, onSignOut }: Props) {
+export default function DashboardPage({ displayName, avatarUrl, role, notice, onOpenModule, onSignOut }: Props) {
   const [summary, setSummary] = useState<Summary>(empty);
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
@@ -68,7 +68,7 @@ export default function DashboardPage({ displayName, role, notice, onOpenModule,
       </header>
 
       <section className="dashboard-welcome">
-        <div><p className="eyebrow">RUANG KERJA PENGURUS</p><h2>Selamat datang, {displayName}.</h2><p>Administrasi RT, lebih tertata.</p></div>
+        <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow">RUANG KERJA PENGURUS</p><h2>Selamat datang, {displayName}.</h2><p>Administrasi RT, lebih tertata.</p></div></div>
         <span className="role-chip">{roleLabel(role)}</span>
       </section>
 
