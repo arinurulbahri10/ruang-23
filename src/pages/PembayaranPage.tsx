@@ -4,8 +4,8 @@ import { useModulePermission } from "../hooks/useModulePermission";
 
 type BillSummary = { tagihan_iuran_id: string; periode_iuran_id: string; keluarga_id: string; nominal_awal: number; total_dibayar: number; sisa_tagihan: number; jatuh_tempo: string; status_tagihan: string };
 type Family = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number };
-type Period = { id: string; nama_periode: string; jenis_iuran: { nama: string } | null };
-type Account = { id: string; nama_tampilan: string };
+type Period = { id: string; nama_periode: string; jenis_iuran: { nama: string; kantong_dana_id: string | null } | null };
+type Account = { id: string; nama_tampilan: string; kantong_dana_id: string };
 type Payment = { id: string; nomor_kwitansi: string; tanggal_bayar: string; nominal: number; catatan: string | null };
 const canRecordRole = (role: string | null) => ["super_admin", "ketua_rt", "bendahara"].includes(role ?? "");
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
@@ -36,8 +36,8 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
     const [billResult, familyResult, periodResult, accountResult, paymentResult] = await Promise.all([
       supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,periode_iuran_id,keluarga_id,nominal_awal,total_dibayar,sisa_tagihan,jatuh_tempo,status_tagihan").gt("sisa_tagihan", 0),
       supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah"),
-      supabase.from("periode_iuran").select("id,nama_periode,jenis_iuran(nama)"),
-      supabase.from("akun_kas").select("id,nama_tampilan").eq("is_active", true).eq("kanal", "tunai"),
+      supabase.from("periode_iuran").select("id,nama_periode,jenis_iuran(nama,kantong_dana_id)"),
+      supabase.from("akun_kas").select("id,nama_tampilan,kantong_dana_id").eq("is_active", true).eq("kanal", "tunai"),
       supabase.from("pembayaran_iuran").select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan").eq("status", "posted").order("created_at", { ascending: false }).limit(10),
     ]);
     const failed = billResult.error || familyResult.error || periodResult.error || accountResult.error || paymentResult.error;
@@ -58,6 +58,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
   const selected = bills.find((item) => item.tagihan_iuran_id === selectedBill) ?? null;
   const selectedFamily = selected ? familyMap.get(selected.keluarga_id) : null;
   const selectedPeriod = selected ? periodMap.get(selected.periode_iuran_id) : null;
+  const selectedAccount = accounts.find((account) => account.kantong_dana_id === selectedPeriod?.jenis_iuran?.kantong_dana_id) ?? null;
   const filteredBills = bills.filter((bill) => {
     const family = familyMap.get(bill.keluarga_id);
     const period = periodMap.get(bill.periode_iuran_id);
@@ -73,12 +74,12 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
       setError("Nominal harus berupa angka positif dan tidak melebihi sisa tagihan.");
       return;
     }
-    if (accounts.length === 0) { setError("Akun kas tunai aktif belum tersedia. Hubungi Super Admin."); return; }
+    if (!selectedAccount) { setError("Rekening tunai untuk kantong dana jenis iuran ini belum aktif. Periksa pengaturan kantong dana."); return; }
     setSaving(true); setError(""); setNotice("");
     const { data, error: rpcError } = await supabase.rpc("catat_pembayaran_iuran", {
       p_tanggal_bayar: paymentDate,
       p_metode: "tunai",
-      p_akun_kas_id: accounts[0].id,
+      p_akun_kas_id: selectedAccount.id,
       p_nominal: nominal,
       p_alokasi: [{ tagihan_iuran_id: selected.tagihan_iuran_id, nominal }],
       p_request_id: crypto.randomUUID(),
@@ -118,10 +119,10 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
             <div className="form-grid">
               <label>Tanggal pembayaran<input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} required /></label>
               <label>Nominal diterima (Rp)<input type="number" min="1" max={selected ? Number(selected.sisa_tagihan) : undefined} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Masukkan nominal" required /></label>
-              <label className="full-field">Akun kas<select value={accounts[0]?.id ?? ""} disabled required><option value="">{accounts.length ? accounts[0].nama_tampilan : "Akun kas tunai belum tersedia"}</option></select></label>
+              <label className="full-field">Akun kas<select value={selectedAccount?.id ?? ""} disabled required><option value="">{selectedAccount?.nama_tampilan ?? (selected ? "Rekening tunai untuk kantong ini belum tersedia" : "Pilih tagihan terlebih dahulu")}</option></select></label>
               <label className="full-field">Catatan (opsional)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan tambahan" /></label>
             </div>
-            <div className="form-actions"><button className="primary-button" type="submit" disabled={saving || !selected || accounts.length === 0}>{saving ? "Menyimpan…" : "Simpan pembayaran"}</button></div>
+            <div className="form-actions"><button className="primary-button" type="submit" disabled={saving || !selected || !selectedAccount}>{saving ? "Menyimpan…" : "Simpan pembayaran"}</button></div>
           </form>
         )}
         <p className="small-note">Pembayaran hanya menggunakan tunai pada tahap awal. QRIS belum diaktifkan. Nominal tidak boleh melebihi sisa tagihan.</p>
