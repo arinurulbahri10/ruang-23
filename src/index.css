@@ -343,3 +343,6 @@ h1 { margin: 0; color: var(--navy); font-size: clamp(21px, 2vw, 27px); letter-sp
 
 .balance-label-row { display: flex; align-items: center; gap: 10px; }
 .balance-visibility { display: grid; place-items: center; width: 27px; height: 25px; padding: 0; border: 1px solid #ffffff26; border-radius: 7px; color: #dbeafe; background: #ffffff0d; }
+
+.cashbook-total-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cashbook-eye { display: grid; place-items: center; width: 25px; height: 24px; border: 1px solid #e2e8f0; border-radius: 7px; color: #64748b; background: white; }
