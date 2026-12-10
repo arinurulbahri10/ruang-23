@@ -7,7 +7,7 @@ Project: RUANG 23 (project ref: `aihbfgzhzpztdifeygnb`).
 The linked Supabase project reports 17 applied migrations. This repository currently contains three SQL migration files:
 - `20261210021500_remove_duplicate_indexes.sql`
 - `20261210121437_align_kategori_kas_and_cash_roles.sql`
-- `20261210121600_index_jenis_iuran_kategori_kas.sql`
+- `20261210121515_index_jenis_iuran_kategori_kas.sql`
 
 The other historical migration SQL files are not present in this repository. This is migration-history drift. Do not create placeholder files or guess historical SQL from migration names. Recover original files if available; otherwise create and review a verified schema baseline before relying on this repository as the sole migration source.
 
