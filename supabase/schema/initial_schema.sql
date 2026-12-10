@@ -381,30 +381,30 @@ create or replace function private.set_recipient_actor()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $fn$
 begin
   new.selected_by := auth.uid();
   new.selected_at := now();
   return new;
 end;
-$;
+$fn$;
 
 create or replace function private.set_updated_by()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $fn$
 begin
   new.updated_by := auth.uid();
   return new;
 end;
-$;
+$fn$;
 
 create or replace function private.validate_payment_account()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $fn$
 declare
   v_channel public.account_channel;
 begin
@@ -423,13 +423,13 @@ begin
 
   return new;
 end;
-$;
+$fn$;
 
 create or replace function private.validate_transaction_category()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $fn$
 declare
   v_direction public.category_direction;
 begin
@@ -451,7 +451,7 @@ begin
 
   return new;
 end;
-$;
+$fn$;
 
 create or replace function private.set_role_assignment_actor()
 returns trigger
