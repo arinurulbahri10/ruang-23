@@ -4,6 +4,7 @@ import { useModulePermission } from "../hooks/useModulePermission";
 
 type Props = { displayName: string; avatarUrl?: string | null; role: string | null; userId: string; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
+type CashChartRow = { tanggal_transaksi: string; arah: "income" | "expense"; nominal: number; kategori: string | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; };
@@ -28,6 +29,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const pengaturanPermission = useModulePermission("pengaturan", userId, superAdmin);
   const permissionLoading = [keluargaPermission, iuranPermission, pembayaranPermission, kasPermission, laporanPermission, arsipPermission, undanganPermission, pengaturanPermission].some((p) => p.permissionLoading);
   const [summary, setSummary] = useState<Summary>(empty);
+  const [chartRows, setChartRows] = useState<CashChartRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
   const [error, setError] = useState("");
@@ -45,6 +47,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       const client = supabase;
       if (!client) throw new Error("Koneksi Supabase belum tersedia.");
       const start = monthStart();
+      const trendDate = new Date(); trendDate.setDate(1); trendDate.setMonth(trendDate.getMonth() - 5);
+      const trendStart = trendDate.getFullYear() + "-" + String(trendDate.getMonth() + 1).padStart(2, "0") + "-01";
       // PostgREST may cap a response at 1,000 rows. Read each permitted dataset
       // in stable, bounded pages so dashboard totals do not silently truncate.
       const loadAll = async <T,>(buildQuery: () => any): Promise<T[]> => {
@@ -58,7 +62,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           if (page.length < pageSize) return rows;
         }
       };
-      const [familyRows, billRows, paymentRows, txRows, accountRows] = await Promise.all([
+      const [familyRows, billRows, paymentRows, txRows, accountRows, chartDataRows] = await Promise.all([
         keluargaPermission.can_view
           ? loadAll<{ id: string; status_pendataan: string }>(() => client.from("keluarga").select("id,status_pendataan").order("id", { ascending: true }))
           : Promise.resolve([]),
@@ -74,6 +78,9 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         kasPermission.can_view
           ? loadAll<{ id: string }>(() => client.from("akun_kas").select("id").eq("is_active", true).order("id", { ascending: true }))
           : Promise.resolve([]),
+        kasPermission.can_view
+          ? loadAll<CashChartRow>(() => client.from("v_buku_kas").select("tanggal_transaksi,arah,nominal,kategori").gte("tanggal_transaksi", trendStart).order("tanggal_transaksi", { ascending: true }))
+          : Promise.resolve([]),
       ]);
       let balance: number | null = null;
       const accountIds = accountRows.map((a) => a.id);
@@ -82,6 +89,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         if (balanceResult.error) throw balanceResult.error;
         balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
       }
+      setChartRows(chartDataRows as CashChartRow[]);
       setSummary({
         families: familyRows.length,
         activeFamilies: familyRows.filter((row) => row.status_pendataan === "aktif").length,
@@ -94,6 +102,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       });
     } catch {
       setSummary(empty);
+      setChartRows([]);
       setError("Ringkasan belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba perbarui.");
     } finally {
       setLoading(false);
@@ -110,7 +119,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       </header>
 
       <section className="dashboard-welcome">
-        <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow">RUANG KERJA PENGURUS</p><h2>Selamat datang, {displayName}.</h2><p>Administrasi RT, lebih tertata.</p></div></div>
+        <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow">SELAMAT DATANG</p><h2>{displayName}</h2><p>Administrasi RT, lebih tertata.</p></div></div>
         <span className="role-chip">{roleLabel(role)}</span>
       </section>
 
@@ -119,8 +128,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       {kasPermission.can_view && <section className="dashboard-finance" aria-label="Ringkasan keuangan">
         <div className="dashboard-balance">
           <div className="dashboard-balance-head"><span>Saldo kas saat ini</span><button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}>{showBalance ? "Sembunyikan" : "Lihat saldo"} <span aria-hidden="true">{showBalance ? "◉" : "◎"}</span></button></div>
-          <strong>{loading ? "Memuat…" : summary.balance === null ? "Belum tersedia" : showBalance ? money(summary.balance) : "••••••••"}</strong>
-          <small>Gabungan saldo rekening Tunai dan Bank</small>
+          <strong>{loading ? "Memuat saldo…" : summary.balance === null ? "Rekening belum tersedia" : showBalance ? money(summary.balance) : "••••••••"}</strong>
+          <small>Gabungan saldo seluruh rekening kas aktif · Tunai dan Bank</small>
         </div>
         <div className="dashboard-month">
           <div><span>Pemasukan bulan ini</span><strong>{loading ? "—" : money(summary.income)}</strong></div>
