@@ -60,7 +60,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (!permissionLoading && canView) void load(); }, [load, permissionLoading, canView]);
   const familyMap = useMemo(() => new Map(families.map((item) => [item.id, item])), [families]);
   const periodMap = useMemo(() => new Map(periods.map((item) => [item.id, item])), [periods]);
   const selected = bills.find((item) => item.tagihan_iuran_id === selectedBill) ?? null;
