@@ -4,7 +4,7 @@ import { useModulePermission } from "../hooks/useModulePermission";
 import PWASettings from "../components/PWASettings";
 
 type AppRole = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
-type Props = { role: string | null; userId: string; onBack: () => void; onSignOut: () => void; onOpenAppearance: () => void };
+type Props = { role: string | null; userId: string; onBack: () => void; onOpenAppearance: () => void };
 type RTSettings = { nama_portal: string; tagline: string; rt: string; rw: string; kelurahan: string; kecamatan: string; kabupaten: string; provinsi: string; alamat_surat: string | null; kontak_rt: string | null };
 type AuditRow = { id: string; event_key: string; entity_table: string; reason: string | null; created_at: string; actor_user_id: string | null; actor_name?: string | null };
 type ModuleKey = "keluarga" | "iuran" | "pembayaran" | "buku_kas" | "laporan" | "arsip" | "undangan" | "pengaturan";
@@ -30,7 +30,7 @@ const sections = [
   { id: "pwa", title: "Aplikasi & PWA", desc: "Pemasangan RUANG 23, status koneksi, dan pembaruan aplikasi.", icon: "07" },
 ] as const;
 
-export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpenAppearance }: Props) {
+export default function PengaturanPage({ role, userId, onBack, onOpenAppearance }: Props) {
   const [section, setSection] = useState<string>("home");
   const [settings, setSettings] = useState<RTSettings | null>(null);
   const [audit, setAudit] = useState<AuditRow[]>([]);
