@@ -91,6 +91,27 @@ Deno.serve(async (req: Request) => {
     return respond(200, { user: { id: userId, email, display_name: displayName, role } });
   }
 
+  if (action === "assign_role") {
+    const userId = typeof body.user_id === "string" ? body.user_id : "";
+    const targetRole = typeof body.role === "string" ? body.role : "";
+    const allowedRoles = ["super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas"];
+    if (!userId || !allowedRoles.includes(targetRole)) return respond(400, { error: "User ID or role is invalid" });
+    const { data: target, error: targetError } = await admin.from("profiles")
+      .select("id").eq("id", userId).maybeSingle();
+    if (targetError || !target) return respond(404, { error: "User not found" });
+    const { data: existing, error: existingError } = await admin.from("user_roles")
+      .select("role").eq("user_id", userId).eq("role", targetRole).maybeSingle();
+    if (existingError) return respond(500, { error: "Unable to verify existing role" });
+    if (existing) return respond(409, { error: "User already has this role" });
+    const { error: insertError } = await admin.from("user_roles").insert({
+      user_id: userId, role: targetRole, assigned_by: callerId,
+    });
+    if (insertError) return respond(500, { error: "Could not assign user role" });
+    try { await audit("admin.user_role_assigned", userId, `Assigned role ${targetRole}`); }
+    catch { return respond(500, { error: "Role assigned, but audit logging failed. Check audit log immediately." }); }
+    return respond(200, { success: true, user_id: userId, role: targetRole });
+  }
+
   if (action === "revoke_role") {
     const userId = typeof body.user_id === "string" ? body.user_id : "";
     const targetRole = typeof body.role === "string" ? body.role : "";
