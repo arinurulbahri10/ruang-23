@@ -62,7 +62,7 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
       setError("Koneksi terputus saat memuat Buku Kas. Silakan muat ulang halaman.");
     } finally { setLoading(false); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (!permissionLoading && canView) void load(); }, [load, permissionLoading, canView]);
 
   const activePockets = pockets.filter((p) => p.is_active && p.kode !== "KAS-RT-UTAMA");
   const pocketAccounts = accounts.filter((a) => a.is_active && a.kantong_dana_id === pocketId);
