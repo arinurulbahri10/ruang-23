@@ -34,7 +34,7 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
    setError("Koneksi terputus saat memuat laporan. Silakan coba lagi.");
   } finally { setLoading(false); }
  },[month]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{if(!permissionLoading&&canView)void load();},[load,permissionLoading,canView]);
  const income=useMemo(()=>rows.filter(x=>x.arah==="income").reduce((s,x)=>s+Number(x.nominal),0),[rows]);
  const expense=useMemo(()=>rows.filter(x=>x.arah==="expense").reduce((s,x)=>s+Number(x.nominal),0),[rows]);
  const categories=useMemo(()=>{const map=new Map<string,{income:number;expense:number}>();rows.forEach(x=>{const k=x.kategori??"Tanpa kategori";const v=map.get(k)??{income:0,expense:0};v[x.arah]+=Number(x.nominal);map.set(k,v);});return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],"id"));},[rows]);
