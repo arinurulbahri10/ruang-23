@@ -35,7 +35,7 @@ export function useModulePermission(moduleKey: string, userId: string, isSuperAd
   const [permission, setPermission] = useState<ModulePermission>(denied);
   const [resolvedKey, setResolvedKey] = useState("");
   const [loading, setLoading] = useState(true);
-  const requestKey = moduleKey + ":" + userId;
+  const requestKey = moduleKey + ":" + userId + ":" + (isSuperAdmin ? "super" : "standard");
 
   useEffect(() => {
     let active = true;
