@@ -61,7 +61,7 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
     e.preventDefault();
     if (!supabase || !canRequest(role)) return;
     const value = Number(openingAmount);
-    if (!openingSelected || !Number.isSafeInteger(value) || value <= 0 || openingReason.trim().length < 5) {
+    if (!openingSelected || !Number.isSafeInteger(value) || (isInitial ? value < 0 : value === 0) || openingReason.trim().length < 5) {
       setError("Pilih rekening, isi nominal positif, dan alasan minimal 5 karakter."); return;
     }
     setBusy(true); setError(""); setNotice("");
@@ -121,7 +121,7 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
         <h3>{isInitial ? "Ajukan saldo awal" : "Ajukan penyesuaian saldo"}</h3>
         <label>Rekening<select value={openingAccount} onChange={e => setOpeningAccount(e.target.value)} required>{active.map(a => <option key={a.id} value={a.id}>{a.nama_tampilan} · {a.kanal.toUpperCase()}</option>)}</select></label>
         <label>Tanggal efektif<input type="date" value={openingDate} onChange={e => setOpeningDate(e.target.value)} required /></label>
-        <label>{isInitial ? "Saldo awal (Rp)" : "Nominal penyesuaian (Rp)"}<input type="number" min="1" step="1" value={openingAmount} onChange={e => setOpeningAmount(e.target.value)} required /></label>
+        <label>{isInitial ? "Saldo awal (Rp)" : "Penyesuaian (+ tambah / − kurangi)"}<input type="number" min={isInitial ? "0" : undefined} step="1" value={openingAmount} onChange={e => setOpeningAmount(e.target.value)} required /></label>
         <label>Alasan<input value={openingReason} onChange={e => setOpeningReason(e.target.value)} minLength={5} required placeholder="Jelaskan sumber atau alasan saldo" /></label>
         <button className="primary-button" type="submit" disabled={busy || !active.length}>{busy ? "Memproses…" : "Kirim pengajuan"}</button>
       </form>
