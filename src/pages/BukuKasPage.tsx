@@ -107,6 +107,8 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
     } finally { setSaving(false); }
   }
 
+  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Buku Kas</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Buku Kas."}</p></section>;
+
   return <section className="page-section">
     <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">PENGELOLAAN KEUANGAN</p><h2>Buku Kas</h2><p className="muted">Catatan kas dipisahkan menurut kantong dana dan rekening Tunai atau Bank.</p></div>
     <div className="cash-toolbar"><label>Periode laporan<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>{canAdd && canRecordRole(role) && <button className="primary-button" type="button" onClick={() => { setDirection("income"); setShowForm((v) => !v); }}>+ Catat transaksi</button>}</div>
