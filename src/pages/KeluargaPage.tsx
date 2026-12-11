@@ -98,7 +98,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
   });
 
   function downloadCsv(filename:string, rows:string[][]) {
-    const csv = "\\uFEFF" + rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g,'""') + '"').join(",")).join("\\r\\n");
+    const csv = "\uFEFF" + rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g,'""') + '"').join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
     const link = document.createElement("a"); link.href=url; link.download=filename; link.click(); URL.revokeObjectURL(url);
   }
@@ -114,14 +114,14 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 
   function parseCsv(text:string):string[][] {
     const rows:string[][]=[]; let row:string[]=[]; let cell=""; let quoted=false;
-    for(let i=0;i<text.length;i++){const ch=text[i]; if(ch==='"' && quoted && text[i+1]==='"'){cell+='"';i++;} else if(ch==='"'){quoted=!quoted;} else if(ch===","&&!quoted){row.push(cell);cell="";} else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";} else cell+=ch;}
+    for(let i=0;i<text.length;i++){const ch=text[i]; if(ch==='"' && quoted && text[i+1]==='"'){cell+='"';i++;} else if(ch==='"'){quoted=!quoted;} else if(ch===","&&!quoted){row.push(cell);cell="";} else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";} else cell+=ch;}
     row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows;
   }
 
   async function handleImportFile(file?:File) {
     if(!file)return;
     try {
-      const parsed=parseCsv((await file.text()).replace(/^\\uFEFF/,""));
+      const parsed=parseCsv((await file.text()).replace(/^\uFEFF/,""));
       const headers=(parsed.shift()??[]).map(v=>v.trim().toLowerCase());
       const required=["kepala_keluarga","blok","nomor_rumah","jumlah_anggota","status_hunian","status_pendataan","no_hp"];
       if(required.some(h=>!headers.includes(h))) throw new Error("Header tidak sesuai. Unduh template terlebih dahulu.");
