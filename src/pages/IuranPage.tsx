@@ -243,7 +243,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   return (
     <section className="page-section">
       <div className="page-heading">
-        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
+        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div>
         <p className="eyebrow">TAGIHAN WARGA</p><h2>Iuran</h2>
         <p className="muted">Kelola jenis iuran, periode penagihan, dan daftar keluarga penerima.</p>
       </div>
