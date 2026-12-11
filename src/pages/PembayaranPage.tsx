@@ -46,7 +46,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
     ]);
       const failed = billResult.error || familyResult.error || periodResult.error || accountResult.error || paymentResult.error;
       if (failed) {
-        setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]); setPaymentHasMore(false); setPaymentHasMore(false);
+        setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]); setPaymentHasMore(false);
         setError("Data pembayaran belum dapat dimuat. Periksa koneksi dan hak akses.");
       } else {
         setBills((billResult.data ?? []) as BillSummary[]);
@@ -57,7 +57,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
         setPaymentHasMore((paymentResult.data ?? []).length === 50);
       }
     } catch {
-      setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]);
+      setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]); setPaymentHasMore(false);
       setError("Koneksi terputus saat memuat pembayaran. Silakan perbarui halaman.");
     } finally {
       setLoading(false);
@@ -180,7 +180,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
 
       <section className="payment-history">
         <div className="section-heading"><div><p className="eyebrow">RIWAYAT</p><h3>Riwayat pembayaran</h3></div><span className="small-note">{payments.length} transaksi dimuat</span></div>
-        <input className="recipient-search" value={paymentSearch} onChange={(e) => setPaymentSearch(e.target.value)} placeholder="Cari nomor kwitansi, tanggal, atau catatan…" aria-label="Cari riwayat pembayaran" />
+        <input className="recipient-search" value={paymentSearch} onChange={(e) => setPaymentSearch(e.target.value)} placeholder="Cari kwitansi, nama kepala keluarga, blok, nomor rumah, tanggal, atau catatan…" aria-label="Cari riwayat pembayaran" />
         {loading ? <div className="empty-state">Memuat pembayaran…</div> : visiblePayments.length === 0 ? <div className="empty-state">{payments.length === 0 ? "Belum ada pembayaran tercatat." : "Tidak ada transaksi yang cocok dengan pencarian."}</div> : visiblePayments.map((payment) => <div className="payment-history-row" key={payment.id}><div><strong>{payment.nomor_kwitansi}</strong><small>{[...new Set((payment.pembayaran_iuran_alokasi ?? []).map((allocation) => allocation.tagihan_iuran?.keluarga?.kepala_keluarga).filter(Boolean))].join(", ") || "Nama keluarga tidak tersedia"} · {dateLabel(payment.tanggal_bayar)}{payment.catatan ? " · " + payment.catatan : ""}</small></div><b>{money(Number(payment.nominal))}</b></div>)}
         {!loading && paymentHasMore && <div className="form-actions"><button className="secondary-button" type="button" onClick={loadMorePayments} disabled={paymentLoadingMore}>{paymentLoadingMore ? "Memuat…" : "Muat 50 transaksi berikutnya"}</button></div>}
       </section>
