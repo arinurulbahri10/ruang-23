@@ -2420,3 +2420,11 @@ textarea:focus-visible,[tabindex]:focus-visible {
   .page-section { padding-top:0; }
 }
 :root[data-theme="dark"] .module-top-header { border-color:color-mix(in srgb,var(--ds-accent) 40%,transparent); }
+
+/* Global appearance control: make the selected text scale affect every module. */
+:root[data-text-size="small"] { font-size:14px; }
+:root[data-text-size="normal"] { font-size:16px; }
+:root[data-text-size="large"] { font-size:18px; }
+:root[data-text-size="small"] body { font-size:14px; }
+:root[data-text-size="normal"] body { font-size:16px; }
+:root[data-text-size="large"] body { font-size:18px; }
