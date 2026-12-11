@@ -258,9 +258,8 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     }
     setBusy(true); setError(""); setMessage("");
     try {
-      const { error } = await supabase.from("user_roles").delete().eq("user_id", targetUserId).eq("role", targetRole);
-      if (error) setError("Peran belum berhasil dicabut.");
-      else { setMessage("Peran berhasil dicabut."); await loadUsers(); }
+      const ok = await callAdminUserFunction({ action: "revoke_role", user_id: targetUserId, role: targetRole });
+      if (ok) { setMessage("Peran berhasil dicabut."); await loadUsers(); }
     } catch {
       setError("Koneksi terputus. Status pencabutan peran belum dapat dipastikan; periksa daftar peran sebelum mengulang.");
     } finally { setBusy(false); }
