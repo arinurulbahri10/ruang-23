@@ -1,5 +1,5 @@
 import {
-  Archive, ArrowDownLeft, ArrowLeft, ArrowUpRight, Banknote, Building2, CalendarDays,
+  Archive, ArrowDownLeft, ArrowLeft, ArrowUpRight, Banknote, Bell, Building2, CalendarDays,
   CalendarPlus, ChartNoAxesColumn, CheckCircle, CircleAlert, CircleX,
   CreditCard, Download, Eye, EyeOff, FileDown, FilePenLine, FilePlus, History,
   FileSpreadsheet, FileText, House, KeyRound, Layers, Lock, LogOut, Mail, MapPin,
@@ -13,7 +13,7 @@ import type { LucideIcon, LucideProps } from "lucide-react";
 
 const icons: Record<string, LucideIcon> = {
   archive: Archive, "arrow-down-left": ArrowDownLeft, "arrow-left": ArrowLeft, "building-2": Building2,
-  "arrow-up-right": ArrowUpRight, banknote: Banknote, "calendar-days": CalendarDays,
+  "arrow-up-right": ArrowUpRight, banknote: Banknote, bell: Bell, "calendar-days": CalendarDays,
   "calendar-plus": CalendarPlus, "chart-no-axes-column": ChartNoAxesColumn,
   "check-circle": CheckCircle, "circle-alert": CircleAlert, "x-circle": CircleX,
   "credit-card": CreditCard, download: Download, eye: Eye, "eye-off": EyeOff,
