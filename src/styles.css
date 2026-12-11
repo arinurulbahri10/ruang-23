@@ -2529,3 +2529,24 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
 .family-cell-status.status-aktif { background:#16a34a14; color:#16a34a; }
 .family-cell-status.status-pindah { background:#f59e0b18; color:#b45309; }
 .family-cell-status.status-nonaktif { background:#64748b14; color:#64748b; }
+
+
+/* Dashboard financial activity ledger */
+.dashboard-activities { margin:0 0 22px; }
+.activity-filters { display:flex; gap:7px; margin:0 0 10px; overflow-x:auto; }
+.activity-filters button { min-height:32px; padding:0 12px; border:1px solid var(--ds-border); border-radius:999px; color:var(--ds-text-muted); background:var(--ds-surface); font-size:11px; font-weight:650; white-space:nowrap; }
+.activity-filters button.active { color:var(--ds-accent); border-color:var(--ds-accent); background:var(--ds-accent-soft); }
+.dashboard-activity-list { overflow:hidden; border:1px solid var(--ds-border); border-radius:16px; background:var(--ds-surface); box-shadow:var(--ds-shadow-card); }
+.dashboard-activity-row { display:flex; align-items:center; gap:11px; min-width:0; padding:12px 13px; border-bottom:1px solid var(--ds-border); }
+.dashboard-activity-row:last-child { border-bottom:0; }
+.activity-direction-icon { display:grid; place-items:center; flex:0 0 36px; width:36px; height:36px; border-radius:12px; }
+.activity-direction-icon.is-income { color:#16a34a; background:#16a34a14; }
+.activity-direction-icon.is-expense { color:#dc2626; background:#dc262614; }
+.dashboard-activity-copy { display:grid; flex:1; min-width:0; gap:3px; }
+.dashboard-activity-copy strong { overflow:hidden; color:var(--ds-text-strong); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+.dashboard-activity-copy small { overflow:hidden; color:var(--ds-text-muted); font-size:10px; line-height:1.4; text-overflow:ellipsis; white-space:nowrap; }
+.dashboard-activity-row > strong { flex:0 0 auto; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.activity-income { color:#16a34a; }
+.activity-expense { color:#dc2626; }
+:root[data-theme="dark"] .dashboard-activity-list { background:var(--ds-surface); border-color:var(--ds-border); }
+@media(max-width:520px) { .dashboard-activity-row { gap:9px; padding:11px 10px; } .activity-direction-icon { flex-basis:33px; width:33px; height:33px; } .dashboard-activity-row > strong { font-size:11px; } }
