@@ -1336,3 +1336,166 @@ html { font-size: calc(16px * var(--ds-font-scale)); }
 :root[data-theme="dark"] .dashboard-chart-heading strong { color:var(--ds-text-strong); }
 :root[data-theme="dark"] .dashboard-chart-heading small,
 :root[data-theme="dark"] .chart-legend { color:var(--ds-text-muted); }
+
+
+/* =========================================================
+   RUANG 23 DESIGN SYSTEM v2 — semantic theme + accent scale
+   One source of truth for light/dark surfaces and accents.
+   ========================================================= */
+:root {
+  --ds-accent-50:#eff6ff;
+  --ds-accent-100:#dbeafe;
+  --ds-accent-300:#93c5fd;
+  --ds-accent-400:#60a5fa;
+  --ds-accent-500:#3b82f6;
+  --ds-accent-600:#2563eb;
+  --ds-accent-700:#1d4ed8;
+  --ds-accent-800:#1e40af;
+  --ds-accent-900:#1e3a8a;
+  --ds-accent-gradient:linear-gradient(135deg,var(--ds-accent-400) 0%,var(--ds-accent-600) 52%,var(--ds-accent-900) 100%);
+  --ds-accent-gradient-soft:linear-gradient(135deg,var(--ds-accent-50),var(--ds-accent-100));
+  --ds-focus-ring:color-mix(in srgb,var(--ds-accent-500) 28%,transparent);
+  --ds-control-bg:var(--ds-surface);
+  --ds-control-text:var(--ds-text);
+  --blue:var(--ds-accent-600);
+  --navy:var(--ds-text-strong);
+  --muted:var(--ds-text-muted);
+  --line:var(--ds-border);
+  --surface:var(--ds-surface);
+  --background:var(--ds-bg);
+}
+:root[data-accent="blue"] {
+  --ds-accent-50:#eff6ff; --ds-accent-100:#dbeafe; --ds-accent-300:#93c5fd;
+  --ds-accent-400:#60a5fa; --ds-accent-500:#3b82f6; --ds-accent-600:#2563eb;
+  --ds-accent-700:#1d4ed8; --ds-accent-800:#1e40af; --ds-accent-900:#1e3a8a;
+}
+:root[data-accent="navy"] {
+  --ds-accent-50:#eef2ff; --ds-accent-100:#e0e7ff; --ds-accent-300:#a5b4fc;
+  --ds-accent-400:#818cf8; --ds-accent-500:#6366f1; --ds-accent-600:#3730a3;
+  --ds-accent-700:#312e81; --ds-accent-800:#25245f; --ds-accent-900:#172554;
+}
+:root[data-accent="sky"] {
+  --ds-accent-50:#f0f9ff; --ds-accent-100:#e0f2fe; --ds-accent-300:#7dd3fc;
+  --ds-accent-400:#38bdf8; --ds-accent-500:#0ea5e9; --ds-accent-600:#0284c7;
+  --ds-accent-700:#0369a1; --ds-accent-800:#075985; --ds-accent-900:#0c4a6e;
+}
+:root {
+  --ds-accent:var(--ds-accent-600);
+  --ds-accent-soft:var(--ds-accent-50);
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --ds-bg:#0b1220;
+  --ds-surface:#111c30;
+  --ds-surface-muted:#17243a;
+  --ds-text:#e2e8f0;
+  --ds-text-strong:#f8fafc;
+  --ds-text-muted:#a8b5c8;
+  --ds-border:#29384f;
+  --ds-accent-soft:color-mix(in srgb,var(--ds-accent-700) 28%,var(--ds-surface));
+  --ds-control-bg:#0d1728;
+  --ds-control-text:#f1f5f9;
+  --ds-shadow-card:0 10px 28px rgb(0 0 0 / 20%);
+}
+html,body { background:var(--ds-bg); color:var(--ds-text); }
+body { transition:background-color .2s ease,color .2s ease; }
+.app-shell,.app-shell-with-mobile-nav,.app-with-mobile-nav,.settings-page,
+.more-menu-page,.dashboard-page { color:var(--ds-text); }
+.settings-card,.auth-card,.card,.panel,.family-list,.dashboard-chart-card,
+.archive-readonly,.more-menu-list button {
+  background:var(--ds-surface);
+  color:var(--ds-text);
+  border-color:var(--ds-border);
+}
+.settings-heading h2,.settings-card-title h3,.settings-choice strong,
+.settings-accent-list span,.section-heading h2,.module-card h3,
+.family-main strong,.list-heading h3 { color:var(--ds-text-strong); }
+.settings-heading .muted,.settings-card-title p,.settings-choice small,
+.settings-note,.small-note,.muted,.empty-state { color:var(--ds-text-muted); }
+.settings-icon,.settings-choice-icon,.family-avatar {
+  color:var(--ds-accent-700);
+  background:var(--ds-accent-soft);
+}
+:root[data-theme="dark"] .settings-icon,
+:root[data-theme="dark"] .settings-choice-icon,
+:root[data-theme="dark"] .family-avatar { color:var(--ds-accent-300); }
+input,select,textarea {
+  background:var(--ds-control-bg);
+  color:var(--ds-control-text);
+  border-color:var(--ds-border);
+}
+input:focus,select:focus,textarea:focus,
+button:focus-visible,a:focus-visible {
+  outline-color:var(--ds-focus-ring);
+}
+.primary-button,.login-form button,.signout-button:not(.module-header-actions .signout-button),
+.settings-actions .primary-button {
+  background:var(--ds-accent-gradient);
+  color:#fff;
+  border-color:transparent;
+}
+.primary-button:hover,.login-form button:hover { filter:brightness(1.04); }
+.settings-choice.selected,.settings-accent-list button.selected {
+  border-color:var(--ds-accent-600);
+  background:var(--ds-accent-soft);
+}
+.settings-choice-icon,.settings-segment button.active,
+.settings-accent-list b { color:var(--ds-accent-600); }
+.settings-segment { background:var(--ds-surface-muted); }
+.settings-segment button.active {
+  background:var(--ds-surface);
+  box-shadow:0 1px 4px rgb(15 23 42 / 10%);
+}
+.settings-accent-list i {
+  background:var(--ds-accent-gradient)!important;
+  box-shadow:inset 0 0 0 1px rgb(15 23 42 / 10%);
+}
+.module-action:hover,.settings-choice:hover,.settings-accent-list button:hover {
+  border-color:var(--ds-accent-400);
+}
+.form-grid input,.form-grid select,.login-form input,
+.settings-choice,.settings-accent-list button {
+  background:var(--ds-control-bg);
+  color:var(--ds-control-text);
+  border-color:var(--ds-border);
+}
+.dashboard-topbar,.dashboard-balance { background:var(--ds-accent-gradient); }
+.dashboard-module-card>span,.metric-icon {
+  color:var(--ds-accent-700);
+  background:var(--ds-accent-soft);
+}
+.dashboard-module-card:hover,.dashboard-module-card:focus-visible,
+.module-action:focus-visible { border-color:var(--ds-accent-500); }
+.dashboard-chart-heading strong { color:var(--ds-text-strong); }
+.dashboard-chart-heading small,.chart-legend { color:var(--ds-text-muted); }
+.trend-chart .income-line { stroke:var(--ds-accent-600); }
+@media (max-width:760px) {
+  .mobile-bottom-nav {
+    background:var(--ds-accent-gradient)!important;
+  }
+  .mobile-nav-item.active { color:#fff!important; }
+  .mobile-nav-item:not(.active) { color:rgb(255 255 255 / 76%)!important; }
+}
+:root[data-theme="dark"] .dashboard-month>div,
+:root[data-theme="dark"] .dashboard-metrics>div,
+:root[data-theme="dark"] .dashboard-module-card,
+:root[data-theme="dark"] .dashboard-chart-card,
+:root[data-theme="dark"] .settings-card,
+:root[data-theme="dark"] .family-list,
+:root[data-theme="dark"] .more-menu-list button {
+  background:var(--ds-surface);
+  border-color:var(--ds-border);
+  color:var(--ds-text);
+}
+:root[data-theme="dark"] .dashboard-welcome h2,
+:root[data-theme="dark"] .dashboard-section-title h2,
+:root[data-theme="dark"] .dashboard-month strong,
+:root[data-theme="dark"] .metric-card strong,
+:root[data-theme="dark"] .dashboard-module-card strong,
+:root[data-theme="dark"] .settings-heading h2,
+:root[data-theme="dark"] .settings-card-title h3 { color:var(--ds-text-strong); }
+:root[data-theme="dark"] .settings-choice.selected,
+:root[data-theme="dark"] .settings-accent-list button.selected {
+  background:color-mix(in srgb,var(--ds-accent-800) 25%,var(--ds-surface));
+  border-color:var(--ds-accent-400);
+}
