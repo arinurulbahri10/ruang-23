@@ -713,3 +713,71 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 @media (min-width: 761px) {
   .app-with-mobile-nav, .app-shell-with-mobile-nav { padding-bottom: 0; }
 }
+
+
+/* RUANG 23 visual refresh inspired by the supplied mobile reference */
+@media (max-width: 760px) {
+  body { background: #eaf4ff; }
+  .dashboard-page { width: min(100%, 560px); padding: 0 12px 26px; }
+  .dashboard-topbar {
+    margin: 0 -12px 22px; padding: 17px 16px 18px;
+    border-radius: 0 0 27px 27px;
+    color: #fff; background: linear-gradient(120deg,#2563eb 0%,#1e40af 58%,#172554 100%);
+    box-shadow: 0 9px 25px rgba(30,64,175,.18);
+  }
+  .dashboard-topbar .brand-mark {
+    border: 2px solid #67e8f9; background: rgba(255,255,255,.12);
+    color: #fff; border-radius: 16px;
+  }
+  .dashboard-topbar .brand h1 { color: #fff; }
+  .dashboard-topbar .brand .eyebrow,
+  .dashboard-topbar .brand .subtitle { color: #dbeafe; }
+  .dashboard-topbar .signout-button {
+    min-height: 39px; padding: 0 13px; border-color: rgba(255,255,255,.45);
+    color: #173b83; background: #fff;
+  }
+  .dashboard-welcome {
+    align-items: center; flex-direction: row; gap: 12px;
+    margin: 0 0 18px; padding: 0 2px;
+    color: #172554; background: transparent; border-radius: 0;
+  }
+  .dashboard-welcome .eyebrow { color: #64748b; }
+  .dashboard-welcome h2 { color: #172554; font-size: clamp(20px,5vw,26px); }
+  .dashboard-welcome p:not(.eyebrow) { color: #475569; }
+  .dashboard-welcome .role-chip {
+    flex: 0 0 auto; border-color: #bfdbfe; color: #1d4ed8; background: #fff;
+  }
+  .dashboard-finance { grid-template-columns: 1fr; gap: 10px; margin-bottom: 22px; }
+  .dashboard-balance {
+    min-height: 190px; padding: 20px;
+    border: 1px solid rgba(147,197,253,.7); border-radius: 24px;
+    background: linear-gradient(120deg,#1680ed 0%,#0755bb 55%,#172554 100%);
+    box-shadow: 0 12px 26px rgba(30,64,175,.16);
+  }
+  .dashboard-balance > strong { font-size: 36px; }
+  .dashboard-month { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .dashboard-month > div {
+    min-height: 78px; padding: 13px;
+    border: 1px solid #dbeafe; border-radius: 17px; background: #fff;
+  }
+  .dashboard-section-title { margin-bottom: 11px; }
+  .dashboard-section-title h2 { font-size: 21px; }
+  .dashboard-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  .dashboard-metrics > div {
+    min-width: 0; padding: 12px 10px; border-color: #dbeafe;
+    border-radius: 17px; background: #fff;
+  }
+  .dashboard-metrics strong { font-size: 19px; }
+  .dashboard-module-card {
+    min-height: 92px; padding: 12px;
+    border-color: #dbeafe; border-radius: 18px; background: #fff;
+  }
+  .dashboard-module-card > span { width: 38px; height: 38px; border-radius: 13px; }
+  .dashboard-secondary-nav { display: grid; grid-template-columns: 1fr 1fr; }
+  .dashboard-secondary-nav button { border-color: #dbeafe; border-radius: 15px; }
+  .dashboard-page > footer { padding-bottom: 8px; }
+  .more-menu-page { padding: 8px 2px 20px; }
+}
+@media (min-width: 761px) {
+  .app-with-mobile-nav { min-height: 100vh; }
+}
