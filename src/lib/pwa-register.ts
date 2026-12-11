@@ -1,8 +1,15 @@
 import { registerSW } from "virtual:pwa-register";
 
 let updateServiceWorker: ((reloadPage?: boolean) => Promise<void>) | undefined;
+let deferredInstallPrompt: (Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }> }) | null = null;
 
 export function registerPWA() {
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event as typeof deferredInstallPrompt;
+    window.dispatchEvent(new Event("ruang23:pwa-install-available"));
+  });
+  window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; });
   updateServiceWorker = registerSW({
     immediate: true,
     onNeedRefresh() {
@@ -24,4 +31,14 @@ export function registerPWA() {
 
 export function updatePWA() {
   return updateServiceWorker?.(true);
+}
+
+export function hasPWAInstallPrompt() { return deferredInstallPrompt !== null; }
+
+export async function promptPWAInstall() {
+  if (!deferredInstallPrompt) return null;
+  const prompt = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  await prompt.prompt();
+  return prompt.userChoice;
 }
