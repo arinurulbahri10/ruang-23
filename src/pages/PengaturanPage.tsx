@@ -272,9 +272,8 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     if (targetUserId === userId && !active) { setError("Akun yang sedang digunakan tidak dapat dinonaktifkan dari sini."); return; }
     setBusy(true); setError(""); setMessage("");
     try {
-      const { error } = await supabase.from("profiles").update({ is_active: active }).eq("id", targetUserId);
-      if (error) setError("Status akun belum berhasil diperbarui.");
-      else { setMessage(active ? "Akun diaktifkan." : "Akun dinonaktifkan."); await loadUsers(); }
+      const ok = await callAdminUserFunction({ action: "set_user_active", user_id: targetUserId, active });
+      if (ok) { setMessage(active ? "Akun diaktifkan." : "Akun dinonaktifkan; akses database akun tersebut langsung dibatasi."); await loadUsers(); }
     } catch {
       setError("Koneksi terputus. Status akun belum dapat dipastikan; periksa daftar pengguna sebelum mengulang.");
     } finally { setBusy(false); }
