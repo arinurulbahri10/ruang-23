@@ -126,7 +126,7 @@ export default function PengaturanTampilanPage({ userId, onBack }: Props) {
         </div>
       </section>
 
-      <div className="settings-actions"><button className="secondary-button" type="button" onClick={reset}><AppIcon name="rotate-ccw" size={16} /> Pulihkan bawaan</button><button className="primary-button" type="button" onClick={save}>Simpan pengaturan</button></div>
+      <div className="settings-actions"><button className="secondary-button" type="button" onClick={reset}><AppIcon name="rotate-ccw" size={16} /> Pulihkan bawaan</button><button className="primary-button" type="button" onClick={save}><AppIcon name="save" size={17} /> Simpan pengaturan</button></div>
       {saved && <p className="alert success" role="status">Preferensi tampilan tersimpan pada perangkat ini.</p>}
       {storageError && <p className="alert error" role="alert">{storageError}</p>}
       <p className="settings-note">Preferensi ini disimpan di browser/perangkat untuk akun yang sedang digunakan. Pengaturan ini tidak mengubah data keuangan atau database.</p>
