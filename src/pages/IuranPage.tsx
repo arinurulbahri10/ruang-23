@@ -58,7 +58,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
     } finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (!permissionLoading && canView) void load(); }, [load, permissionLoading, canView]);
 
   const activePeriod = periods.find((item) => item.id === selectedPeriod) ?? null;
   const activeTypes = types.filter((item) => item.is_active);
@@ -89,6 +89,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   }
 
   function startCreate() {
+    recipientRequest.current += 1;
     setSelectedPeriod(null);
     setSelectedHouseholds(households.map((item) => item.id));
     setForm({ ...emptyForm, jenis_iuran_id: activeTypes[0]?.id ?? "" });
@@ -99,6 +100,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
 
   function startEdit(period: Period) {
     if (period.status !== "draft") return;
+    recipientRequest.current += 1;
     setSelectedPeriod(period.id);
     setForm({ jenis_iuran_id: period.jenis_iuran_id, nama_periode: period.nama_periode, tanggal_mulai: period.tanggal_mulai, tanggal_akhir: period.tanggal_akhir, jatuh_tempo: period.jatuh_tempo, nominal: String(period.nominal), catatan: period.catatan ?? "" });
     setShowForm(true);
