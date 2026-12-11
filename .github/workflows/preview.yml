@@ -1,5 +1,6 @@
 name: RUANG 23 Preview
 
+# Re-trigger preview after allowing the preview branch in the github-pages environment.
 on:
   push:
     branches:
