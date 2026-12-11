@@ -287,7 +287,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
       <div className="page-heading">
         <div className="family-heading-inline">
           <button className="family-back-inline" type="button" onClick={onBack} aria-label="Kembali ke Beranda"><AppIcon name="arrow-left" size={20} /></button>
-          <div className="page-title-row"><span className="page-title-icon"><AppIcon name="users" size={22} /></span><div><h2>Keluarga</h2></div></div>
+          <div className="page-title-row"><span className="page-title-icon"><AppIcon name="users" size={22} /></span><div><h2>Keluarga</h2><p className="muted">Kelola data kepala keluarga &amp; status hunian</p></div></div>
         </div>
       </div>
 
@@ -352,11 +352,12 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         {!loading && visibleFamilies.length > 0 && <div className="family-table-head"><span>Kepala keluarga</span><span>Lokasi</span><span>Anggota</span><span>Status</span><span>Aksi</span></div>}
         {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga.</p> : visibleFamilies.map((family) => (
           <article className="family-row family-row-reference" key={family.id}>
-            <div className="family-main"><strong>{family.kepala_keluarga}</strong><span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span></div>
-            <span className="family-cell-members"><AppIcon name="users" size={15} /> {family.jumlah_anggota} orang</span>
-            <span className="family-cell-location"><AppIcon name="map-pin" size={15} /> Blok {family.blok} · No. {family.nomor_rumah}</span>
-            <span className={`family-cell-status status-${family.status_pendataan}`}>{family.status_pendataan === "aktif" ? <><AppIcon name="check-circle" size={14} /> Aktif</> : family.status_pendataan === "pindah" ? <><AppIcon name="move-right" size={14} /> Pindah</> : <><AppIcon name="user-round-x" size={14} /> Nonaktif</>}</span>
-            <div className="family-cell-action">{canEdit && canManageRole(role) && <button className="text-button" type="button" onClick={() => startEdit(family)}><AppIcon name="pencil" size={15} /> Ubah</button>}{role === "super_admin" && <button className="family-delete-button" type="button" aria-label={`Hapus data ${family.kepala_keluarga}`} title="Hapus keluarga" disabled={deletingId === family.id} onClick={() => void handleDelete(family)}><AppIcon name="trash-2" size={15} /></button>}</div>
+            <span className={`family-home-icon ${family.status_hunian === "tetap" ? "is-tetap" : "is-kontrak"}`}><AppIcon name={family.status_hunian === "tetap" ? "house" : "house-plus"} size={22}/></span>
+            <div className="family-main"><strong>{family.kepala_keluarga}</strong><span className="family-meta">Blok {family.blok} · No. {family.nomor_rumah}</span><span className={`family-residence-chip ${family.status_pendataan !== "aktif" ? "is-"+family.status_pendataan : "is-"+family.status_hunian}`}><AppIcon name={family.status_pendataan === "pindah" ? "move-right" : family.status_pendataan === "nonaktif" ? "user-round-x" : "check-circle"} size={13}/>{family.status_pendataan === "aktif" ? (family.status_hunian === "tetap" ? "Tetap" : "Kontrak") : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span></div>
+            <div className="family-row-side">
+              <div className="family-cell-action">{canEdit && canManageRole(role) && <button className="text-button" type="button" aria-label={`Ubah ${family.kepala_keluarga}`} onClick={() => startEdit(family)}><AppIcon name="pencil" size={20}/></button>}{role === "super_admin" && <button className="family-delete-button" type="button" aria-label={`Hapus data ${family.kepala_keluarga}`} title="Hapus keluarga" disabled={deletingId === family.id} onClick={() => void handleDelete(family)}><AppIcon name="trash-2" size={19}/></button>}</div>
+              <span className="family-cell-members"><AppIcon name="users" size={16}/> {family.jumlah_anggota} orang</span>
+            </div>
           </article>
         ))}
       </div>
