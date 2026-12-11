@@ -4,7 +4,7 @@ name: RUANG 23 Preview
 on:
   push:
     branches:
-      - fix/security-module-rls
+      - uiux/mobile-polish
     paths:
       - "src/**"
       - "public/**"
