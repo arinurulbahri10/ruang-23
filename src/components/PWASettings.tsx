@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 import { hasPWAInstallPrompt, promptPWAInstall, updatePWA } from "../lib/pwa-register";
 
-type InstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-};
-
 export default function PWASettings() {
   const [online, setOnline] = useState(navigator.onLine);
   const [installed, setInstalled] = useState(
@@ -71,7 +66,7 @@ export default function PWASettings() {
     </div>
 
     {installed ? <p className="alert success" role="status">RUANG 23 sudah berjalan dalam mode aplikasi.</p> :
-      installPrompt ? <div className="pwa-action"><p className="muted">Pasang RUANG 23 di layar utama agar lebih mudah dibuka seperti aplikasi.</p><button className="primary-button" type="button" onClick={() => void installApp()}>Pasang RUANG 23</button></div> :
+      canInstall ? <div className="pwa-action"><p className="muted">Pasang RUANG 23 di layar utama agar lebih mudah dibuka seperti aplikasi.</p><button className="primary-button" type="button" onClick={() => void installApp()}>Pasang RUANG 23</button></div> :
       isIOS ? <div className="pwa-install-guide"><strong>Pasang di iPhone / iPad</strong><ol><li>Buka RUANG 23 melalui Safari.</li><li>Tekan tombol Bagikan.</li><li>Pilih “Tambahkan ke Layar Utama”.</li><li>Tekan “Tambah”.</li></ol></div> :
       <p className="small-note">Jika browser mendukung pemasangan, pilihan “Install app” atau “Tambahkan ke layar utama” akan muncul pada menu browser setelah aplikasi memenuhi syarat.</p>
     }
