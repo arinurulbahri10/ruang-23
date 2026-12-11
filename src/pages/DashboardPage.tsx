@@ -183,7 +183,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       {kasPermission.can_view && <section className="dashboard-finance" aria-label="Ringkasan keuangan">
         <div className="dashboard-balance">
           <div className="dashboard-balance-head"><span className="balance-label"><FinanceIcon name="wallet" />Saldo Kas Saat Ini</span><button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}><FinanceIcon name={showBalance ? "eye-off" : "eye"} />{showBalance ? "Sembunyikan" : "Lihat saldo"}</button></div>
-          <div className="balance-value-row"><strong>{loading ? "Memuat saldo…" : showBalance ? money(summary.balance ?? 0) : "••••••••"}</strong><FinanceIcon name="wallet-large" /></div>
+          <div className="balance-value-row"><strong>{loading ? "Memuat saldo…" : showBalance ? money(summary.balance ?? 0) : "••••••••"}</strong></div>
           <small>{summary.balance === null ? "Belum ada rekening kas aktif · Saldo Rp0" : "Gabungan saldo seluruh rekening kas aktif · Tunai dan Bank"}</small>
         </div>
         <div className="dashboard-month">
@@ -252,7 +252,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
 function FinanceIcon({ name }: { name: string }) {
   const common = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
-  if (name === "wallet-large") return <svg {...common} viewBox="0 0 120 88" stroke="none"><path d="M17 21 77 5q8-2 11 6l4 12" fill="#bfdbfe" opacity=".9"/><path d="M12 25h82q8 0 8 8v43H18q-8 0-8-8V33q0-8 2-8Z" fill="#dbeafe"/><path d="M12 31q0-7 8-7h75q7 0 7 7v8H12Z" fill="#93c5fd"/><path d="M72 48h38v25H72q-11 0-11-12.5T72 48Z" fill="#60a5fa"/><path d="M77 54h33v14H77q-6 0-6-7t6-7Z" fill="#eff6ff"/><circle cx="88" cy="61" r="3.5" fill="#2563eb"/></svg>;
   if (name === "wallet") return <svg {...common}><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h14v14H5a2 2 0 0 1-2-2V7.5Z"/><path d="M3.5 8H20"/><path d="M15 12h5v4h-5a2 2 0 0 1 0-4Z"/><path d="M17.5 14h.01"/></svg>;
   if (name === "eye" || name === "eye-off") return <svg {...common}>{name === "eye" ? <><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></> : <><path d="m3 3 18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.2 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.7"/><path d="M6.2 6.3C3.8 8 2.5 12 2.5 12s3.3 6 9.5 6c1 0 2-.2 2.8-.5"/></>}</svg>;
   if (name === "income" || name === "expense") return <svg {...common}><path d={name === "income" ? "M12 16V3m-5 5 5-5 5 5" : "M12 8v13m-5-5 5 5 5-5"}/><path d="M5 14v5h14v-5"/></svg>;
