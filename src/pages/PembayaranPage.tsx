@@ -20,6 +20,9 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
   const [periods, setPeriods] = useState<Period[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [paymentSearch, setPaymentSearch] = useState("");
+  const [paymentHasMore, setPaymentHasMore] = useState(false);
+  const [paymentLoadingMore, setPaymentLoadingMore] = useState(false);
   const [selectedBill, setSelectedBill] = useState("");
   const [amount, setAmount] = useState("");
   const [paymentDate, setPaymentDate] = useState(today());
@@ -39,11 +42,11 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
       supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah"),
       supabase.from("periode_iuran").select("id,nama_periode,jenis_iuran(nama,kantong_dana_id)"),
       supabase.from("akun_kas").select("id,nama_tampilan,kantong_dana_id").eq("is_active", true).eq("kanal", "tunai"),
-      supabase.from("pembayaran_iuran").select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan").eq("status", "posted").order("created_at", { ascending: false }).limit(10),
+      supabase.from("pembayaran_iuran").select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan").eq("status", "posted").order("created_at", { ascending: false }).range(0, 49),
     ]);
       const failed = billResult.error || familyResult.error || periodResult.error || accountResult.error || paymentResult.error;
       if (failed) {
-        setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]);
+        setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]); setPaymentHasMore(false); setPaymentHasMore(false);
         setError("Data pembayaran belum dapat dimuat. Periksa koneksi dan hak akses.");
       } else {
         setBills((billResult.data ?? []) as BillSummary[]);
@@ -51,6 +54,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
         setPeriods((periodResult.data ?? []) as unknown as Period[]);
         setAccounts((accountResult.data ?? []) as Account[]);
         setPayments((paymentResult.data ?? []) as Payment[]);
+        setPaymentHasMore((paymentResult.data ?? []).length === 50);
       }
     } catch {
       setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]);
@@ -61,6 +65,36 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
   }, []);
 
   useEffect(() => { if (!permissionLoading && canView) void load(); }, [load, permissionLoading, canView]);
+  async function loadMorePayments() {
+    if (!supabase || paymentLoadingMore || !paymentHasMore) return;
+    setPaymentLoadingMore(true);
+    try {
+      const { data, error: queryError } = await supabase
+        .from("pembayaran_iuran")
+        .select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan")
+        .eq("status", "posted")
+        .order("created_at", { ascending: false })
+        .range(payments.length, payments.length + 49);
+      if (queryError) {
+        setError("Riwayat berikutnya belum dapat dimuat. Silakan coba lagi.");
+      } else {
+        const next = (data ?? []) as Payment[];
+        setPayments((current) => [...current, ...next]);
+        setPaymentHasMore(next.length === 50);
+      }
+    } catch {
+      setError("Koneksi terputus saat memuat riwayat pembayaran.");
+    } finally {
+      setPaymentLoadingMore(false);
+    }
+  }
+
+  const visiblePayments = payments.filter((payment) => {
+    const q = paymentSearch.trim().toLocaleLowerCase("id");
+    return !q || [payment.nomor_kwitansi, payment.tanggal_bayar, payment.catatan ?? ""]
+      .some((value) => value.toLocaleLowerCase("id").includes(q));
+  });
+
   const familyMap = useMemo(() => new Map(families.map((item) => [item.id, item])), [families]);
   const periodMap = useMemo(() => new Map(periods.map((item) => [item.id, item])), [periods]);
   const selected = bills.find((item) => item.tagihan_iuran_id === selectedBill) ?? null;
@@ -145,8 +179,10 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
       </section>
 
       <section className="payment-history">
-        <div className="section-heading"><div><p className="eyebrow">RIWAYAT</p><h3>Pembayaran terbaru</h3></div><span className="small-note">10 transaksi terakhir</span></div>
-        {loading ? <div className="empty-state">Memuat pembayaran…</div> : payments.length === 0 ? <div className="empty-state">Belum ada pembayaran tercatat.</div> : payments.map((payment) => <div className="payment-history-row" key={payment.id}><div><strong>{payment.nomor_kwitansi}</strong><small>{dateLabel(payment.tanggal_bayar)}{payment.catatan ? " · " + payment.catatan : ""}</small></div><b>{money(Number(payment.nominal))}</b></div>)}
+        <div className="section-heading"><div><p className="eyebrow">RIWAYAT</p><h3>Riwayat pembayaran</h3></div><span className="small-note">{payments.length} transaksi dimuat</span></div>
+        <input className="recipient-search" value={paymentSearch} onChange={(e) => setPaymentSearch(e.target.value)} placeholder="Cari nomor kwitansi, tanggal, atau catatan…" aria-label="Cari riwayat pembayaran" />
+        {loading ? <div className="empty-state">Memuat pembayaran…</div> : visiblePayments.length === 0 ? <div className="empty-state">{payments.length === 0 ? "Belum ada pembayaran tercatat." : "Tidak ada transaksi yang cocok dengan pencarian."}</div> : visiblePayments.map((payment) => <div className="payment-history-row" key={payment.id}><div><strong>{payment.nomor_kwitansi}</strong><small>{dateLabel(payment.tanggal_bayar)}{payment.catatan ? " · " + payment.catatan : ""}</small></div><b>{money(Number(payment.nominal))}</b></div>)}
+        {!loading && paymentHasMore && <div className="form-actions"><button className="secondary-button" type="button" onClick={loadMorePayments} disabled={paymentLoadingMore}>{paymentLoadingMore ? "Memuat…" : "Muat 50 transaksi berikutnya"}</button></div>}
       </section>
     </section>
   );
