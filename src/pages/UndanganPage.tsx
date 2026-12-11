@@ -44,7 +44,7 @@ function makePdf(lines:string[]){
  pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
  return new Blob([new TextEncoder().encode(pdf)],{type:"application/pdf"});
 }
-function wrap(text:string,max=82){const words=text.split(/\\s+/);const out:string[]=[];let line="";for(const raw of words){let word=raw;while(word.length>max){if(line){out.push(line);line="";}out.push(word.slice(0,max));word=word.slice(max);}if(!word)continue;if((line+" "+word).trim().length>max&&line){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;}
+function wrap(text:string,max=82){const words=text.split(/\s+/);const out:string[]=[];let line="";for(const raw of words){let word=raw;while(word.length>max){if(line){out.push(line);line="";}out.push(word.slice(0,max));word=word.slice(max);}if(!word)continue;if((line+" "+word).trim().length>max&&line){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;}
 
 export default function UndanganPage({userId,role,onBack,onSignOut}:{userId:string;role:string|null;onBack:()=>void;onSignOut:()=>void}){
  const {can_view:canViewInvitation,can_add:canAddInvitation,permissionLoading:invitationPermissionLoading}=useModulePermission("undangan",userId,role==="super_admin");
