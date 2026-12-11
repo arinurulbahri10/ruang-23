@@ -2587,7 +2587,7 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
   color:#fff;
   font-size:clamp(9px,2.6vw,11px);
   line-height:1.2;
-  font-weight:700;
+  font-weight:400;
   text-align:center;
   overflow-wrap:anywhere;
 }
