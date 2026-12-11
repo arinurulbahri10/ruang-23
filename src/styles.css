@@ -2550,3 +2550,53 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
 .activity-expense { color:#dc2626; }
 :root[data-theme="dark"] .dashboard-activity-list { background:var(--ds-surface); border-color:var(--ds-border); }
 @media(max-width:520px) { .dashboard-activity-row { gap:9px; padding:11px 10px; } .activity-direction-icon { flex-basis:33px; width:33px; height:33px; } .dashboard-activity-row > strong { font-size:11px; } }
+
+
+/* Dashboard: compact 4-in-a-row quick shortcuts using the live accent preference. */
+.dashboard-shortcuts-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+}
+.dashboard-shortcut-card {
+  display:flex;
+  min-width:0;
+  min-height:88px;
+  padding:11px 5px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px solid var(--ds-accent);
+  border-radius:16px;
+  color:#fff;
+  background:var(--ds-accent);
+  box-shadow:0 5px 14px color-mix(in srgb,var(--ds-accent) 18%,transparent);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.dashboard-shortcut-card svg {
+  width:23px;
+  height:23px;
+  flex:0 0 auto;
+  color:#fff;
+  stroke:currentColor;
+}
+.dashboard-shortcut-card span {
+  color:#fff;
+  font-size:clamp(9px,2.6vw,11px);
+  line-height:1.2;
+  font-weight:700;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.dashboard-shortcut-card:hover { filter:brightness(1.06); box-shadow:0 7px 18px color-mix(in srgb,var(--ds-accent) 25%,transparent); }
+.dashboard-shortcut-card:active { transform:scale(.97); }
+.dashboard-shortcut-card:focus-visible { outline:3px solid color-mix(in srgb,var(--ds-accent) 35%,white); outline-offset:3px; }
+@media(max-width:380px) {
+  .dashboard-shortcuts-grid { gap:6px; }
+  .dashboard-shortcut-card { min-height:80px; padding:9px 3px; border-radius:13px; gap:6px; }
+  .dashboard-shortcut-card svg { width:20px; height:20px; }
+  .dashboard-shortcut-card span { font-size:9px; }
+}
