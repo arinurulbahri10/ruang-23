@@ -2478,3 +2478,17 @@ textarea:focus-visible,[tabindex]:focus-visible {
   .family-cell-status { grid-column:1; grid-row:3; }
   .family-cell-action { grid-column:2; grid-row:2 / span 2; align-self:center; }
 }
+
+
+/* Shared compact sign-out action in the branded module header */
+.module-top-header { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.module-header-exit { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; padding:0; border:1px solid rgb(255 255 255 / 24%); border-radius:12px; color:#fff; background:rgb(255 255 255 / 9%); cursor:pointer; transition:background .18s ease, transform .18s ease; }
+.module-header-exit svg { width:20px; height:20px; }
+.module-header-exit:hover { background:rgb(255 255 255 / 18%); }
+.module-header-exit:active { transform:scale(.96); }
+.module-header-exit:focus-visible { outline:3px solid rgb(255 255 255 / 65%); outline-offset:3px; }
+@media (max-width:520px) {
+  .module-top-header { gap:10px; }
+  .module-header-exit { flex-basis:34px; width:34px; height:34px; border-radius:11px; }
+  .module-header-exit svg { width:18px; height:18px; }
+}
