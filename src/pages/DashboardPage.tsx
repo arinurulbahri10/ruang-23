@@ -38,6 +38,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const permissionLoading = [keluargaPermission, iuranPermission, pembayaranPermission, kasPermission, laporanPermission, arsipPermission, undanganPermission, pengaturanPermission].some((p) => p.permissionLoading);
   const [summary, setSummary] = useState<Summary>(empty);
   const [chartRows, setChartRows] = useState<CashChartRow[]>([]);
+  const [trendRange, setTrendRange] = useState<"6m" | "year">("6m");
+  const [trendYear, setTrendYear] = useState(new Date().getFullYear());
   const [activities, setActivities] = useState<ActivityRow[]>([]);
   const [activityFilter, setActivityFilter] = useState<"all" | "income" | "expense">("all");
   const [loading, setLoading] = useState(true);
@@ -115,7 +117,9 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       const client = supabase;
       if (!client) throw new Error("Koneksi Supabase belum tersedia.");
       const start = monthStart();
-      const trendDate = new Date(); trendDate.setDate(1); trendDate.setMonth(trendDate.getMonth() - 5);
+      const trendDate = new Date();
+      if (trendRange === "year") trendDate.setFullYear(trendYear, 0, 1);
+      else { trendDate.setDate(1); trendDate.setMonth(trendDate.getMonth() - 5); }
       const trendStart = trendDate.getFullYear() + "-" + String(trendDate.getMonth() + 1).padStart(2, "0") + "-01";
       // PostgREST may cap a response at 1,000 rows. Read each permitted dataset
       // in stable, bounded pages so dashboard totals do not silently truncate.
@@ -216,7 +220,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     } finally {
       setLoading(false);
     }
-  }, [keluargaPermission.can_view, iuranPermission.can_view, pembayaranPermission.can_view, kasPermission.can_view]);
+  }, [keluargaPermission.can_view, iuranPermission.can_view, pembayaranPermission.can_view, kasPermission.can_view, trendRange, trendYear]);
 
   useEffect(() => { if (!permissionLoading) void load(); }, [load, permissionLoading]);
 
@@ -257,10 +261,12 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     }
   };
 
-  const monthKeys = Array.from({ length: 6 }, (_, i) => {
-    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i));
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-  });
+  const monthKeys = trendRange === "year"
+    ? Array.from({ length: 12 }, (_, i) => trendYear + "-" + String(i + 1).padStart(2, "0"))
+    : Array.from({ length: 6 }, (_, i) => {
+        const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i));
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      });
   const trend = monthKeys.map((key) => {
     const rows = chartRows.filter((row) => row.tanggal_transaksi?.startsWith(key));
     return {
@@ -271,7 +277,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     };
   });
   const chartMax = Math.max(1, ...trend.flatMap((item) => [item.income, item.expense]));
-  const linePoints = (key: "income" | "expense") => trend.map((item, i) => (18 + i * 56) + "," + (96 - (item[key] / chartMax) * 78)).join(" ");
+  const chartX = (index: number) => 18 + index * (280 / Math.max(1, trend.length - 1));
+  const linePoints = (key: "income" | "expense") => trend.map((item, i) => chartX(i) + "," + (96 - (item[key] / chartMax) * 78)).join(" ");
   const expenseGroups = new Map<string, number>();
   chartRows.filter((row) => row.arah === "expense" && row.tanggal_transaksi?.startsWith(monthStart())).forEach((row) => {
     const name = row.kategori || "Tanpa kategori";
@@ -326,7 +333,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
       <section className="dashboard-welcome">
         <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow dashboard-greeting-label">{timeGreeting.label} <span aria-hidden="true">{timeGreeting.icon}</span></p><h2>{displayName}</h2><p>{timeGreeting.message}</p></div></div>
-        <span className="role-chip">{roleLabel(role)}</span>
+        <span className="role-chip"><AppIcon name="shield-check" size={13} />{roleLabel(role)}</span>
       </section>
 
       {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
@@ -353,18 +360,29 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       </section>
 
       {kasPermission.can_view && <section className="dashboard-charts" aria-label="Grafik keuangan">
-        <div className="dashboard-section-title"><div><p className="eyebrow">ANALISIS KEUANGAN</p><h2>Tren 6 bulan</h2></div></div>
+        <div className="dashboard-section-title dashboard-trend-title">
+          <div><p className="eyebrow">ANALISIS KEUANGAN</p><h2>Tren Keuangan</h2></div>
+          <div className="dashboard-trend-controls" role="group" aria-label="Periode tren keuangan">
+            <div className="dashboard-trend-segment">
+              <button type="button" className={trendRange === "6m" ? "active" : ""} onClick={() => setTrendRange("6m")}>6 Bulan</button>
+              <button type="button" className={trendRange === "year" ? "active" : ""} onClick={() => setTrendRange("year")}>Tahunan</button>
+            </div>
+            {trendRange === "year" && <select aria-label="Pilih tahun grafik" value={trendYear} onChange={(event) => setTrendYear(Number(event.target.value))}>
+              {Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map((year) => <option key={year} value={year}>{year}</option>)}
+            </select>}
+          </div>
+        </div>
         <div className="dashboard-chart-grid">
           <article className="dashboard-chart-card">
-            <div className="dashboard-chart-heading"><strong>Tren pemasukan &amp; pengeluaran</strong><small>Enam bulan terakhir</small></div>
+            <div className="dashboard-chart-heading"><strong>Pemasukan &amp; Pengeluaran</strong><small>{trendRange === "year" ? "Januari–Desember " + trendYear : "Enam bulan terakhir"}</small></div>
             {loading ? <p className="empty-state">Memuat grafik…</p> : <svg className="trend-chart" viewBox="0 0 320 128" role="img" aria-label="Grafik tren pemasukan dan pengeluaran enam bulan terakhir">
               {[18, 44, 70, 96].map((y) => <line key={y} x1="18" x2="298" y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="3 4" />)}
               <polyline points={linePoints("income")} fill="none" stroke="#2563eb" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               <polyline points={linePoints("expense")} fill="none" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               {trend.map((item, i) => <g key={item.key}>
-                <circle cx={18 + i * 56} cy={96 - (item.income / chartMax) * 78} r="3.5" fill="#2563eb" />
-                <circle cx={18 + i * 56} cy={96 - (item.expense / chartMax) * 78} r="3.5" fill="#f59e0b" />
-                <text x={18 + i * 56} y="119" textAnchor="middle" fontSize="9" fill="#64748b">{item.label}</text>
+                <circle cx={chartX(i)} cy={96 - (item.income / chartMax) * 78} r={trend.length > 8 ? "2.5" : "3.5"} fill="#2563eb" />
+                <circle cx={chartX(i)} cy={96 - (item.expense / chartMax) * 78} r={trend.length > 8 ? "2.5" : "3.5"} fill="#f59e0b" />
+                <text x={chartX(i)} y="119" textAnchor="middle" fontSize={trend.length > 8 ? "7" : "9"} fill="#64748b">{item.label}</text>
               </g>)}
             </svg>}
             <div className="chart-legend"><span><i className="legend-income" />Pemasukan</span><span><i className="legend-expense" />Pengeluaran</span></div>
