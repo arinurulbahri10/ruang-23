@@ -2679,19 +2679,19 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:5px;
-  min-height:30px;
-  padding:0 10px;
+  gap:4px;
+  min-height:25px;
+  padding:0 8px;
   border:1px solid color-mix(in srgb,var(--ds-accent) 18%,var(--ds-border));
   border-radius:999px;
   color:var(--ds-accent);
   background:color-mix(in srgb,var(--ds-accent) 6%,var(--ds-surface));
-  font-size:10px;
+  font-size:9px;
   line-height:1;
   font-weight:650;
   white-space:nowrap;
 }
-.role-chip svg { flex:0 0 auto; }
+.role-chip svg { width:11px; height:11px; flex:0 0 auto; }
 .dashboard-section-title { align-items:center; margin:0 0 12px; }
 .dashboard-section-title h2 { margin:0; font-size:21px; line-height:1.2; letter-spacing:-.035em; }
 .dashboard-section-title .eyebrow { margin:0 0 3px; font-size:9px; letter-spacing:.1em; }
