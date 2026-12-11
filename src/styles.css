@@ -1937,3 +1937,49 @@ button:focus-visible,a:focus-visible {
 :root[data-theme="dark"] .dashboard-section-title h2 { color:var(--ds-text-strong); }
 :root[data-theme="dark"] .metric-card,
 :root[data-theme="dark"] .dashboard-chart-card { background:var(--ds-surface); border-color:var(--ds-border); }
+
+
+/* iPhone edge-to-edge top header: extend navy behind the status bar. */
+@media (max-width:760px) {
+  .app-with-mobile-nav {
+    padding-top:0!important;
+    margin-top:0!important;
+  }
+  .dashboard-page {
+    padding-top:0!important;
+    margin-top:0!important;
+  }
+  .dashboard-topbar {
+    margin-top:calc(-1 * env(safe-area-inset-top, 0px))!important;
+    padding-top:calc(10px + env(safe-area-inset-top, 0px))!important;
+    min-height:calc(94px + env(safe-area-inset-top, 0px))!important;
+    margin-bottom:15px!important;
+    border-radius:0 0 22px 22px!important;
+    background:#172554!important;
+    box-shadow:none!important;
+    overflow:hidden;
+  }
+  .dashboard-topbar::before,
+  .dashboard-topbar::after { display:none!important; }
+  .dashboard-topbar .brand { gap:9px!important; }
+  .dashboard-topbar .brand-mark {
+    flex-basis:50px!important;
+    width:50px!important;
+    height:50px!important;
+    border-radius:14px!important;
+    font-size:22px!important;
+  }
+  .dashboard-topbar .brand > div:last-child {
+    padding-left:9px!important;
+    border-left:1px solid rgb(255 255 255 / 30%);
+  }
+  .dashboard-topbar .brand h1 { font-size:21px!important; }
+  .dashboard-topbar .brand .eyebrow { font-size:9px!important; margin-bottom:2px!important; }
+  .dashboard-topbar .brand .subtitle { font-size:9px!important; margin-top:2px!important; }
+  .dashboard-topbar .signout-button {
+    min-height:34px!important;
+    padding:0 10px!important;
+    border-radius:11px!important;
+    font-size:10px!important;
+  }
+}
