@@ -17,6 +17,18 @@ const cards = [
   { title: "Laporan", description: "Rekap dan ekspor laporan keuangan.", module: "Laporan", icon: "04" },
 ];
 
+const getTimeGreeting = () => {
+  const hour = Number(new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date()));
+  if (hour >= 5 && hour < 11) return { label: "SELAMAT PAGI", icon: "☀️", message: "Semoga aktivitas hari ini lancar." };
+  if (hour >= 11 && hour < 15) return { label: "SELAMAT SIANG", icon: "🌤️", message: "Semoga aktivitas siang ini berjalan lancar." };
+  if (hour >= 15 && hour < 18) return { label: "SELAMAT SORE", icon: "🌇", message: "Selamat melanjutkan aktivitas." };
+  return { label: "SELAMAT MALAM", icon: "🌙", message: "Terima kasih telah mengelola administrasi RT." };
+};
+
 export default function DashboardPage({ displayName, avatarUrl, role, userId, notice, onOpenModule, onSignOut }: Props) {
   const superAdmin = role === "super_admin";
   const keluargaPermission = useModulePermission("keluarga", userId, superAdmin);
@@ -32,7 +44,15 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const [chartRows, setChartRows] = useState<CashChartRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
+  const [timeGreeting, setTimeGreeting] = useState(getTimeGreeting);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const updateGreeting = () => setTimeGreeting(getTimeGreeting());
+    updateGreeting();
+    const interval = window.setInterval(updateGreeting, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const load = useCallback(async () => {
     if (!supabase) {
@@ -154,7 +174,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       </header>
 
       <section className="dashboard-welcome">
-        <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow">SELAMAT DATANG</p><h2>{displayName}</h2><p>Administrasi RT, lebih tertata.</p></div></div>
+        <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow dashboard-greeting-label">{timeGreeting.label} <span aria-hidden="true">{timeGreeting.icon}</span></p><h2>{displayName}</h2><p>{timeGreeting.message}</p></div></div>
         <span className="role-chip">{roleLabel(role)}</span>
       </section>
 
