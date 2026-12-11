@@ -46,18 +46,20 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     setError("");
     try {
       const start = monthStart();
-      const [families, bills, transactions, accounts, pocketSummary] = await Promise.all([
+      const [families, bills, payments, transactions, accounts, pocketSummary] = await Promise.all([
         keluargaPermission.can_view ? supabase.from("keluarga").select("id,status_pendataan") : Promise.resolve({ data: [], error: null }),
         iuranPermission.can_view ? supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar") : Promise.resolve({ data: [], error: null }),
+        pembayaranPermission.can_view ? supabase.from("pembayaran_iuran").select("nominal").eq("status", "posted") : Promise.resolve({ data: [], error: null }),
         kasPermission.can_view ? supabase.from("v_buku_kas").select("tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start) : Promise.resolve({ data: [], error: null }),
         kasPermission.can_view ? supabase.from("akun_kas").select("id").eq("is_active", true) : Promise.resolve({ data: [], error: null }),
         kasPermission.can_view ? supabase.from("v_ringkasan_kantong_dana").select("kantong_dana_id,kode,nama,saldo_akhir") : Promise.resolve({ data: [], error: null }),
       ]);
-      const failed = families.error || bills.error || transactions.error || accounts.error || pocketSummary.error;
+      const failed = families.error || bills.error || payments.error || transactions.error || accounts.error || pocketSummary.error;
       if (failed) throw failed;
 
       const familyRows = families.data ?? [];
       const billRows = bills.data ?? [];
+      const paymentRows = payments.data ?? [];
       const txRows = transactions.data ?? [];
       setPockets((pocketSummary.data ?? []).filter((p) => ["DANA-IURAN-WARGA", "DANA-IURAN-WARUNG", "DANA-OPERASIONAL", "DANA-SOSIAL"].includes(p.kode ?? "")) as PocketSummary[]);
       let balance: number | null = null;
@@ -72,7 +74,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         activeFamilies: familyRows.filter((row) => row.status_pendataan === "aktif").length,
         bills: billRows.length,
         outstanding: billRows.filter((row) => Number(row.sisa_tagihan ?? 0) > 0).length,
-        paid: billRows.reduce((sum, row) => sum + Number(row.total_dibayar ?? 0), 0),
+        paid: paymentRows.reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
         income: txRows.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
         expense: txRows.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
         balance,
@@ -84,7 +86,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     } finally {
       setLoading(false);
     }
-  }, [keluargaPermission.can_view, iuranPermission.can_view, kasPermission.can_view]);
+  }, [keluargaPermission.can_view, iuranPermission.can_view, pembayaranPermission.can_view, kasPermission.can_view]);
 
   useEffect(() => { if (!permissionLoading) void load(); }, [load, permissionLoading]);
 
