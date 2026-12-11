@@ -5,7 +5,7 @@ type TextSize = "small" | "normal" | "large";
 type Accent = "blue" | "navy" | "sky";
 type Preferences = { theme: ThemeMode; textSize: TextSize; accent: Accent };
 
-type Props = { userId: string; onBack: () => void; onSignOut: () => void };
+type Props = { userId: string; onBack: () => void };
 
 const defaults: Preferences = { theme: "light", textSize: "normal", accent: "blue" };
 const storageKey = (userId: string) => `ruang23:appearance:${userId}`;
@@ -29,7 +29,7 @@ function applyPreferences(value: Preferences) {
   root.dataset.accent = value.accent;
 }
 
-export default function PengaturanTampilanPage({ userId, onBack, _onSignOut }: Props) {
+export default function PengaturanTampilanPage({ userId, onBack }: Props) {
   const [preferences, setPreferences] = useState<Preferences>(() => {
     try { return parsePreferences(localStorage.getItem(storageKey(userId))); }
     catch { return defaults; }
