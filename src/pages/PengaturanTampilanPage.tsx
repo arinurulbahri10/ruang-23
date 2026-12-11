@@ -88,7 +88,7 @@ export default function PengaturanTampilanPage({ userId, onBack }: Props) {
       </header>
       <div className="settings-heading">
         <p className="eyebrow">PREFERENSI PENGGUNA</p>
-        <h2>Pengaturan Tampilan</h2>
+        <div className="page-title-row"><span className="page-title-icon" aria-hidden="true">◐</span><div><h2>Pengaturan Tampilan</h2><p className="muted">Atur tema, ukuran teks, dan warna aksen aplikasi.</p></div></div>
         <p className="muted">Atur kenyamanan tampilan ruang kerja RUANG 23.</p>
       </div>
 
