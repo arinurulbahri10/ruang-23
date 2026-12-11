@@ -7,6 +7,7 @@ type Props = { displayName: string; avatarUrl?: string | null; role: string | nu
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 type CashChartRow = { tanggal_transaksi: string; arah: "income" | "expense"; nominal: number; kategori: string | null };
 type ActivityRow = { id: string; date: string; title: string; detail: string; direction: "income" | "expense"; amount: number };
+type UserNotification = { id: string; title: string; message: string; module_key: string | null; created_at: string; read_at: string | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; };
@@ -43,6 +44,12 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const [showBalance, setShowBalance] = useState(false);
   const [timeGreeting, setTimeGreeting] = useState(getTimeGreeting);
   const [error, setError] = useState("");
+  const [databaseConnected, setDatabaseConnected] = useState<boolean | null>(null);
+  const [notifications, setNotifications] = useState<UserNotification[]>([]);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [notificationLoading, setNotificationLoading] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
 
   useEffect(() => {
     const updateGreeting = () => setTimeGreeting(getTimeGreeting());
@@ -51,9 +58,39 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     return () => window.clearInterval(interval);
   }, []);
 
+  const loadNotifications = useCallback(async () => {
+    if (!supabase) return;
+    setNotificationLoading(true);
+    setNotificationError("");
+    try {
+      const [listResult, unreadResult] = await Promise.all([
+        supabase.from("user_notifications")
+          .select("id,title,message,module_key,created_at,read_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(15),
+        supabase.from("user_notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+          .is("read_at", null),
+      ]);
+      if (listResult.error) throw listResult.error;
+      if (unreadResult.error) throw unreadResult.error;
+      setNotifications((listResult.data ?? []) as UserNotification[]);
+      setUnreadNotifications(unreadResult.count ?? 0);
+    } catch {
+      setNotificationError("Notifikasi belum dapat dimuat.");
+    } finally {
+      setNotificationLoading(false);
+    }
+  }, [userId]);
+
+  useEffect(() => { void loadNotifications(); }, [loadNotifications]);
+
   const load = useCallback(async () => {
     if (!supabase) {
       setSummary(empty);
+      setDatabaseConnected(false);
       setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi.");
       setLoading(false);
       return;
@@ -115,6 +152,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         if (balanceResult.error) throw balanceResult.error;
         balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
       }
+      setDatabaseConnected(true);
       setChartRows(chartDataRows as CashChartRow[]);
       const duesCategoryIds = new Set((duesTypes as { kategori_kas_id: string }[]).map((item) => item.kategori_kas_id));
       const duesCategoryNames = new Set((duesCategories as { id: string; nama: string }[]).filter((item) => duesCategoryIds.has(item.id)).map((item) => item.nama));
@@ -156,6 +194,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         balance,
       });
     } catch {
+      setDatabaseConnected(false);
       setSummary(empty);
       setChartRows([]);
       setActivities([]);
@@ -166,6 +205,43 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   }, [keluargaPermission.can_view, iuranPermission.can_view, pembayaranPermission.can_view, kasPermission.can_view]);
 
   useEffect(() => { if (!permissionLoading) void load(); }, [load, permissionLoading]);
+
+  const refreshDashboard = () => { void load(); void loadNotifications(); };
+  const markNotificationRead = async (item: UserNotification) => {
+    if (!item.read_at && supabase) {
+      const readAt = new Date().toISOString();
+      const { error: updateError } = await supabase.from("user_notifications")
+        .update({ read_at: readAt })
+        .eq("id", item.id)
+        .eq("user_id", userId);
+      if (!updateError) {
+        setNotifications((current) => current.map((notification) => notification.id === item.id ? { ...notification, read_at: readAt } : notification));
+        setUnreadNotifications((count) => Math.max(0, count - 1));
+      }
+    }
+    setNotificationOpen(false);
+    const moduleNames: Record<string, string> = {
+      keluarga: "Keluarga", iuran: "Iuran", pembayaran: "Pembayaran",
+      buku_kas: "Buku Kas", laporan: "Laporan", arsip: "Arsip",
+      undangan: "Undangan", pengaturan: "Pengaturan",
+    };
+    const target = item.module_key ? moduleNames[item.module_key] : null;
+    if (target) onOpenModule(target);
+  };
+  const markAllNotificationsRead = async () => {
+    if (!supabase || unreadNotifications === 0) return;
+    const readAt = new Date().toISOString();
+    const { error: updateError } = await supabase.from("user_notifications")
+      .update({ read_at: readAt })
+      .eq("user_id", userId)
+      .is("read_at", null);
+    if (!updateError) {
+      setNotifications((current) => current.map((item) => item.read_at ? item : { ...item, read_at: readAt }));
+      setUnreadNotifications(0);
+    } else {
+      setNotificationError("Status notifikasi belum dapat diperbarui.");
+    }
+  };
 
   const monthKeys = Array.from({ length: 6 }, (_, i) => {
     const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i));
@@ -206,7 +282,32 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     <main className="dashboard-page">
       <header className="dashboard-topbar">
         <div className="brand"><div className="brand-mark">23</div><div><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div></div>
-        <button className="dashboard-signout-icon" type="button" onClick={onSignOut} aria-label="Keluar dari RUANG 23" title="Keluar"><AppIcon name="log-out" size={20} /></button>
+        <div className="dashboard-header-actions">
+          <button className={"dashboard-header-icon dashboard-refresh-button" + (loading ? " is-refreshing" : "")} type="button" onClick={refreshDashboard} aria-label="Perbarui data Dashboard" title="Perbarui data">
+            <AppIcon name="refresh-cw" size={19} />
+            <span className={"dashboard-database-dot " + (databaseConnected === true ? "is-online" : databaseConnected === false ? "is-offline" : "is-checking")} aria-label={databaseConnected === true ? "Database terhubung" : databaseConnected === false ? "Database terputus" : "Memeriksa koneksi database"} />
+          </button>
+          <div className="dashboard-notification-wrap">
+            <button className="dashboard-header-icon dashboard-notification-button" type="button" onClick={() => { const next = !notificationOpen; setNotificationOpen(next); if (next) void loadNotifications(); }} aria-label={unreadNotifications ? `Notifikasi, ${unreadNotifications} belum dibaca` : "Notifikasi"} aria-expanded={notificationOpen}>
+              <AppIcon name="bell" size={20} />
+              {unreadNotifications > 0 && <span className="dashboard-notification-badge">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
+            </button>
+            {notificationOpen && <section className="dashboard-notification-panel" aria-label="Notifikasi akun">
+              <div className="dashboard-notification-heading">
+                <div><strong>Notifikasi</strong><small>{unreadNotifications ? `${unreadNotifications} belum dibaca` : "Semua sudah dibaca"}</small></div>
+                <button type="button" onClick={() => void markAllNotificationsRead()} disabled={unreadNotifications === 0}>Tandai dibaca</button>
+              </div>
+              {notificationLoading ? <p className="dashboard-notification-empty">Memuat notifikasi…</p>
+                : notificationError ? <p className="dashboard-notification-empty">{notificationError}</p>
+                : notifications.length === 0 ? <p className="dashboard-notification-empty">Belum ada notifikasi untuk akun ini.</p>
+                : <div className="dashboard-notification-list">{notifications.map((item) => <button type="button" className={"dashboard-notification-item" + (item.read_at ? "" : " is-unread")} key={item.id} onClick={() => void markNotificationRead(item)}>
+                  <span className="dashboard-notification-indicator" />
+                  <span className="dashboard-notification-copy"><strong>{item.title}</strong><span>{item.message}</span><small>{new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}</small></span>
+                </button>)}</div>}
+            </section>}
+          </div>
+          <button className="dashboard-signout-icon" type="button" onClick={onSignOut} aria-label="Keluar dari RUANG 23" title="Keluar"><AppIcon name="log-out" size={20} /></button>
+        </div>
       </header>
 
       <section className="dashboard-welcome">
