@@ -91,7 +91,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     const channel = supabase
       .channel("user-notifications-" + userId)
       .on("postgres_changes", {
-        event: "INSERT",
+        event: "*",
         schema: "public",
         table: "user_notifications",
         filter: "user_id=eq." + userId,
