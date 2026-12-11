@@ -13,7 +13,7 @@ const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency",
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
 const dateLabel = (s: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(s + "T00:00:00"));
 
-export default function BukuKasPage({ userId, role, onBack, __onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
+export default function BukuKasPage({ userId, role, onBack }: { userId: string; role: string | null; onBack: () => void }) {
   const { can_view: canView, can_add: canAdd, permissionLoading } = useModulePermission("buku_kas", userId, role === "super_admin");
   const [rows, setRows] = useState<Tx[]>([]);
   const [cats, setCats] = useState<Cat[]>([]);
