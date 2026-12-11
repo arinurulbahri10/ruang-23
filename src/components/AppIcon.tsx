@@ -1,8 +1,8 @@
 import {
-  Archive, ArrowDownLeft, ArrowLeft, ArrowUpRight, Banknote, CalendarDays,
+  Archive, ArrowDownLeft, ArrowLeft, ArrowUpRight, Banknote, Building2, CalendarDays,
   CalendarPlus, ChartNoAxesColumn, CheckCircle, CircleAlert, CircleX,
-  CreditCard, Download, Eye, EyeOff, FileDown, FilePenLine, FilePlus,
-  FileSpreadsheet, FileText, House, KeyRound, Lock, LogOut, Mail, MapPin,
+  CreditCard, Download, Eye, EyeOff, FileDown, FilePenLine, FilePlus, History,
+  FileSpreadsheet, FileText, House, KeyRound, Layers, Lock, LogOut, Mail, MapPin,
   Monitor, Moon, MoveRight, Palette, Paintbrush, Pencil, Printer, Receipt,
   ReceiptText, RefreshCw, RotateCcw, Save, Search, Send, Settings, Shield,
   ShieldCheck, Tags, TrendingDown, TrendingUp, Type, Upload, UserCheck,
@@ -12,13 +12,13 @@ import {
 import type { LucideIcon, LucideProps } from "lucide-react";
 
 const icons: Record<string, LucideIcon> = {
-  archive: Archive, "arrow-down-left": ArrowDownLeft, "arrow-left": ArrowLeft,
+  archive: Archive, "arrow-down-left": ArrowDownLeft, "arrow-left": ArrowLeft, "building-2": Building2,
   "arrow-up-right": ArrowUpRight, banknote: Banknote, "calendar-days": CalendarDays,
   "calendar-plus": CalendarPlus, "chart-no-axes-column": ChartNoAxesColumn,
   "check-circle": CheckCircle, "circle-alert": CircleAlert, "x-circle": CircleX,
   "credit-card": CreditCard, download: Download, eye: Eye, "eye-off": EyeOff,
   "file-down": FileDown, "file-pen-line": FilePenLine, "file-plus": FilePlus,
-  "file-spreadsheet": FileSpreadsheet, "file-text": FileText, house: House,
+  "file-spreadsheet": FileSpreadsheet, "file-text": FileText, house: House, history: History, layers: Layers,
   "key-round": KeyRound, lock: Lock, "log-out": LogOut, mail: Mail,
   "map-pin": MapPin, monitor: Monitor, moon: Moon, "move-right": MoveRight,
   palette: Palette, paintbrush: Paintbrush, pencil: Pencil, printer: Printer,
@@ -26,7 +26,7 @@ const icons: Record<string, LucideIcon> = {
   "rotate-ccw": RotateCcw, save: Save, search: Search, send: Send,
   settings: Settings, shield: Shield, "shield-check": ShieldCheck, tags: Tags,
   "trending-down": TrendingDown, "trending-up": TrendingUp, type: Type,
-  upload: Upload, "user-check": UserCheck, "user-minus": UserMinus,
+  smartphone: Smartphone, upload: Upload, "user-check": UserCheck, "user-minus": UserMinus,
   "user-plus": UserPlus, "user-round": UserRound, "user-round-cog": UserRoundCog,
   "user-round-x": UserRoundX, users: Users, wallet: Wallet, x: X,
 };
