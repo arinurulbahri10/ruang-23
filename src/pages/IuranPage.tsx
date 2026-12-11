@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
@@ -33,6 +33,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   const [notice, setNotice] = useState("");
   const [editingType, setEditingType] = useState<string | null>(null);
   const [typeForm, setTypeForm] = useState({ nama: "", tipe: "monthly" as "monthly" | "incidental", kategori_kas_id: "", is_active: true });
+  const recipientRequest = useRef(0);
 
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi."); return; }
@@ -68,16 +69,20 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   }, [households, search]);
 
   async function openPeriod(period: Period) {
+    const requestId = ++recipientRequest.current;
     setSelectedPeriod(period.id);
+    setSelectedHouseholds([]);
     setShowForm(false);
     setError("");
     setNotice("");
     if (!supabase) { setError("Koneksi Supabase belum tersedia."); return; }
     try {
       const { data, error: queryError } = await supabase.from("periode_iuran_penerima").select("keluarga_id").eq("periode_iuran_id", period.id);
+      if (requestId !== recipientRequest.current) return;
       if (queryError) throw queryError;
       setSelectedHouseholds((data ?? []).map((row) => row.keluarga_id));
     } catch {
+      if (requestId !== recipientRequest.current) return;
       setError("Daftar penerima periode belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba lagi.");
       setSelectedHouseholds([]);
     }
