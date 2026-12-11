@@ -45,7 +45,15 @@ Deno.serve(async (req: Request) => {
   }
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return respond(400, { error: "Invalid JSON body" }); }
+  try {
+    const parsed: unknown = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return respond(400, { error: "JSON body must be an object" });
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return respond(400, { error: "Invalid JSON body" });
+  }
   const action = body.action;
   const audit = async (event: string, targetId: string, reason: string) => {
     const { error } = await admin.from("audit_logs").insert({
@@ -117,6 +125,14 @@ Deno.serve(async (req: Request) => {
     const targetRole = typeof body.role === "string" ? body.role : "";
     const allowedRoles = ["super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas"];
     if (!userId || !allowedRoles.includes(targetRole)) return respond(400, { error: "User ID or role is invalid" });
+    const { data: target, error: targetError } = await admin.from("profiles")
+      .select("id").eq("id", userId).maybeSingle();
+    if (targetError) return respond(500, { error: "Unable to verify target account" });
+    if (!target) return respond(404, { error: "User not found" });
+    const { data: existingRole, error: existingRoleError } = await admin.from("user_roles")
+      .select("role").eq("user_id", userId).eq("role", targetRole).maybeSingle();
+    if (existingRoleError) return respond(500, { error: "Unable to verify target role" });
+    if (!existingRole) return respond(404, { error: "User does not have this role" });
     if (targetRole === "super_admin") {
       const { data: activeAdmins, error: adminsError } = await admin.from("user_roles")
         .select("user_id").eq("role", "super_admin");
