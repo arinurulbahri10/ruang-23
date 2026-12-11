@@ -121,6 +121,9 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       if (trendRange === "year") trendDate.setFullYear(trendYear, 0, 1);
       else { trendDate.setDate(1); trendDate.setMonth(trendDate.getMonth() - 5); }
       const trendStart = trendDate.getFullYear() + "-" + String(trendDate.getMonth() + 1).padStart(2, "0") + "-01";
+      // Keep current-month rows available for the expense composition card,
+      // even when the user is viewing a previous calendar year.
+      const chartDataStart = trendStart < monthStart() ? trendStart : monthStart();
       // PostgREST may cap a response at 1,000 rows. Read each permitted dataset
       // in stable, bounded pages so dashboard totals do not silently truncate.
       const loadAll = async <T,>(buildQuery: () => any): Promise<T[]> => {
@@ -151,7 +154,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           ? loadAll<{ id: string }>(() => client.from("akun_kas").select("id").eq("is_active", true).order("id", { ascending: true }))
           : Promise.resolve([]),
         kasPermission.can_view
-          ? loadAll<CashChartRow>(() => client.from("v_buku_kas").select("tanggal_transaksi,arah,nominal,kategori").gte("tanggal_transaksi", trendStart).order("tanggal_transaksi", { ascending: true }))
+          ? loadAll<CashChartRow>(() => client.from("v_buku_kas").select("tanggal_transaksi,arah,nominal,kategori").gte("tanggal_transaksi", chartDataStart).order("tanggal_transaksi", { ascending: true }))
           : Promise.resolve([]),
         iuranPermission.can_view
           ? loadAll<{ kategori_kas_id: string }>(() => client.from("jenis_iuran").select("kategori_kas_id").order("id", { ascending: true }))
