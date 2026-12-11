@@ -81,7 +81,9 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
         p_alasan: openingReason.trim(), p_request_id: crypto.randomUUID(),
       });
       if (rpcError) throw rpcError;
-      setNotice("Pengajuan saldo berhasil dikirim untuk persetujuan Ketua RT atau Super Admin.");
+      setNotice(isInitial && role === "super_admin"
+        ? "Saldo awal berhasil ditetapkan langsung oleh Super Admin."
+        : "Pengajuan saldo berhasil dikirim untuk persetujuan.");
       setOpeningAmount(""); setOpeningReason(""); await load(); onChanged();
     } catch (e) { setError(e instanceof Error ? e.message : "Pengajuan saldo gagal."); }
     finally { setBusy(false); }
@@ -127,12 +129,12 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
     <div className="dashboard-metrics">{accounts.map(a => <div key={a.id}><span>{a.pocket} · {a.kanal === "bank" ? "Bank" : "Tunai"}</span><strong>{money(Number(a.saldo_akhir ?? 0))}</strong><small>{a.is_active ? (a.is_initialized ? "Saldo awal disahkan" : "Saldo awal belum disahkan") : "Tidak aktif"}</small></div>)}</div>
     {canRequest(role) && <div className="form-grid">
       <form className="family-form cash-form" onSubmit={submitOpening}>
-        <h3>{isInitial ? "Ajukan saldo awal" : "Ajukan penyesuaian saldo"}</h3>
+        <h3>{isInitial ? (role === "super_admin" ? "Tetapkan saldo awal" : "Ajukan saldo awal") : "Ajukan penyesuaian saldo"}</h3>
         <label>Rekening<select value={openingAccount} onChange={e => setOpeningAccount(e.target.value)} required>{active.map(a => <option key={a.id} value={a.id}>{a.pocket} · {a.kanal.toUpperCase()}</option>)}</select></label>
         <label>Tanggal efektif<input type="date" value={openingDate} onChange={e => setOpeningDate(e.target.value)} required /></label>
         <label>{isInitial ? "Saldo awal (Rp)" : "Penyesuaian (+ tambah / − kurangi)"}<input type="number" min={isInitial ? "0" : undefined} step="1" value={openingAmount} onChange={e => setOpeningAmount(e.target.value)} required /></label>
-        <label>Alasan<input value={openingReason} onChange={e => setOpeningReason(e.target.value)} minLength={5} required placeholder="Jelaskan sumber atau alasan saldo" /></label>
-        <button className="primary-button" type="submit" disabled={busy || !active.length}>{busy ? "Memproses…" : "Kirim pengajuan"}</button>
+        <label>{isInitial && role === "super_admin" ? "Keterangan penetapan" : "Alasan"}<input value={openingReason} onChange={e => setOpeningReason(e.target.value)} minLength={5} required placeholder="Jelaskan sumber atau alasan saldo" /></label>
+        <button className="primary-button" type="submit" disabled={busy || !active.length}>{busy ? "Memproses…" : (isInitial && role === "super_admin" ? "Tetapkan saldo awal" : "Kirim pengajuan")}</button>
       </form>
       <form className="family-form cash-form" onSubmit={submitTransfer}>
         <h3>Transfer antar-rekening</h3>
