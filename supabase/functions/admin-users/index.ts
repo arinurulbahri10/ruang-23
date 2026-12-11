@@ -126,9 +126,10 @@ Deno.serve(async (req: Request) => {
     const allowedRoles = ["super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas"];
     if (!userId || !allowedRoles.includes(targetRole)) return respond(400, { error: "User ID or role is invalid" });
     const { data: target, error: targetError } = await admin.from("profiles")
-      .select("id").eq("id", userId).maybeSingle();
+      .select("id,is_active").eq("id", userId).maybeSingle();
     if (targetError) return respond(500, { error: "Unable to verify target account" });
     if (!target) return respond(404, { error: "User not found" });
+    if (userId === callerId) return respond(400, { error: "You cannot revoke a role from your own account here" });
     const { data: existingRole, error: existingRoleError } = await admin.from("user_roles")
       .select("role").eq("user_id", userId).eq("role", targetRole).maybeSingle();
     if (existingRoleError) return respond(500, { error: "Unable to verify target role" });
@@ -141,7 +142,7 @@ Deno.serve(async (req: Request) => {
       const { data: activeProfiles, error: profilesError } = await admin.from("profiles")
         .select("id").eq("is_active", true).in("id", ids);
       if (profilesError) return respond(500, { error: "Unable to verify active Super Admin accounts" });
-      if ((activeProfiles ?? []).length <= 1 && ids.includes(userId)) {
+      if (target.is_active && (activeProfiles ?? []).length <= 1) {
         return respond(400, { error: "The last active Super Admin role cannot be revoked" });
       }
     }
