@@ -182,22 +182,22 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
       {kasPermission.can_view && <section className="dashboard-finance" aria-label="Ringkasan keuangan">
         <div className="dashboard-balance">
-          <div className="dashboard-balance-head"><span>Saldo kas saat ini</span><button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}>{showBalance ? "Sembunyikan" : "Lihat saldo"} <span aria-hidden="true">{showBalance ? "◉" : "◎"}</span></button></div>
-          <strong>{loading ? "Memuat saldo…" : showBalance ? money(summary.balance ?? 0) : "••••••••"}</strong>
+          <div className="dashboard-balance-head"><span className="balance-label"><FinanceIcon name="wallet" />Saldo Kas Saat Ini</span><button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}><FinanceIcon name={showBalance ? "eye-off" : "eye"} />{showBalance ? "Sembunyikan" : "Lihat saldo"}</button></div>
+          <div className="balance-value-row"><strong>{loading ? "Memuat saldo…" : showBalance ? money(summary.balance ?? 0) : "••••••••"}</strong><FinanceIcon name="wallet-large" /></div>
           <small>{summary.balance === null ? "Belum ada rekening kas aktif · Saldo Rp0" : "Gabungan saldo seluruh rekening kas aktif · Tunai dan Bank"}</small>
         </div>
         <div className="dashboard-month">
-          <div><span>Pemasukan bulan ini</span><strong>{loading ? "—" : money(summary.income)}</strong></div>
-          <div><span>Pengeluaran bulan ini</span><strong>{loading ? "—" : money(summary.expense)}</strong></div>
+          <div className="month-card income-card"><span className="month-icon"><FinanceIcon name="income" /></span><span>Pemasukan Bulan Ini</span><strong>{loading ? "—" : money(summary.income)}</strong></div>
+          <div className="month-card expense-card"><span className="month-icon"><FinanceIcon name="expense" /></span><span>Pengeluaran Bulan Ini</span><strong>{loading ? "—" : money(summary.expense)}</strong></div>
         </div>
       </section>}
 
       <section className="dashboard-quick">
         <div className="dashboard-section-title"><div><p className="eyebrow">RINGKASAN</p><h2>Ikhtisar RT</h2></div><button type="button" className="refresh-button" onClick={() => void load()} disabled={loading}>↻ Perbarui</button></div>
         <div className="dashboard-metrics">
-          {keluargaPermission.can_view && <div><span>Data keluarga</span><strong>{loading ? "—" : summary.families}</strong><small>{summary.activeFamilies} keluarga aktif</small></div>}
-          {iuranPermission.can_view && <div><span>Total tagihan</span><strong>{loading ? "—" : summary.bills}</strong><small>{summary.outstanding} masih memiliki sisa</small></div>}
-          {pembayaranPermission.can_view && <div><span>Pembayaran tercatat</span><strong>{loading ? "—" : money(summary.paid)}</strong><small>Akumulasi pembayaran</small></div>}
+          {keluargaPermission.can_view && <div className="metric-card"><span className="metric-icon family-icon"><FinanceIcon name="users" /></span><span>Data Keluarga</span><strong>{loading ? "—" : summary.families}</strong><small>{summary.activeFamilies} keluarga aktif</small></div>}
+          {iuranPermission.can_view && <div className="metric-card"><span className="metric-icon bill-icon"><FinanceIcon name="receipt" /></span><span>Total Tagihan</span><strong>{loading ? "—" : summary.bills}</strong><small>{summary.outstanding} masih memiliki sisa</small></div>}
+          {pembayaranPermission.can_view && <div className="metric-card"><span className="metric-icon payment-icon"><FinanceIcon name="card" /></span><span>Pembayaran Tercatat</span><strong>{loading ? "—" : money(summary.paid)}</strong><small>Akumulasi pembayaran</small></div>}
         </div>
       </section>
 
@@ -235,7 +235,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       <section className="dashboard-modules">
         <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Kelola RUANG 23</h2></div></div>
         <div className="dashboard-module-grid">
-          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span>{card.icon}</span><div><strong>{card.title}</strong><small>{card.description}</small></div><b aria-hidden="true">↗</b></button>)}
+          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span><FinanceIcon name={card.module === "Keluarga" ? "users" : card.module === "Pembayaran" ? "card" : card.module === "Buku Kas" ? "chart" : "report"} /></span><div><strong>{card.title}</strong><small>{card.description}</small></div><b aria-hidden="true">↗</b></button>)}
         </div>
         <div className="dashboard-secondary-nav">
           {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>}
@@ -247,4 +247,16 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
     </main>
   );
+}
+
+
+function FinanceIcon({ name }: { name: string }) {
+  const common = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (name === "wallet" || name === "wallet-large") return <svg {...common}><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h14v14H5a2 2 0 0 1-2-2V7.5Z"/><path d="M3.5 8H20"/><path d="M15 12h5v4h-5a2 2 0 0 1 0-4Z"/><path d="M17.5 14h.01"/></svg>;
+  if (name === "eye" || name === "eye-off") return <svg {...common}>{name === "eye" ? <><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></> : <><path d="m3 3 18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.2 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.7"/><path d="M6.2 6.3C3.8 8 2.5 12 2.5 12s3.3 6 9.5 6c1 0 2-.2 2.8-.5"/></>}</svg>;
+  if (name === "income" || name === "expense") return <svg {...common}><path d={name === "income" ? "M12 16V3m-5 5 5-5 5 5" : "M12 8v13m-5-5 5 5 5-5"}/><path d="M5 14v5h14v-5"/></svg>;
+  if (name === "users") return <svg {...common}><path d="M16 20v-1.5a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4V20"/><circle cx="10" cy="7.5" r="3.5"/><path d="M20 20v-1.5a4 4 0 0 0-3-3.8M16 4.2a3.5 3.5 0 0 1 0 6.6"/></svg>;
+  if (name === "receipt" || name === "report") return <svg {...common}><path d="M5 3h12l2 2v16l-3-1.5-3 1.5-3-1.5-3 1.5-2-1.5V3Z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>;
+  if (name === "card") return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18m-14 5h4"/></svg>;
+  return <svg {...common}><path d="M4 19V11m6 8V6m6 13v-5m5 5V3"/></svg>;
 }
