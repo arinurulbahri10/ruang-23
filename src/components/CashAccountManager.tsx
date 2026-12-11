@@ -137,7 +137,7 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
       <form className="family-form cash-form" onSubmit={submitTransfer}>
         <h3>Transfer antar-rekening</h3>
         <label>Rekening asal<select value={source} onChange={e => { setSource(e.target.value); setTarget(""); }} required>{active.map(a => <option key={a.id} value={a.id}>{a.pocket} · {a.kanal.toUpperCase()} · {money(Number(a.saldo_akhir ?? 0))}</option>)}</select></label>
-        <label>Rekening tujuan<select value={target} onChange={e => setTarget(e.target.value)} required><option value="">Pilih rekening tujuan</option>{targetOptions.map(a => <option key={a.id} value={a.id}>{a.nama_tampilan} · {a.kanal.toUpperCase()}</option>)}</select></label>
+        <label>Rekening tujuan<select value={target} onChange={e => setTarget(e.target.value)} required><option value="">Pilih rekening tujuan</option>{targetOptions.map(a => <option key={a.id} value={a.id}>{a.pocket} · {a.kanal.toUpperCase()}</option>)}</select></label>
         <label>Tanggal transfer<input type="date" value={date} onChange={e => setDate(e.target.value)} required /></label>
         <label>Nominal (Rp)<input type="number" min="1" step="1" value={amount} onChange={e => setAmount(e.target.value)} required /></label>
         <label>Keterangan<input value={transferDescription} onChange={e => setTransferDescription(e.target.value)} minLength={3} required /></label>
