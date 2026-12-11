@@ -2672,3 +2672,41 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
   .dashboard-header-icon > svg { width:18px; height:18px; }
   .dashboard-notification-panel { right:-39px; }
 }
+
+
+/* Dashboard refinement: role marker, compact section hierarchy and trend controls. */
+.role-chip {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:30px;
+  padding:0 10px;
+  border:1px solid color-mix(in srgb,var(--ds-accent) 18%,var(--ds-border));
+  border-radius:999px;
+  color:var(--ds-accent);
+  background:color-mix(in srgb,var(--ds-accent) 6%,var(--ds-surface));
+  font-size:10px;
+  line-height:1;
+  font-weight:650;
+  white-space:nowrap;
+}
+.role-chip svg { flex:0 0 auto; }
+.dashboard-section-title { align-items:center; margin:0 0 12px; }
+.dashboard-section-title h2 { margin:0; font-size:21px; line-height:1.2; letter-spacing:-.035em; }
+.dashboard-section-title .eyebrow { margin:0 0 3px; font-size:9px; letter-spacing:.1em; }
+.dashboard-chart-heading { gap:4px; margin-bottom:10px; }
+.dashboard-chart-heading strong { font-size:15px; line-height:1.3; }
+.dashboard-chart-heading small { font-size:11px; }
+.dashboard-trend-title { display:flex; justify-content:space-between; gap:10px; }
+.dashboard-trend-controls { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
+.dashboard-trend-segment { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--ds-border); border-radius:10px; background:var(--ds-surface); }
+.dashboard-trend-segment button { min-height:29px; padding:0 9px; border:0; border-radius:7px; color:var(--ds-text-muted); background:transparent; font-size:10px; font-weight:650; white-space:nowrap; cursor:pointer; }
+.dashboard-trend-segment button.active { color:var(--ds-accent); background:var(--ds-accent-soft); }
+.dashboard-trend-controls select { min-height:34px; max-width:92px; padding:0 8px; border:1px solid var(--ds-border); border-radius:9px; color:var(--ds-text-strong); background:var(--ds-surface); font-size:11px; }
+@media(max-width:520px) {
+  .dashboard-section-title h2 { font-size:20px; }
+  .dashboard-trend-title { align-items:flex-start; flex-direction:column; }
+  .dashboard-trend-controls { width:100%; justify-content:flex-start; }
+  .dashboard-chart-heading strong { font-size:14px; }
+}
