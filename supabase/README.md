@@ -20,8 +20,10 @@ The original SQL for the first 15 historical migrations is not present in this r
 - All 23 public tables have Row Level Security enabled.
 - `kategori_kas` includes the approved visible income and expense categories, plus internal reversal categories.
 - `jenis_iuran.kategori_kas_id` maps each dues type to its income category.
-- One active internal cash account, `Kas RT · Tunai`, supports the category-based cash-book workflow.
-- Previous four-pocket records and old accounts remain stored but inactive; no legacy table or historical record was deleted.
+- Four active fund pockets are configured: `Dana Iuran Warga`, `Dana Iuran Warung`, `Dana Operasional`, and `Dana Sosial`.
+- Eight active accounts are configured: Tunai and Bank for each of the four pockets. The legacy `Kas RT` pocket and its `Kas RT · Tunai` account remain inactive.
+- The current live dues type `Kas RT Bulanan` maps to category `Iuran Warga` and pocket `Dana Iuran Warga`.
+- Buku Kas classifies entries by `kategori_kas`; account selection and balances continue to resolve through the related fund pocket. No database records were changed during this UI alignment.
 - Payment and manual cash-transaction RPCs authorize Super Admin, Ketua RT, and Bendahara. The initial payment flow is cash-only.
 - Dues-period publication is restricted to Super Admin, Ketua RT, and Bendahara.
 - Draft period creation/editing and recipient selection allow Super Admin, Ketua RT, Bendahara, and Admin/Petugas. Publishing remains restricted to Super Admin, Ketua RT, and Bendahara.
