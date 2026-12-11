@@ -11,7 +11,7 @@ export default function ArsipPage({userId,role,onBack,onSignOut}:{userId:string;
  const {can_view:canView,can_add:canAdd,permissionLoading}=useModulePermission("arsip",userId,role==="super_admin");
  const [docs,setDocs]=useState<Doc[]>([]),[title,setTitle]=useState(""),[kind,setKind]=useState("Surat"),[file,setFile]=useState<File|null>(null),[filter,setFilter]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const load=useCallback(async()=>{if(!supabase){setLoading(false);setError("Koneksi Supabase belum tersedia.");return;}setLoading(true);setError("");try{const {data,error:err}=await supabase.from("arsip_dokumen").select("id,judul,jenis_dokumen,storage_path,mime_type,ukuran_byte,status,created_at").order("created_at",{ascending:false}).limit(300);if(err)throw err;setDocs((data??[]) as Doc[]);}catch{setError("Arsip belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba perbarui.");setDocs([]);}finally{setLoading(false);}},[]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{if(!permissionLoading&&canView)void load();},[load,permissionLoading,canView]);
  const visible=docs.filter(d=>(!filter||d.jenis_dokumen===filter));
  async function upload(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase||!canEdit(role)||!canAdd||!canView||!file)return;if(!title.trim()){setError("Isi judul dokumen terlebih dahulu.");return;}if(!allowed.includes(file.type)){setError("Format file harus PDF, JPG, PNG, DOCX, atau XLSX.");return;}if(file.size>maxSize){setError("Ukuran file melebihi batas 20 MB.");return;}
  setSaving(true);setError("");setNotice("");let uploadedPath:string|null=null;
@@ -22,7 +22,23 @@ export default function ArsipPage({userId,role,onBack,onSignOut}:{userId:string;
  uploadedPath=null;setNotice("Dokumen berhasil ditambahkan ke arsip.");setTitle("");setFile(null);const input=document.getElementById("archive-file") as HTMLInputElement|null;if(input)input.value="";await load();
  }catch(err){let cleanupFailed=false;if(uploadedPath){try{const {error:cleanupError}=await supabase.storage.from("ruang23-arsip").remove([uploadedPath]);cleanupFailed=!!cleanupError;}catch{cleanupFailed=true;}}setError(cleanupFailed?"Dokumen gagal dicatat dan file sementara belum dapat dibersihkan. Periksa Arsip sebelum mencoba lagi.":"Dokumen gagal disimpan: "+(err instanceof Error?err.message:"Periksa koneksi dan hak akses."));}finally{setSaving(false);}
  }
- async function openDoc(doc:Doc){if(!supabase)return;setError("");try{const {data,error:err}=await supabase.storage.from("ruang23-arsip").createSignedUrl(doc.storage_path,60);if(err)throw err;if(!data?.signedUrl)throw new Error("Tautan dokumen tidak tersedia.");const opened=window.open(data.signedUrl,"_blank","noopener,noreferrer");if(!opened)setError("Browser memblokir tab baru. Izinkan pop-up untuk membuka dokumen.");}catch{setError("Dokumen belum dapat dibuka. Periksa koneksi dan hak akses penyimpanan.");}}
+ async function openDoc(doc:Doc,download=false){
+  if(!supabase)return;
+  setError("");
+  const popup=window.open("about:blank","_blank");
+  if(!popup){setError("Browser memblokir tab baru. Izinkan pop-up untuk membuka dokumen.");return;}
+  popup.opener=null;
+  try{
+   const filename=doc.judul.replace(/[\\/:*?"<>|]/g,"-").slice(0,100)||"dokumen";
+   const {data,error:err}=await supabase.storage.from("ruang23-arsip").createSignedUrl(doc.storage_path,60,download?{download:filename}:undefined);
+   if(err)throw err;
+   if(!data?.signedUrl)throw new Error("Tautan dokumen tidak tersedia.");
+   popup.location.href=data.signedUrl;
+  }catch{
+   popup.close();
+   setError("Dokumen belum dapat dibuka. Periksa koneksi dan hak akses penyimpanan.");
+  }
+ }
  return <section className="page-section archive-page">
   <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">DOKUMEN RT</p><h2>Arsip</h2><p className="muted">Simpan dan temukan kembali dokumen penting RT dengan akses sesuai peran pengurus.</p></div>
   {error&&<p className="alert error" role="alert">{error}</p>}{notice&&<p className="alert success" role="status">{notice}</p>}
@@ -31,7 +47,7 @@ export default function ArsipPage({userId,role,onBack,onSignOut}:{userId:string;
   {!canEdit(role)&&<p className="archive-readonly">Akses lihat saja. Penambahan dokumen hanya tersedia untuk Sekretaris dan Super Admin.</p>}
   <div className="archive-toolbar"><label>Jenis dokumen<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua jenis</option>{["Surat","Undangan","Laporan","Keputusan","Administrasi","Lainnya"].map(x=><option key={x}>{x}</option>)}</select></label><button className="secondary-button" type="button" onClick={()=>void load()} disabled={loading}>↻ Perbarui</button></div>
   <section className="payment-history archive-list"><div className="section-heading"><div><p className="eyebrow">PENYIMPANAN DOKUMEN</p><h3>Daftar arsip</h3></div><span className="small-note">{visible.length} dokumen</span></div>
-   {loading?<div className="empty-state">Memuat arsip…</div>:!visible.length?<div className="empty-state">Belum ada dokumen untuk ditampilkan.</div>:visible.map(doc=><div className="archive-row" key={doc.id}><div className="archive-file-icon">{doc.mime_type==="application/pdf"?"PDF":doc.mime_type.startsWith("image/")?"IMG":doc.mime_type.includes("spreadsheet")?"XLS":"DOC"}</div><div className="archive-file-info"><strong>{doc.judul}</strong><small>{doc.jenis_dokumen} · {dateLabel(doc.created_at)} · {sizeLabel(doc.ukuran_byte)}</small></div><button className="text-button" type="button" onClick={()=>void openDoc(doc)}>Buka</button></div>)}
+   {loading?<div className="empty-state">Memuat arsip…</div>:!visible.length?<div className="empty-state">Belum ada dokumen untuk ditampilkan.</div>:visible.map(doc=><div className="archive-row" key={doc.id}><div className="archive-file-icon">{doc.mime_type==="application/pdf"?"PDF":doc.mime_type.startsWith("image/")?"IMG":doc.mime_type.includes("spreadsheet")?"XLS":"DOC"}</div><div className="archive-file-info"><strong>{doc.judul}</strong><small>{doc.jenis_dokumen} · {dateLabel(doc.created_at)} · {sizeLabel(doc.ukuran_byte)}</small></div><div className="archive-row-actions"><button className="text-button" type="button" onClick={()=>void openDoc(doc)}>Buka</button><button className="text-button" type="button" onClick={()=>void openDoc(doc,true)}>Unduh</button></div></div>)}
   </section>
   </>}
  </section>;
