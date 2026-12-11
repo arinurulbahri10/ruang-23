@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import AppIcon from "../components/AppIcon";
 import CashAccountManager from "../components/CashAccountManager";
 import FinancialReversalManager from "../components/FinancialReversalManager";
 
@@ -103,19 +104,19 @@ export default function BukuKasPage({ userId, role, onBack }: { userId: string; 
     } finally { setSaving(false); }
   }
 
-  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Buku Kas</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Buku Kas."}</p></section>;
+  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}><AppIcon name="arrow-left" size={16} /> Beranda</button><h2>Buku Kas</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Buku Kas."}</p></section>;
 
   return <section className="page-section">
-    <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div><div className="page-title-row"><span className="page-title-icon" aria-hidden="true">▥</span><div><p className="eyebrow">PENGELOLAAN KEUANGAN</p><h2>Buku Kas</h2><p className="muted">Catat pemasukan dan pengeluaran berdasarkan kategori, rekening, dan tanggal.</p></div></div></div>
-    <div className="cash-toolbar"><label>Periode laporan<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>{canAdd && canRecordRole(role) && <button className="primary-button" type="button" onClick={() => { setDirection("income"); setShowForm((v) => !v); }}>+ Catat transaksi</button>}</div>
+    <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div><div className="page-title-row"><span className="page-title-icon" aria-hidden="true"><AppIcon name="wallet" size={23} /></span><div><p className="eyebrow">PENGELOLAAN KEUANGAN</p><h2>Buku Kas</h2><p className="muted">Catat pemasukan dan pengeluaran berdasarkan kategori, rekening, dan tanggal.</p></div></div></div>
+    <div className="cash-toolbar"><label>Periode laporan<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>{canAdd && canRecordRole(role) && <button className="primary-button" type="button" onClick={() => { setDirection("income"); setShowForm((v) => !v); }}><AppIcon name="plus-circle" size={17} /> Catat transaksi</button>}</div>
     <div className="family-summary cash-summary"><div><strong>{money(income)}</strong><span>Total pemasukan</span></div><div><strong>{money(expense)}</strong><span>Total pengeluaran</span></div><div><strong>{money(income - expense)}</strong><span>Selisih periode</span></div></div>
     <CashAccountManager role={role} onChanged={() => void load()} />
     <FinancialReversalManager role={role} onChanged={() => void load()} />
     {!permissionLoading && !canView && <p className="alert error" role="alert">Anda belum memiliki izin melihat modul Buku Kas.</p>}
     {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
     {showForm && canAdd && canRecordRole(role) && <form className="family-form cash-form" onSubmit={save}>
-      <div className="section-heading"><h3>Catat transaksi kas</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}>Tutup</button></div>
-      <div className="cash-direction"><button type="button" className={direction === "income" ? "selected" : ""} onClick={() => setDirection("income")}>Pemasukan</button><button type="button" className={direction === "expense" ? "selected" : ""} onClick={() => setDirection("expense")}>Pengeluaran</button></div>
+      <div className="section-heading"><h3>Catat transaksi kas</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}><AppIcon name="x" size={16} /> Tutup</button></div>
+      <div className="cash-direction"><button type="button" className={direction === "income" ? "selected" : ""} onClick={() => setDirection("income")}><AppIcon name="arrow-down-left" color="#16A34A" size={17} /> Pemasukan</button><button type="button" className={direction === "expense" ? "selected" : ""} onClick={() => setDirection("expense")}><AppIcon name="arrow-up-right" color="#DC2626" size={17} /> Pengeluaran</button></div>
       <div className="form-grid">
         <label>Tanggal transaksi<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
         <label>Nominal (Rp)<input type="number" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} required /></label>
