@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import PWASettings from "../components/PWASettings";
 
 type AppRole = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
 type Props = { role: string | null; userId: string; onBack: () => void; onSignOut: () => void; onOpenAppearance: () => void };
@@ -26,6 +27,7 @@ const sections = [
   { id: "audit", title: "Riwayat Aktivitas", desc: "Jejak perubahan administrasi dan aktivitas sistem.", icon: "04" },
   { id: "profile", title: "Profil & Keamanan", desc: "Informasi akun dan penggantian kata sandi.", icon: "05" },
   { id: "appearance", title: "Pengaturan Tampilan", desc: "Tema, ukuran teks, dan warna aksen.", icon: "06" },
+  { id: "pwa", title: "Aplikasi & PWA", desc: "Pemasangan RUANG 23, status koneksi, dan pembaruan aplikasi.", icon: "07" },
 ] as const;
 
 export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpenAppearance }: Props) {
@@ -376,7 +378,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     } finally { setBusy(false); }
   }
 
-  const visibleSections = sections.filter((item) => item.id === "profile" || item.id === "appearance" || (item.id === "users" && isSuper) || (item.id === "audit" && ["super_admin","ketua_rt","bendahara","sekretaris"].includes(role ?? "")) || ((item.id === "rt" || item.id === "officers") && (isSuper || canViewSettings)));
+  const visibleSections = sections.filter((item) => item.id === "profile" || item.id === "appearance" || item.id === "pwa" || (item.id === "users" && isSuper) || (item.id === "audit" && ["super_admin","ketua_rt","bendahara","sekretaris"].includes(role ?? "")) || ((item.id === "rt" || item.id === "officers") && (isSuper || canViewSettings)));
   const current = sections.find((item) => item.id === section);
   return <main className="module-page">
     <header className="module-header"><button className="back-button" type="button" onClick={section === "home" ? onBack : () => { setSection("home"); setError(""); setMessage(""); }}>← {section === "home" ? "Kembali" : "Pengaturan"}</button><div className="module-header-actions"><button className="signout-button" type="button" onClick={onSignOut}>Keluar</button></div></header>
@@ -426,6 +428,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     {section === "audit" && <section className="settings-card">{!["super_admin","ketua_rt","bendahara","sekretaris"].includes(role ?? "") ? <p className="small-note">Akun ini belum memiliki izin melihat riwayat aktivitas.</p> : sectionLoading ? <p className="muted">Memuat riwayat aktivitas…</p> : <><p className="small-note">Menampilkan hingga 100 aktivitas terbaru yang boleh dibaca oleh peran akun ini.</p><div className="settings-audit-list">{audit.map((item) => <article key={item.id}><div><strong>{item.event_key}</strong><small>{item.entity_table}{item.actor_name ? " · oleh " + item.actor_name : ""}{item.reason ? " · " + item.reason : ""}</small></div><time>{new Date(item.created_at).toLocaleString("id-ID")}</time></article>)}{!audit.length && <p className="muted">Belum ada aktivitas yang dapat ditampilkan.</p>}</div></>}</section>}
     {section === "profile" && <section className="settings-card">{sectionLoading ? <p className="muted">Memuat profil akun…</p> : <><h3>Foto Profil</h3><div className="profile-avatar-editor"><div className="profile-avatar-preview">{avatarUrl ? <img src={avatarUrl} alt="Foto profil saat ini" /> : <span>{(displayName.trim()[0] || accountEmail[0] || "P").toUpperCase()}</span>}</div><div className="profile-avatar-actions"><label className="secondary-button profile-upload-button" htmlFor="profile-avatar-file">{busy ? "Memproses…" : avatarPath ? "Ganti Foto" : "Unggah Foto"}</label><input id="profile-avatar-file" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadAvatar(file); e.currentTarget.value = ""; }} /><small>JPG, PNG, atau WebP · Maksimal 2 MB</small>{avatarPath && <button className="text-button" type="button" disabled={busy} onClick={() => void removeAvatar()}>Hapus foto</button>}</div></div><div className="settings-divider" /><h3>Informasi Akun</h3><label className="settings-field"><span>Email login</span><input value={accountEmail} readOnly disabled /></label><label className="settings-field"><span>Nama tampilan</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Nama lengkap pengurus" maxLength={80} /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !displayName.trim()} onClick={() => void saveProfile()}>{busy ? "Menyimpan…" : "Simpan Profil"}</button></div><div className="settings-divider" /><h3>Keamanan Akun</h3><label className="settings-field"><span>Kata sandi baru</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 12 karakter" /></label><label className="settings-field"><span>Ulangi kata sandi baru</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ketik ulang kata sandi baru" /></label><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || newPassword.length < 12 || newPassword !== confirmPassword} onClick={() => void changePassword()}>{busy ? "Memproses…" : "Ubah Kata Sandi"}</button></div><p className="small-note">Email login ditampilkan sebagai informasi akun. Untuk keamanan, perubahan email belum disediakan. Kata sandi baru minimal 12 karakter dan harus dikonfirmasi.</p></>}</section>}
     {section === "appearance" && <section className="settings-card"><p>Preferensi tampilan tersedia pada halaman khusus.</p><button className="primary-button" type="button" onClick={onOpenAppearance}>Buka Pengaturan Tampilan</button></section>}
+    {section === "pwa" && <PWASettings />}
     <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
   </main>;
 }
