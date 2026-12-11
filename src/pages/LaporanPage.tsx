@@ -64,7 +64,7 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
   downloadXlsx("Laporan-RUANG-23-"+month+".xlsx",exportRows);
  }
  const rt=setting?.rt??"02",rw=setting?.rw??"03",location=[setting?.kelurahan,setting?.kecamatan,setting?.kabupaten,setting?.provinsi].filter(Boolean).join(" · ")||"Kelurahan Pabuaran · Cibinong · Bogor";
- const chair=officers.find(x=>/ketua/i.test(x.jabatan)&&x.tampil_tanda_tangan),treasurer=officers.find(x=>/bendahara/i.test(x.jabatan)&&x.tampil_tanda_tangan);
+ const chair=officers.find(x=>/ketua/i.test(x.jabatan)),treasurer=officers.find(x=>/bendahara/i.test(x.jabatan));
  if(permissionLoading) return <section className="page-section report-page"><p className="empty-state">Memeriksa izin akses laporan…</p></section>;
  if(!canView) return <section className="page-section report-page"><p className="alert error" role="alert">Anda belum memiliki izin melihat modul Laporan.</p><button className="back-button" type="button" onClick={onBack}>← Beranda</button></section>;
  return <section className="page-section report-page">
