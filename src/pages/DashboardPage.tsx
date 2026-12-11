@@ -111,6 +111,38 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
   useEffect(() => { if (!permissionLoading) void load(); }, [load, permissionLoading]);
 
+  const monthKeys = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  });
+  const trend = monthKeys.map((key) => {
+    const rows = chartRows.filter((row) => row.tanggal_transaksi?.startsWith(key));
+    return {
+      key,
+      label: new Intl.DateTimeFormat("id-ID", { month: "short" }).format(new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1)),
+      income: rows.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal || 0), 0),
+      expense: rows.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal || 0), 0),
+    };
+  });
+  const chartMax = Math.max(1, ...trend.flatMap((item) => [item.income, item.expense]));
+  const linePoints = (key: "income" | "expense") => trend.map((item, i) => (18 + i * 56) + "," + (96 - (item[key] / chartMax) * 78)).join(" ");
+  const expenseGroups = new Map<string, number>();
+  chartRows.filter((row) => row.arah === "expense" && row.tanggal_transaksi?.startsWith(monthStart())).forEach((row) => {
+    const name = row.kategori || "Tanpa kategori";
+    expenseGroups.set(name, (expenseGroups.get(name) ?? 0) + Number(row.nominal || 0));
+  });
+  const donutPalette = ["#2563EB", "#0EA5E9", "#14B8A6", "#F59E0B", "#8B5CF6", "#64748B"];
+  const expenseTotal = [...expenseGroups.values()].reduce((sum, value) => sum + value, 0);
+  const donutItems = [...expenseGroups.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  let donutOffset = 0;
+  const donutGradient = donutItems.length
+    ? "conic-gradient(" + donutItems.map((entry, i) => {
+        const start = donutOffset;
+        donutOffset += expenseTotal ? entry[1] / expenseTotal * 100 : 0;
+        return donutPalette[i % donutPalette.length] + " " + start + "% " + donutOffset + "%";
+      }).join(", ") + ")"
+    : "conic-gradient(#e2e8f0 0% 100%)";
+
   return (
     <main className="dashboard-page">
       <header className="dashboard-topbar">
