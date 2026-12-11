@@ -43,20 +43,36 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     setError("");
     try {
       const start = monthStart();
-      const [families, bills, payments, transactions, accounts] = await Promise.all([
-        keluargaPermission.can_view ? supabase.from("keluarga").select("id,status_pendataan") : Promise.resolve({ data: [], error: null }),
-        iuranPermission.can_view ? supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar") : Promise.resolve({ data: [], error: null }),
-        pembayaranPermission.can_view ? supabase.from("pembayaran_iuran").select("nominal").eq("status", "posted") : Promise.resolve({ data: [], error: null }),
-        kasPermission.can_view ? supabase.from("v_buku_kas").select("tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start) : Promise.resolve({ data: [], error: null }),
-        kasPermission.can_view ? supabase.from("akun_kas").select("id").eq("is_active", true) : Promise.resolve({ data: [], error: null }),
+      // PostgREST may cap a response at 1,000 rows. Read each permitted dataset
+      // in stable, bounded pages so dashboard totals do not silently truncate.
+      const loadAll = async <T,>(buildQuery: () => any): Promise<T[]> => {
+        const rows: T[] = [];
+        const pageSize = 1000;
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await buildQuery().range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          const page = (data ?? []) as T[];
+          rows.push(...page);
+          if (page.length < pageSize) return rows;
+        }
+      };
+      const [familyRows, billRows, paymentRows, txRows, accounts] = await Promise.all([
+        keluargaPermission.can_view
+          ? loadAll<{ id: string; status_pendataan: string }>(() => supabase.from("keluarga").select("id,status_pendataan").order("id", { ascending: true }))
+          : Promise.resolve([]),
+        iuranPermission.can_view
+          ? loadAll<{ tagihan_iuran_id: string; sisa_tagihan: number; total_dibayar: number }>(() => supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar").order("tagihan_iuran_id", { ascending: true }))
+          : Promise.resolve([]),
+        pembayaranPermission.can_view
+          ? loadAll<{ id: string; nominal: number }>(() => supabase.from("pembayaran_iuran").select("id,nominal").eq("status", "posted").order("id", { ascending: true }))
+          : Promise.resolve([]),
+        kasPermission.can_view
+          ? loadAll<{ id: string; tanggal_transaksi: string; arah: string; nominal: number }>(() => supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start).order("id", { ascending: true }))
+          : Promise.resolve([]),
+        kasPermission.can_view
+          ? loadAll<{ id: string }>(() => supabase.from("akun_kas").select("id").eq("is_active", true).order("id", { ascending: true }))
+          : Promise.resolve([]),
       ]);
-      const failed = families.error || bills.error || payments.error || transactions.error || accounts.error;
-      if (failed) throw failed;
-
-      const familyRows = families.data ?? [];
-      const billRows = bills.data ?? [];
-      const paymentRows = payments.data ?? [];
-      const txRows = transactions.data ?? [];
       let balance: number | null = null;
       const accountIds = (accounts.data ?? []).map((a) => a.id);
       if (kasPermission.can_view && accountIds.length) {
