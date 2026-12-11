@@ -41,22 +41,25 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
     }
     setLoading(true); setError("");
     try {
-      const [tx, category, pocket, account] = await Promise.all([
-        supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,nama_pencatat,kantong_dana,kanal,created_at").order("tanggal_transaksi", { ascending: false }).order("created_at", { ascending: false }).limit(1000),
+      const [category, pocket, account] = await Promise.all([
         supabase.from("kategori_kas").select("id,nama,arah,is_active").eq("is_active", true).order("nama"),
         supabase.from("kantong_dana").select("id,nama,kode,is_active").order("nama"),
         supabase.from("akun_kas").select("id,nama_tampilan,kanal,kantong_dana_id,is_active").order("nama_tampilan"),
       ]);
-      const failed = tx.error || category.error || pocket.error || account.error;
-      if (failed) {
-        setRows([]); setCats([]); setPockets([]); setAccounts([]);
-        setError("Data Buku Kas belum dapat dimuat. Periksa koneksi dan hak akses.");
-      } else {
-        setRows((tx.data ?? []) as Tx[]);
-        setCats((category.data ?? []) as Cat[]);
-        setPockets((pocket.data ?? []) as Pocket[]);
-        setAccounts((account.data ?? []) as Account[]);
+      if (category.error || pocket.error || account.error) throw category.error ?? pocket.error ?? account.error;
+      const allRows: Tx[] = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const { data, error: txError } = await supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,nama_pencatat,kantong_dana,kanal,created_at").order("tanggal_transaksi", { ascending: false }).order("created_at", { ascending: false }).range(offset, offset + pageSize - 1);
+        if (txError) throw txError;
+        const page = (data ?? []) as Tx[];
+        allRows.push(...page);
+        if (page.length < pageSize) break;
       }
+      setRows(allRows);
+      setCats((category.data ?? []) as Cat[]);
+      setPockets((pocket.data ?? []) as Pocket[]);
+      setAccounts((account.data ?? []) as Account[]);
     } catch {
       setRows([]); setCats([]); setPockets([]); setAccounts([]);
       setError("Koneksi terputus saat memuat Buku Kas. Silakan muat ulang halaman.");
