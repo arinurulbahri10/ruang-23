@@ -15,7 +15,6 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
   const [target, setTarget] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(today());
-  const [reason, setReason] = useState("");
   const [transferDescription, setTransferDescription] = useState("");
   const [openingAccount, setOpeningAccount] = useState("");
   const [openingAmount, setOpeningAmount] = useState("");
@@ -80,7 +79,7 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
 
   async function reviewOpening(id: string, approve: boolean) {
     if (!supabase || !canReview(role)) return;
-    const note = approve ? undefined : window.prompt("Alasan penolakan (minimal 5 karakter):") ?? "";
+    const note = approve ? "" : (window.prompt("Alasan penolakan (minimal 5 karakter):") ?? "");
     if (!approve && note.trim().length < 5) return;
     setBusy(true); setError(""); setNotice("");
     try {
