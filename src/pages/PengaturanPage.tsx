@@ -240,9 +240,12 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
     if (!selectedRole) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const { error } = await supabase.from("user_roles").insert({ user_id: targetUserId, role: selectedRole as AppRole, assigned_by: userId });
-      if (error) setError("Peran tidak berhasil ditambahkan. Mungkin peran tersebut sudah dimiliki akun ini.");
-      else { setMessage("Peran berhasil ditambahkan."); await loadUsers(); }
+      const ok = await callAdminUserFunction({ action: "assign_role", user_id: targetUserId, role: selectedRole });
+      if (ok) {
+        setRoleDrafts((v) => ({ ...v, [targetUserId]: "" as AppRole }));
+        setMessage("Peran berhasil ditambahkan.");
+        await loadUsers();
+      }
     } catch {
       setError("Koneksi terputus. Perubahan peran belum dapat dipastikan; periksa daftar peran sebelum mengulang.");
     } finally { setBusy(false); }
