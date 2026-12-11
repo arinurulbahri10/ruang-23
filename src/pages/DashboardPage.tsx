@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { useModulePermission } from "../hooks/useModulePermission";
 
-type Props = { displayName: string; avatarUrl?: string | null; role: string | null; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
+type Props = { displayName: string; avatarUrl?: string | null; role: string | null; userId: string; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
 type PocketSummary = { kantong_dana_id: string | null; kode: string | null; nama: string | null; saldo_akhir: number | null };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
@@ -16,7 +17,17 @@ const cards = [
   { title: "Laporan", description: "Rekap dan ekspor laporan keuangan.", module: "Laporan", icon: "04" },
 ];
 
-export default function DashboardPage({ displayName, avatarUrl, role, notice, onOpenModule, onSignOut }: Props) {
+export default function DashboardPage({ displayName, avatarUrl, role, userId, notice, onOpenModule, onSignOut }: Props) {
+  const superAdmin = role === "super_admin";
+  const keluargaPermission = useModulePermission("keluarga", userId, superAdmin);
+  const iuranPermission = useModulePermission("iuran", userId, superAdmin);
+  const pembayaranPermission = useModulePermission("pembayaran", userId, superAdmin);
+  const kasPermission = useModulePermission("buku_kas", userId, superAdmin);
+  const laporanPermission = useModulePermission("laporan", userId, superAdmin);
+  const arsipPermission = useModulePermission("arsip", userId, superAdmin);
+  const undanganPermission = useModulePermission("undangan", userId, superAdmin);
+  const pengaturanPermission = useModulePermission("pengaturan", userId, superAdmin);
+  const permissionLoading = [keluargaPermission, iuranPermission, pembayaranPermission, kasPermission, laporanPermission, arsipPermission, undanganPermission, pengaturanPermission].some((p) => p.permissionLoading);
   const [summary, setSummary] = useState<Summary>(empty);
   const [pockets, setPockets] = useState<PocketSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,11 +47,11 @@ export default function DashboardPage({ displayName, avatarUrl, role, notice, on
     try {
       const start = monthStart();
       const [families, bills, transactions, accounts, pocketSummary] = await Promise.all([
-        supabase.from("keluarga").select("id,status_pendataan"),
-        supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar"),
-        supabase.from("v_buku_kas").select("tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start),
-        supabase.from("akun_kas").select("id").eq("is_active", true),
-        supabase.from("v_ringkasan_kantong_dana").select("kantong_dana_id,kode,nama,saldo_akhir"),
+        keluargaPermission.can_view ? supabase.from("keluarga").select("id,status_pendataan") : Promise.resolve({ data: [], error: null }),
+        iuranPermission.can_view ? supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar") : Promise.resolve({ data: [], error: null }),
+        kasPermission.can_view ? supabase.from("v_buku_kas").select("tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start) : Promise.resolve({ data: [], error: null }),
+        kasPermission.can_view ? supabase.from("akun_kas").select("id").eq("is_active", true) : Promise.resolve({ data: [], error: null }),
+        kasPermission.can_view ? supabase.from("v_ringkasan_kantong_dana").select("kantong_dana_id,kode,nama,saldo_akhir") : Promise.resolve({ data: [], error: null }),
       ]);
       const failed = families.error || bills.error || transactions.error || accounts.error || pocketSummary.error;
       if (failed) throw failed;
@@ -51,7 +62,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, notice, on
       setPockets((pocketSummary.data ?? []).filter((p) => ["DANA-IURAN-WARGA", "DANA-IURAN-WARUNG", "DANA-OPERASIONAL", "DANA-SOSIAL"].includes(p.kode ?? "")) as PocketSummary[]);
       let balance: number | null = null;
       const accountIds = (accounts.data ?? []).map((a) => a.id);
-      if (accountIds.length) {
+      if (kasPermission.can_view && accountIds.length) {
         const balanceResult = await supabase.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir").in("akun_kas_id", accountIds);
         if (balanceResult.error) throw balanceResult.error;
         balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
@@ -73,9 +84,9 @@ export default function DashboardPage({ displayName, avatarUrl, role, notice, on
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [keluargaPermission.can_view, iuranPermission.can_view, kasPermission.can_view]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (!permissionLoading) void load(); }, [load, permissionLoading]);
 
   return (
     <main className="dashboard-page">
@@ -91,7 +102,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, notice, on
 
       {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
 
-      <section className="dashboard-pockets" aria-label="Empat kantong dana">
+      {kasPermission.can_view && <section className="dashboard-pockets" aria-label="Empat kantong dana">
         <div className="dashboard-section-title"><div><p className="eyebrow">PEMISAHAN DANA</p><h2>Saldo 4 Kantong Dana</h2></div></div>
         <div className="dashboard-metrics">{["DANA-IURAN-WARGA", "DANA-IURAN-WARUNG", "DANA-OPERASIONAL", "DANA-SOSIAL"].map((code) => { const item = pockets.find((p) => p.kode === code); const labels: Record<string, string> = { "DANA-IURAN-WARGA": "Dana Iuran Warga", "DANA-IURAN-WARUNG": "Dana Iuran Warung", "DANA-OPERASIONAL": "Dana Operasional", "DANA-SOSIAL": "Dana Sosial" }; return <div key={code}><span>{labels[code]}</span><strong>{loading ? "—" : item ? money(Number(item.saldo_akhir ?? 0)) : "Belum tersedia"}</strong></div>; })}</div>
       </section>
@@ -111,22 +122,22 @@ export default function DashboardPage({ displayName, avatarUrl, role, notice, on
       <section className="dashboard-quick">
         <div className="dashboard-section-title"><div><p className="eyebrow">RINGKASAN</p><h2>Ikhtisar RT</h2></div><button type="button" className="refresh-button" onClick={() => void load()} disabled={loading}>↻ Perbarui</button></div>
         <div className="dashboard-metrics">
-          <div><span>Data keluarga</span><strong>{loading ? "—" : summary.families}</strong><small>{summary.activeFamilies} keluarga aktif</small></div>
-          <div><span>Total tagihan</span><strong>{loading ? "—" : summary.bills}</strong><small>{summary.outstanding} masih memiliki sisa</small></div>
-          <div><span>Pembayaran tercatat</span><strong>{loading ? "—" : money(summary.paid)}</strong><small>Akumulasi pembayaran</small></div>
+          {keluargaPermission.can_view && <div><span>Data keluarga</span><strong>{loading ? "—" : summary.families}</strong><small>{summary.activeFamilies} keluarga aktif</small></div>}
+          {iuranPermission.can_view && <div><span>Total tagihan</span><strong>{loading ? "—" : summary.bills}</strong><small>{summary.outstanding} masih memiliki sisa</small></div>}
+          {pembayaranPermission.can_view && <div><span>Pembayaran tercatat</span><strong>{loading ? "—" : money(summary.paid)}</strong><small>Akumulasi pembayaran</small></div>}
         </div>
       </section>
 
       <section className="dashboard-modules">
         <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Kelola RUANG 23</h2></div></div>
         <div className="dashboard-module-grid">
-          {cards.map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span>{card.icon}</span><div><strong>{card.title}</strong><small>{card.description}</small></div><b aria-hidden="true">↗</b></button>)}
+          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span>{card.icon}</span><div><strong>{card.title}</strong><small>{card.description}</small></div><b aria-hidden="true">↗</b></button>)}
         </div>
         <div className="dashboard-secondary-nav">
-          <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>
-          <button type="button" onClick={() => onOpenModule("Arsip")}>Arsip <span>Dokumen penting RT</span></button>
-          <button type="button" onClick={() => onOpenModule("Undangan")}>Undangan <span>Buat surat dan PDF otomatis</span></button>
-          <button type="button" onClick={() => onOpenModule("Pengaturan")}>Pengaturan <span>Identitas RT, pengguna, audit, dan keamanan</span></button>
+          {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>}
+          {arsipPermission.can_view && <button type="button" onClick={() => onOpenModule("Arsip")}>Arsip <span>Dokumen penting RT</span></button>}
+          {undanganPermission.can_view && <button type="button" onClick={() => onOpenModule("Undangan")}>Undangan <span>Buat surat dan PDF otomatis</span></button>}
+          {pengaturanPermission.can_view && <button type="button" onClick={() => onOpenModule("Pengaturan")}>Pengaturan <span>Identitas RT, pengguna, audit, dan keamanan</span></button>}
         </div>
       </section>
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
