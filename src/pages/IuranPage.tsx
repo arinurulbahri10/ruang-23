@@ -3,7 +3,8 @@ import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
-type DuesType = { id: string; kode: string; nama: string; tipe: "monthly" | "incidental"; kategori_kas_id: string; is_active: boolean };
+type DuesType = { id: string; kode: string; nama: string; tipe: "monthly" | "incidental"; kategori_kas_id: string; kantong_dana_id: string; is_active: boolean };
+type CashAccount = { id: string; kantong_dana_id: string };
 type Category = { id: string; nama: string };
 type Household = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number; status: string; status_pendataan: string };
 type Period = { id: string; jenis_iuran_id: string; nama_periode: string; tanggal_mulai: string; tanggal_akhir: string; jatuh_tempo: string; nominal: number; status: "draft" | "published" | "closed" | "cancelled"; catatan: string | null; jenis_iuran?: { nama: string } | null };
@@ -20,6 +21,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   const { can_view: canView, can_add: canAdd, can_edit: canEdit, can_approve: canApprove, permissionLoading } = useModulePermission("iuran", userId, role === "super_admin");
   const [types, setTypes] = useState<DuesType[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [cashAccounts, setCashAccounts] = useState<CashAccount[]>([]);
   const [households, setHouseholds] = useState<Household[]>([]);
   const [periods, setPeriods] = useState<Period[]>([]);
   const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null);
@@ -40,21 +42,23 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
     setLoading(true);
     setError("");
     try {
-      const [typeResult, categoryResult, familyResult, periodResult] = await Promise.all([
-        supabase.from("jenis_iuran").select("id,kode,nama,tipe,kategori_kas_id,is_active").order("nama"),
+      const [typeResult, categoryResult, familyResult, periodResult, accountResult] = await Promise.all([
+        supabase.from("jenis_iuran").select("id,kode,nama,tipe,kategori_kas_id,kantong_dana_id,is_active").order("nama"),
         supabase.from("kategori_kas").select("id,nama").eq("arah", "income").eq("is_active", true).order("nama"),
         supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah,status,status_pendataan").eq("status", "active").eq("status_pendataan", "aktif").order("blok").order("nomor_rumah"),
         supabase.from("periode_iuran").select("id,jenis_iuran_id,nama_periode,tanggal_mulai,tanggal_akhir,jatuh_tempo,nominal,status,catatan,jenis_iuran(nama)").order("created_at", { ascending: false }),
+        supabase.from("akun_kas").select("id,kantong_dana_id").eq("kanal", "tunai").eq("is_active", true),
       ]);
-      const failed = typeResult.error || categoryResult.error || familyResult.error || periodResult.error;
+      const failed = typeResult.error || categoryResult.error || familyResult.error || periodResult.error || accountResult.error;
       if (failed) throw failed;
       setTypes((typeResult.data ?? []) as DuesType[]);
       setCategories((categoryResult.data ?? []) as Category[]);
       setHouseholds((familyResult.data ?? []) as Household[]);
       setPeriods((periodResult.data ?? []) as Period[]);
+      setCashAccounts((accountResult.data ?? []) as CashAccount[]);
     } catch {
       setError("Data Iuran belum dapat dimuat. Periksa koneksi dan hak akses pengurus, lalu coba perbarui.");
-      setTypes([]); setCategories([]); setHouseholds([]); setPeriods([]);
+      setTypes([]); setCategories([]); setHouseholds([]); setPeriods([]); setCashAccounts([]);
     } finally { setLoading(false); }
   }, []);
 
@@ -196,6 +200,10 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
 
   async function publishPeriod(period: Period) {
     if (!supabase || !publishRoles.includes(role ?? "") || !canApprove) return;
+    const duesType = types.find((item) => item.id === period.jenis_iuran_id);
+    if (!duesType?.is_active) { setError("Jenis iuran sudah tidak aktif. Aktifkan kembali sebelum menerbitkan tagihan."); return; }
+    if (!categories.some((item) => item.id === duesType.kategori_kas_id)) { setError("Kategori kas pemasukan untuk jenis iuran ini tidak aktif atau tidak valid. Periksa pengaturan jenis iuran."); return; }
+    if (!cashAccounts.some((account) => account.kantong_dana_id === duesType.kantong_dana_id)) { setError("Akun kas tunai aktif untuk jenis iuran ini belum tersedia. Periksa pengaturan akun kas sebelum menerbitkan tagihan."); return; }
     if (!window.confirm(`Terbitkan tagihan untuk periode “${period.nama_periode}” kepada ${selectedHouseholds.length} keluarga? Setelah diterbitkan, daftar penerima tidak dapat diubah melalui draf.`)) return;
     setSaving(true);
     setError("");
