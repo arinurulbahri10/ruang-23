@@ -17,6 +17,8 @@ type FamilyRow = {
   created_at: string;
 };
 
+type ImportRow = { kepala_keluarga:string; blok:string; nomor_rumah:number; jumlah_anggota:number; status_hunian:"tetap"|"kontrak"; status_pendataan:"aktif"|"pindah"|"nonaktif"; no_hp:string|null; valid:boolean; reason:string };
+
 type FamilyForm = {
   kepala_keluarga: string;
   blok: string;
@@ -45,6 +47,11 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
   const { can_view: canView, can_add: canAdd, can_edit: canEdit, permissionLoading } = useModulePermission("keluarga", userId, role === "super_admin");
   const [families, setFamilies] = useState<FamilyRow[]>([]);
   const [search, setSearch] = useState("");
+  const [filterHunian, setFilterHunian] = useState("semua");
+  const [filterPendataan, setFilterPendataan] = useState("semua");
+  const [importRows, setImportRows] = useState<ImportRow[]>([]);
+  const [showImportPreview, setShowImportPreview] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [form, setForm] = useState<FamilyForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -83,10 +90,70 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 
   const visibleFamilies = families.filter((family) => {
     const needle = search.trim().toLocaleLowerCase("id");
-    if (!needle) return true;
-    return [family.kepala_keluarga, family.blok, String(family.nomor_rumah)]
+    const matchesSearch = !needle || [family.kepala_keluarga, family.blok, String(family.nomor_rumah)]
       .some((value) => value.toLocaleLowerCase("id").includes(needle));
+    return matchesSearch &&
+      (filterHunian === "semua" || family.status_hunian === filterHunian) &&
+      (filterPendataan === "semua" || family.status_pendataan === filterPendataan);
   });
+
+  function downloadCsv(filename:string, rows:string[][]) {
+    const csv = "\\uFEFF" + rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g,'""') + '"').join(",")).join("\\r\\n");
+    const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+    const link = document.createElement("a"); link.href=url; link.download=filename; link.click(); URL.revokeObjectURL(url);
+  }
+
+  function exportFamilies() {
+    const header = ["kepala_keluarga","blok","nomor_rumah","jumlah_anggota","status_hunian","status_pendataan","no_hp"];
+    downloadCsv("data-keluarga-ruang-23.csv", [header, ...families.map(f => [f.kepala_keluarga,f.blok,String(f.nomor_rumah),String(f.jumlah_anggota),f.status_hunian,f.status_pendataan,f.no_hp ?? ""])]);
+  }
+
+  function downloadTemplate() {
+    downloadCsv("template-import-keluarga-ruang-23.csv", [["kepala_keluarga","blok","nomor_rumah","jumlah_anggota","status_hunian","status_pendataan","no_hp"], ["Contoh Nama","A","1","3","tetap","aktif","08123456789"]]);
+  }
+
+  function parseCsv(text:string):string[][] {
+    const rows:string[][]=[]; let row:string[]=[]; let cell=""; let quoted=false;
+    for(let i=0;i<text.length;i++){const ch=text[i]; if(ch==='"' && quoted && text[i+1]==='"'){cell+='"';i++;} else if(ch==='"'){quoted=!quoted;} else if(ch===","&&!quoted){row.push(cell);cell="";} else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";} else cell+=ch;}
+    row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows;
+  }
+
+  async function handleImportFile(file?:File) {
+    if(!file)return;
+    try {
+      const parsed=parseCsv((await file.text()).replace(/^\\uFEFF/,""));
+      const headers=(parsed.shift()??[]).map(v=>v.trim().toLowerCase());
+      const required=["kepala_keluarga","blok","nomor_rumah","jumlah_anggota","status_hunian","status_pendataan","no_hp"];
+      if(required.some(h=>!headers.includes(h))) throw new Error("Header tidak sesuai. Unduh template terlebih dahulu.");
+      const indexes=required.map(h=>headers.indexOf(h));
+      const seen=new Set<string>();
+      const rows:ImportRow[]=parsed.map((cells)=>{
+        const v=indexes.map(i=>cells[i]??"");
+        const [name,block,house,members,hunian,pendataan,phone]=v.map(x=>x.trim());
+        const key=[name.toLocaleLowerCase("id"),block.toUpperCase(),house].join("|");
+        let reason="";
+        if(!name||!block||!Number.isInteger(Number(house))||Number(house)<=0||!Number.isInteger(Number(members))||Number(members)<=0) reason="Identitas atau angka tidak valid";
+        else if(!["tetap","kontrak"].includes(hunian.toLowerCase())) reason="Status hunian harus tetap/kontrak";
+        else if(!["aktif","pindah","nonaktif"].includes(pendataan.toLowerCase())) reason="Status pendataan tidak valid";
+        else if(seen.has(key)||families.some(f=>f.kepala_keluarga.trim().toLocaleLowerCase("id")===name.toLocaleLowerCase("id")&&f.blok.toUpperCase()===block.toUpperCase()&&String(f.nomor_rumah)===house)) reason="Data ganda";
+        seen.add(key);
+        return {kepala_keluarga:name,blok:block.toUpperCase(),nomor_rumah:Number(house),jumlah_anggota:Number(members),status_hunian:hunian.toLowerCase() as ImportRow["status_hunian"],status_pendataan:pendataan.toLowerCase() as ImportRow["status_pendataan"],no_hp:phone||null,valid:!reason,reason};
+      });
+      if(!rows.length) throw new Error("File belum berisi data keluarga.");
+      setImportRows(rows);setShowImportPreview(true);setError("");
+    } catch(e) { setError(e instanceof Error?e.message:"File tidak dapat dibaca."); }
+  }
+
+  async function confirmImport() {
+    if(!supabase||!canAdd||importing)return;
+    const validRows=importRows.filter(r=>r.valid).map(({kepala_keluarga,blok,nomor_rumah,jumlah_anggota,status_hunian,status_pendataan,no_hp})=>({kepala_keluarga,blok,nomor_rumah,jumlah_anggota,status_hunian,status_pendataan,no_hp}));
+    if(!validRows.length)return;
+    setImporting(true);setError("");
+    const {error:insertError}=await supabase.from("keluarga").insert(validRows);
+    if(insertError){setError("Impor gagal disimpan. Periksa izin akun dan data ganda.");}
+    else {setNotice(validRows.length+" data keluarga berhasil diimpor.");setShowImportPreview(false);setImportRows([]);await loadFamilies();}
+    setImporting(false);
+  }
 
   function startCreate() {
     setEditingId(null);
@@ -222,19 +289,35 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         <div className="page-title-row"><span className="page-title-icon"><AppIcon name="users" size={23} /></span><div><h2>Keluarga</h2></div></div>
       </div>
 
-      <div className="family-summary">
-        <div><strong>{families.length}</strong><span>Total keluarga</span></div>
-        <div><strong>{families.filter((item) => item.status_hunian === "tetap" && item.status_pendataan === "aktif").length}</strong><span>Tetap</span></div>
-        <div><strong>{families.filter((item) => item.status_hunian === "kontrak" && item.status_pendataan === "aktif").length}</strong><span>Kontrak</span></div>
-        <div><strong>{families.filter((item) => item.status_pendataan === "pindah").length}</strong><span>Pindah</span></div>
-        <div><strong>{families.filter((item) => item.status_pendataan === "nonaktif").length}</strong><span>Nonaktif</span></div>
+      <div className="family-summary family-summary-compact">
+        <div><strong>{families.length}</strong><span>Total</span></div>
+        <div><strong>{families.filter(item=>item.status_hunian==="tetap"&&item.status_pendataan==="aktif").length}</strong><span>Tetap</span></div>
+        <div><strong>{families.filter(item=>item.status_hunian==="kontrak"&&item.status_pendataan==="aktif").length}</strong><span>Kontrak</span></div>
+        <div><strong>{families.filter(item=>item.status_pendataan==="pindah").length}</strong><span>Pindah</span></div>
+        <div><strong>{families.filter(item=>item.status_pendataan==="nonaktif").length}</strong><span>Nonaktif</span></div>
       </div>
 
-      <div className="family-toolbar">
-        <input aria-label="Cari keluarga" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, blok, nomor rumah…" />
-        {canAdd && canManageRole(role) && <button className="primary-button" type="button" onClick={startCreate}><AppIcon name="user-plus" size={17} /> Tambah keluarga</button>}
+      <div className="family-toolbar family-toolbar-enhanced">
+        <input aria-label="Cari keluarga" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Cari nama, blok, nomor rumah…" />
+        {canAdd&&canManageRole(role)&&<button className="primary-button" type="button" onClick={startCreate}><AppIcon name="user-plus" size={16}/>Tambah</button>}
       </div>
+      <div className="family-filter-row">
+        <label>Hunian<select value={filterHunian} onChange={e=>setFilterHunian(e.target.value)}><option value="semua">Semua hunian</option><option value="tetap">Tetap</option><option value="kontrak">Kontrak</option></select></label>
+        <label>Pendataan<select value={filterPendataan} onChange={e=>setFilterPendataan(e.target.value)}><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="pindah">Pindah</option><option value="nonaktif">Nonaktif</option></select></label>
+      </div>
+      {canAdd&&canManageRole(role)&&<div className="family-data-actions">
+        <button type="button" className="secondary-button" onClick={downloadTemplate}><AppIcon name="file-spreadsheet" size={15}/>Template Excel</button>
+        <label className="secondary-button family-import-button"><AppIcon name="upload" size={15}/>Import Excel<input type="file" accept=".csv,text/csv" onChange={e=>{void handleImportFile(e.target.files?.[0]);e.currentTarget.value="";}} hidden/></label>
+        <button type="button" className="secondary-button" onClick={exportFamilies}><AppIcon name="download" size={15}/>Ekspor Excel</button>
+      </div>
+      }
 
+      {showImportPreview&&<div className="family-import-preview">
+        <div className="section-heading"><h3>Pratinjau impor</h3><button type="button" className="text-button" onClick={()=>setShowImportPreview(false)}>Tutup</button></div>
+        <p className="muted">{importRows.filter(r=>r.valid).length} data siap diimpor · {importRows.filter(r=>!r.valid).length} data perlu diperbaiki.</p>
+        <div className="family-preview-list">{importRows.map((r,i)=><div key={i}><span>{r.kepala_keluarga} · Blok {r.blok} No. {r.nomor_rumah}</span><small className={r.valid?"valid":"invalid"}>{r.valid?"Siap":r.reason}</small></div>)}</div>
+        <div className="form-actions"><button type="button" className="secondary-button" onClick={()=>setShowImportPreview(false)}>Batal</button><button type="button" className="primary-button" disabled={importing||!importRows.some(r=>r.valid)} onClick={()=>void confirmImport()}>{importing?"Mengimpor…":"Simpan data valid"}</button></div>
+      </div>}
       {error && <p className="alert error" role="alert">{error}</p>}
       {notice && <p className="alert success" role="status">{notice}</p>}
 
