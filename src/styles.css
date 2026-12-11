@@ -2602,7 +2602,8 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
 }
 
 
-/* Match dashboard page gutters to the shared module shell. */
+/* Match dashboard content gutters to the Keluarga module shell.
+   The dashboard wrapper already supplies the shared horizontal padding. */
 .dashboard-page {
   width:min(100% - 32px,1080px);
   margin-left:auto;
@@ -2612,13 +2613,17 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
   .dashboard-page {
     width:100%;
     max-width:560px;
-    padding-left:12px;
-    padding-right:12px;
+    padding-left:0;
+    padding-right:0;
   }
 }
 @media (max-width:380px) {
-  .dashboard-page {
+  .app-with-mobile-nav {
     padding-left:10px;
     padding-right:10px;
+  }
+  .dashboard-topbar {
+    margin-left:-10px!important;
+    margin-right:-10px!important;
   }
 }
