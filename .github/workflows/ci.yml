@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main", "chore/**", "feature/**", "fix/**", "uiux/**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "fix/security-module-rls"]
 
 jobs:
   build:
