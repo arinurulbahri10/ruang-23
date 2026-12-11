@@ -86,9 +86,10 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   }, [userId]);
 
   useEffect(() => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     void loadNotifications();
-    const channel = supabase
+    const channel = client
       .channel("user-notifications-" + userId)
       .on("postgres_changes", {
         event: "*",
@@ -97,7 +98,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         filter: "user_id=eq." + userId,
       }, () => { void loadNotifications(); })
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => { void client.removeChannel(channel); };
   }, [loadNotifications, userId]);
 
   const load = useCallback(async () => {
