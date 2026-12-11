@@ -72,9 +72,9 @@ Deno.serve(async (req: Request) => {
     });
     if (error || !data.user) return respond(400, { error: error?.message ?? "Could not create account" });
     const userId = data.user.id;
-    const { error: insertProfileError } = await admin.from("profiles").insert({
+    const { error: insertProfileError } = await admin.from("profiles").upsert({
       id: userId, display_name: displayName, is_active: true,
-    });
+    }, { onConflict: "id" });
     if (insertProfileError) {
       await admin.auth.admin.deleteUser(userId);
       return respond(500, { error: "Could not create user profile" });
