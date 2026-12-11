@@ -183,7 +183,7 @@ Deno.serve(async (req: Request) => {
     const { data: targetRoles, error: targetRoleError } = await admin.from("user_roles")
       .select("role").eq("user_id", userId);
     if (targetRoleError) return respond(500, { error: "Unable to verify target roles" });
-    if (!active && targetRoles?.some((r) => r.role === "super_admin")) {
+    if (!active && target.is_active && targetRoles?.some((r) => r.role === "super_admin")) {
       const { data: activeAdmins, error: adminRoleError } = await admin.from("user_roles")
         .select("user_id").eq("role", "super_admin");
       if (adminRoleError) return respond(500, { error: "Unable to verify Super Admin accounts" });
@@ -203,7 +203,7 @@ Deno.serve(async (req: Request) => {
       ban_duration: active ? "none" : "876000h",
     });
     if (authUpdateError) {
-      await admin.from("profiles").update({ is_active: !active }).eq("id", userId);
+      await admin.from("profiles").update({ is_active: target.is_active }).eq("id", userId);
       return respond(500, { error: "Could not update Auth ban status; profile status was rolled back" });
     }
     try { await audit(active ? "admin.auth_user_activated" : "admin.auth_user_deactivated", userId, active ? "Account activated" : "Account deactivated"); }
