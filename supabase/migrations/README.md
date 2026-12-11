@@ -113,3 +113,10 @@ The frontend helper treats a returned `data.error` as failure and otherwise trea
 Security review note: both deployed functions currently use an `APP_ORIGIN` fallback of `*`. Before any deployment or production-facing use, set and verify an explicit allowed origin for the intended app origin. Continue to require JWT verification and the in-function active Super Admin check. Do not expose service-role credentials to the frontend.
 
 No Edge Function was deployed, switched, or removed during this review.
+
+## Branch-only hardening follow-up (2026-12-11)
+
+- The `revoke_role` action now rejects attempts by the signed-in Super Admin to revoke any role from their own account, matching the frontend safeguard and preventing an in-flight request from removing the caller's access.
+- The last-active-Super-Admin check now considers whether the target profile is active before blocking revocation. This avoids incorrectly blocking removal of a Super Admin role from an already inactive account while still protecting the last active Super Admin.
+- These changes are committed only to `fix/security-module-rls`. They have not been deployed to Supabase. The live Edge Function still has its previously verified contract until a separately approved deployment.
+- GitHub Actions Run #455 was triggered for this code commit; record its final result after completion. A successful frontend TypeScript/Vite build does not compile or runtime-test the Deno Edge Function.
