@@ -6,6 +6,7 @@ import AppIcon from "../components/AppIcon";
 type Props = { displayName: string; avatarUrl?: string | null; role: string | null; userId: string; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 type CashChartRow = { tanggal_transaksi: string; arah: "income" | "expense"; nominal: number; kategori: string | null };
+type ActivityRow = { id: string; date: string; title: string; detail: string; direction: "income" | "expense"; amount: number };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; };
@@ -43,6 +44,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const permissionLoading = [keluargaPermission, iuranPermission, pembayaranPermission, kasPermission, laporanPermission, arsipPermission, undanganPermission, pengaturanPermission].some((p) => p.permissionLoading);
   const [summary, setSummary] = useState<Summary>(empty);
   const [chartRows, setChartRows] = useState<CashChartRow[]>([]);
+  const [activities, setActivities] = useState<ActivityRow[]>([]);
+  const [activityFilter, setActivityFilter] = useState<"all" | "income" | "expense">("all");
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
   const [timeGreeting, setTimeGreeting] = useState(getTimeGreeting);
@@ -83,7 +86,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           if (page.length < pageSize) return rows;
         }
       };
-      const [familyRows, billRows, paymentRows, txRows, accountRows, chartDataRows] = await Promise.all([
+      const [familyRows, billRows, paymentRows, txRows, accountRows, chartDataRows, duesTypes, duesCategories, activityPayments] = await Promise.all([
         keluargaPermission.can_view
           ? loadAll<{ id: string; status_pendataan: string }>(() => client.from("keluarga").select("id,status_pendataan").order("id", { ascending: true }))
           : Promise.resolve([]),
@@ -102,6 +105,15 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         kasPermission.can_view
           ? loadAll<CashChartRow>(() => client.from("v_buku_kas").select("tanggal_transaksi,arah,nominal,kategori").gte("tanggal_transaksi", trendStart).order("tanggal_transaksi", { ascending: true }))
           : Promise.resolve([]),
+        iuranPermission.can_view
+          ? loadAll<{ kategori_kas_id: string }>(() => client.from("jenis_iuran").select("kategori_kas_id").order("id", { ascending: true }))
+          : Promise.resolve([]),
+        iuranPermission.can_view
+          ? loadAll<{ id: string; nama: string }>(() => client.from("kategori_kas").select("id,nama").eq("arah", "income").order("id", { ascending: true }))
+          : Promise.resolve([]),
+        pembayaranPermission.can_view && iuranPermission.can_view
+          ? loadAll<{ id: string; tanggal_bayar: string; created_at: string; catatan: string | null; pembayaran_iuran_alokasi: { nominal: number; tagihan_iuran: { periode_iuran: { nama_periode: string } | null } | null }[] }>(() => client.from("pembayaran_iuran").select("id,tanggal_bayar,created_at,catatan,pembayaran_iuran_alokasi!pembayaran_iuran_alokasi_pembayaran_iuran_id_fkey(nominal,tagihan_iuran!pembayaran_iuran_alokasi_tagihan_iuran_id_fkey(periode_iuran(nama_periode)))").eq("status", "posted").order("tanggal_bayar", { ascending: false }))
+          : Promise.resolve([]),
       ]);
       let balance: number | null = null;
       const accountIds = accountRows.map((a) => a.id);
@@ -111,6 +123,35 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
       }
       setChartRows(chartDataRows as CashChartRow[]);
+      const duesCategoryIds = new Set((duesTypes as { kategori_kas_id: string }[]).map((item) => item.kategori_kas_id));
+      const duesCategoryNames = new Set((duesCategories as { id: string; nama: string }[]).filter((item) => duesCategoryIds.has(item.id)).map((item) => item.nama));
+      const activityItems: ActivityRow[] = [];
+      if (kasPermission.can_view) {
+        const ledgerRows = await loadAll<{ id: string; tanggal_transaksi: string; arah: "income" | "expense"; nominal: number; deskripsi: string; kategori: string | null; kanal: string | null }>(() => client.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,kanal").order("tanggal_transaksi", { ascending: false }).order("id", { ascending: false }));
+        ledgerRows.filter((row) => !duesCategoryNames.has(row.kategori ?? "")).forEach((row) => activityItems.push({
+          id: row.id, date: row.tanggal_transaksi, title: row.kategori || row.deskripsi || "Transaksi kas",
+          detail: [row.deskripsi, row.kanal === "bank" ? "Bank" : row.kanal ? "Tunai" : ""].filter(Boolean).join(" · "),
+          direction: row.arah, amount: Number(row.nominal ?? 0),
+        }));
+      }
+      const periodTotals = new Map<string, { date: string; amount: number; notes: Set<string> }>();
+      (activityPayments as { id: string; tanggal_bayar: string; created_at: string; catatan: string | null; pembayaran_iuran_alokasi: { nominal: number; tagihan_iuran: { periode_iuran: { nama_periode: string } | null } | null }[] }[]).forEach((payment) => {
+        payment.pembayaran_iuran_alokasi.forEach((allocation) => {
+          const periodName = allocation.tagihan_iuran?.periode_iuran?.nama_periode;
+          if (!periodName) return;
+          const current = periodTotals.get(periodName) ?? { date: payment.tanggal_bayar, amount: 0, notes: new Set<string>() };
+          current.amount += Number(allocation.nominal ?? 0);
+          if (payment.catatan) current.notes.add(payment.catatan);
+          if (payment.tanggal_bayar > current.date) current.date = payment.tanggal_bayar;
+          periodTotals.set(periodName, current);
+        });
+      });
+      periodTotals.forEach((value, periodName) => activityItems.push({
+        id: "iuran-" + periodName, date: value.date, title: "Iuran Warga · " + periodName,
+        detail: "Akumulasi pembayaran periode" + (value.notes.size ? " · " + [...value.notes][0] : ""),
+        direction: "income", amount: value.amount,
+      }));
+      setActivities(activityItems.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8));
       setSummary({
         families: familyRows.length,
         activeFamilies: familyRows.filter((row) => row.status_pendataan === "aktif").length,
@@ -124,6 +165,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     } catch {
       setSummary(empty);
       setChartRows([]);
+      setActivities([]);
       setError("Ringkasan belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba perbarui.");
     } finally {
       setLoading(false);
@@ -233,8 +275,24 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         </div>
       </section>}
 
+      <section className="dashboard-activities" aria-label="Aktivitas keuangan terbaru">
+        <div className="dashboard-section-title"><div><p className="eyebrow">RIWAYAT TERBARU</p><h2>Aktivitas Keuangan</h2></div><button type="button" className="refresh-button" onClick={() => onOpenModule("Buku Kas")}>Lihat semua <AppIcon name="move-right" size={15} /></button></div>
+        <div className="activity-filters" role="group" aria-label="Filter aktivitas keuangan">
+          <button type="button" className={activityFilter === "all" ? "active" : ""} onClick={() => setActivityFilter("all")}>Semua</button>
+          <button type="button" className={activityFilter === "income" ? "active" : ""} onClick={() => setActivityFilter("income")}>Pemasukan</button>
+          <button type="button" className={activityFilter === "expense" ? "active" : ""} onClick={() => setActivityFilter("expense")}>Pengeluaran</button>
+        </div>
+        <div className="dashboard-activity-list">
+          {loading ? <p className="empty-state">Memuat aktivitas keuangan…</p> : activities.filter((item) => activityFilter === "all" || item.direction === activityFilter).length === 0 ? <p className="empty-state">Belum ada aktivitas keuangan.</p> : activities.filter((item) => activityFilter === "all" || item.direction === activityFilter).map((item) => <div className="dashboard-activity-row" key={item.id}>
+            <span className={"activity-direction-icon " + (item.direction === "income" ? "is-income" : "is-expense")}><AppIcon name={item.direction === "income" ? "arrow-down-left" : "arrow-up-right"} size={19} /></span>
+            <span className="dashboard-activity-copy"><strong>{item.title}</strong><small>{new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.date + "T00:00:00"))} · {item.detail}</small></span>
+            <strong className={item.direction === "income" ? "activity-income" : "activity-expense"}>{item.direction === "income" ? "+" : "−"}{money(item.amount)}</strong>
+          </div>)}
+        </div>
+      </section>
+
       <section className="dashboard-modules">
-        <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Kelola RUANG 23</h2></div></div>
+        <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Menu Utama</h2></div></div>
         <div className="dashboard-module-grid">
           {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span><FinanceIcon name={card.module === "Keluarga" ? "users" : card.module === "Pembayaran" ? "card" : card.module === "Buku Kas" ? "chart" : "report"} /></span><div><strong>{card.title}</strong><small>{card.description}</small></div><AppIcon name="move-right" size={18} aria-hidden="true" /></button>)}
         </div>
