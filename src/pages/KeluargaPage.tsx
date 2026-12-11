@@ -76,7 +76,7 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
     }
   }, []);
 
-  useEffect(() => { void loadFamilies(); }, [loadFamilies]);
+  useEffect(() => { if (!permissionLoading && canView) void loadFamilies(); }, [loadFamilies, permissionLoading, canView]);
 
   const visibleFamilies = families.filter((family) => {
     const needle = search.trim().toLocaleLowerCase("id");
