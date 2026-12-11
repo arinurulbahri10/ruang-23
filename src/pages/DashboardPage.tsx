@@ -170,7 +170,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     <main className="dashboard-page">
       <header className="dashboard-topbar">
         <div className="brand"><div className="brand-mark">23</div><div><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div></div>
-        <button className="signout-button" type="button" onClick={onSignOut}>Keluar</button>
+        <button className="dashboard-signout-icon" type="button" onClick={onSignOut} aria-label="Keluar dari RUANG 23" title="Keluar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
       </header>
 
       <section className="dashboard-welcome">
