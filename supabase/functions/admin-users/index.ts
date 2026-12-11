@@ -108,5 +108,50 @@ Deno.serve(async (req: Request) => {
     return respond(200, { success: true, user_id: userId });
   }
 
+
+  if (action === "set_user_active") {
+    const userId = typeof body.user_id === "string" ? body.user_id : "";
+    const active = body.active;
+    if (!userId || typeof active !== "boolean") return respond(400, { error: "User ID or active status is invalid" });
+    if (userId === callerId) return respond(400, { error: "The active Super Admin cannot deactivate their own account" });
+    const { data: target, error: targetError } = await admin.from("profiles")
+      .select("id,is_active").eq("id", userId).maybeSingle();
+    if (targetError || !target) return respond(404, { error: "User not found" });
+    const { data: targetRoles, error: targetRoleError } = await admin.from("user_roles")
+      .select("role").eq("user_id", userId);
+    if (targetRoleError) return respond(500, { error: "Unable to verify target roles" });
+    if (!active && targetRoles?.some((r) => r.role === "super_admin")) {
+      const { count, error: countError } = await admin.from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("is_active", true);
+      if (countError) return respond(500, { error: "Unable to verify active administrators" });
+      const { data: activeAdmins, error: adminRoleError } = await admin.from("user_roles")
+        .select("user_id").eq("role", "super_admin");
+      if (adminRoleError) return respond(500, { error: "Unable to verify Super Admin accounts" });
+      const activeSuperAdminCount = (activeAdmins ?? []).filter((row) => row.user_id !== userId).length;
+      const activeSuperAdminIds = new Set((activeAdmins ?? []).map((row) => row.user_id));
+      const { data: activeProfiles, error: activeProfileError } = await admin.from("profiles")
+        .select("id").eq("is_active", true).in("id", [...activeSuperAdminIds]);
+      if (activeProfileError) return respond(500, { error: "Unable to verify active Super Admin accounts" });
+      if ((activeProfiles ?? []).length <= 1) return respond(400, { error: "The last active Super Admin cannot be deactivated" });
+    }
+
+    const { error: profileUpdateError } = await admin.from("profiles")
+      .update({ is_active: active }).eq("id", userId);
+    if (profileUpdateError) return respond(500, { error: "Could not update account access status" });
+
+    // Ban/unban refresh access in Auth. Database RLS also denies inactive profiles immediately.
+    const { error: authUpdateError } = await admin.auth.admin.updateUserById(userId, {
+      ban_duration: active ? "none" : "876000h",
+    });
+    if (authUpdateError) {
+      await admin.from("profiles").update({ is_active: !active }).eq("id", userId);
+      return respond(500, { error: "Could not update Auth ban status; profile status was rolled back" });
+    }
+    try { await audit(active ? "admin.auth_user_activated" : "admin.auth_user_deactivated", userId, active ? "Account activated" : "Account deactivated"); }
+    catch { return respond(500, { error: "Account status changed, but audit logging failed. Check audit log immediately." }); }
+    return respond(200, { success: true, user_id: userId, is_active: active });
+  }
+
   return respond(400, { error: "Unsupported action" });
 });
