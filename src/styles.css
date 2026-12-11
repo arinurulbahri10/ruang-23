@@ -1529,3 +1529,146 @@ button:focus-visible,a:focus-visible {
 :root[data-theme="dark"] .mobile-bottom-nav {
   box-shadow:0 -4px 18px rgb(0 0 0 / 18%);
 }
+
+
+/* =========================================================
+   RUANG 23 — shared compact mobile layout
+   Consistent page heading, content gutters and bottom nav.
+   ========================================================= */
+.app-shell-with-mobile-nav {
+  width:min(100% - 32px,1080px);
+  margin:0 auto;
+}
+.app-shell-with-mobile-nav .page-section,
+.app-shell-with-mobile-nav .more-menu-page {
+  min-width:0;
+}
+.page-heading {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin:4px 0 18px;
+  padding:0 0 14px;
+  border-bottom:1px solid var(--ds-border);
+}
+.page-heading .family-page-actions {
+  order:0;
+  min-height:38px;
+  margin:0 0 9px;
+}
+.page-heading .eyebrow { order:1; margin-bottom:4px; }
+.page-heading h2 {
+  order:2;
+  margin:0 0 4px;
+  font-size:clamp(21px,4vw,26px);
+  line-height:1.2;
+  letter-spacing:-.035em;
+}
+.page-heading > .muted {
+  order:3;
+  margin:0;
+  font-size:12px;
+  line-height:1.45;
+}
+.page-heading > :not(.family-page-actions):not(.eyebrow):not(h2):not(.muted) {
+  order:4;
+}
+.page-heading .back-button,
+.page-heading .text-button {
+  min-height:36px;
+  padding:7px 0;
+  margin:0;
+  font-size:12px;
+}
+.more-menu-page {
+  width:100%;
+  padding:8px 0 20px;
+}
+.more-menu-page > .eyebrow { margin-bottom:5px; }
+.more-menu-page h2 { margin-bottom:5px; font-size:24px; }
+.more-menu-page > .muted { margin-bottom:16px; font-size:12px; }
+.more-menu-list { gap:8px; margin-top:0; }
+.more-menu-list button { min-height:62px; padding:11px 14px; border-radius:14px; }
+.app-shell-with-mobile-nav .page-section { padding-top:0; }
+@media (max-width:760px) {
+  .app-shell-with-mobile-nav {
+    width:100%;
+    max-width:100%;
+    padding:0 12px calc(82px + env(safe-area-inset-bottom));
+  }
+  .app-shell-with-mobile-nav .page-section,
+  .app-shell-with-mobile-nav .more-menu-page {
+    width:100%;
+    max-width:560px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .page-heading {
+    margin:0 0 14px;
+    padding-bottom:11px;
+  }
+  .page-heading .family-page-actions {
+    min-height:34px;
+    margin-bottom:7px;
+  }
+  .page-heading h2 { font-size:22px; }
+  .page-heading > .muted { font-size:11px; }
+  .page-heading .back-button,
+  .page-heading .text-button { min-height:34px; }
+  .family-summary { gap:6px; margin-bottom:12px; }
+  .family-summary > div { gap:2px; padding:9px 7px; border-radius:12px; }
+  .family-summary strong { font-size:18px; }
+  .family-summary span { font-size:10px; }
+  .family-toolbar { gap:8px; margin-bottom:12px; }
+  .section-heading { margin:15px 0 9px; }
+  .section-heading h2,.section-heading h3 { font-size:17px; }
+  .family-form,.panel,.period-card,.period-detail,.payment-history,
+  .payment-selected,.archive-list,.settings-card {
+    border-radius:14px;
+  }
+  .mobile-bottom-nav {
+    left:0;
+    right:0;
+    bottom:0;
+    width:100%;
+    min-height:calc(66px + env(safe-area-inset-bottom));
+    height:calc(66px + env(safe-area-inset-bottom));
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;
+    padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));
+    border:0;
+    border-top:1px solid var(--ds-border);
+    border-radius:16px 16px 0 0;
+    background:var(--ds-surface)!important;
+    box-shadow:0 -5px 20px rgb(15 23 42 / 7%);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+  }
+  .mobile-nav-item {
+    width:100%;
+    min-width:0;
+    min-height:50px;
+    padding:4px 1px;
+    gap:3px;
+    border-radius:11px;
+    color:var(--ds-text-muted)!important;
+  }
+  .mobile-nav-item svg { width:21px; height:21px; }
+  .mobile-nav-item span { font-size:10px; line-height:1.15; font-weight:600; }
+  .mobile-nav-item.active {
+    color:var(--ds-accent)!important;
+    background:var(--ds-accent-soft);
+  }
+  .mobile-nav-item.active span { font-weight:750; }
+  .mobile-nav-item.active svg { filter:none; }
+}
+@media (max-width:380px) {
+  .app-shell-with-mobile-nav { padding-left:10px; padding-right:10px; }
+  .page-heading h2 { font-size:21px; }
+  .mobile-nav-item span { font-size:9px; }
+  .mobile-nav-item svg { width:20px; height:20px; }
+}
+:root[data-theme="dark"] .mobile-bottom-nav {
+  background:var(--ds-surface)!important;
+  border-color:var(--ds-border);
+}
