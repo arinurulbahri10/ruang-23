@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "prompt",
+      registerType: "autoUpdate",
       injectRegister: null,
       includeAssets: ["favicon.svg", "apple-touch-icon.svg"],
       manifest: {
@@ -29,6 +29,8 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallback: "/ruang-23/index.html",
         runtimeCaching: [
           {
