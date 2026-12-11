@@ -8,9 +8,9 @@ type Officer={jabatan:string;nama_pengurus:string;is_active:boolean};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const dateLabel=(v:string)=>v?new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date(v+"T00:00:00")):"";
 const slug=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55)||"undangan";
-const safe=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7E]/g," ").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+const safe=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[“”]/g,'"').replace(/[‘’]/g,"\\'").replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[•·]/g,"-").replace(/[^\x20-\x7E]/g," ").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
 function makePdf(lines:string[]){
- const prepared=lines.flatMap((line)=>line===""?[""]:wrap(line,88)).slice(0,180);
+ const prepared=lines.flatMap((line)=>line===""?[""]:wrap(line,88));
  const pages:string[][]=[];
  for(let i=0;i<prepared.length;i+=43)pages.push(prepared.slice(i,i+43));
  if(!pages.length)pages.push([]);
@@ -44,7 +44,7 @@ function makePdf(lines:string[]){
  pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
  return new Blob([new TextEncoder().encode(pdf)],{type:"application/pdf"});
 }
-function wrap(text:string,max=82){const words=text.split(/\s+/);const out:string[]=[];let line="";for(const word of words){if((line+" "+word).trim().length>max&&line){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;}
+function wrap(text:string,max=82){const words=text.split(/\\s+/);const out:string[]=[];let line="";for(const raw of words){let word=raw;while(word.length>max){if(line){out.push(line);line="";}out.push(word.slice(0,max));word=word.slice(max);}if(!word)continue;if((line+" "+word).trim().length>max&&line){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;}
 
 export default function UndanganPage({userId,role,onBack,onSignOut}:{userId:string;role:string|null;onBack:()=>void;onSignOut:()=>void}){
  const {can_view:canViewInvitation,can_add:canAddInvitation,permissionLoading:invitationPermissionLoading}=useModulePermission("undangan",userId,role==="super_admin");
@@ -65,7 +65,7 @@ export default function UndanganPage({userId,role,onBack,onSignOut}:{userId:stri
  uploadedPath=null;setNotice("Undangan PDF berhasil dibuat dan otomatis disimpan ke Arsip.");
  }catch(err){let cleanupFailed=false;if(uploadedPath){try{const {error:cleanupError}=await supabase.storage.from("ruang23-arsip").remove([uploadedPath]);cleanupFailed=!!cleanupError;}catch{cleanupFailed=true;}}setError(cleanupFailed?"Undangan gagal dicatat dan file sementara belum dapat dibersihkan. Periksa Arsip sebelum mencoba lagi.":"Undangan gagal disimpan: "+(err instanceof Error?err.message:"Periksa koneksi dan hak akses."));}finally{setSaving(false);}
  }
- function download(){const blob=makePdf(lines),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Pratinjau-Undangan-"+date+".pdf";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ function download(){const blob=makePdf(lines),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Pratinjau-Undangan-"+date+".pdf";document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
  return <section className="page-section invitation-page">
   <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">ADMINISTRASI RT</p><h2>Generator Undangan</h2><p className="muted">Buat surat undangan kegiatan warga dan simpan PDF langsung ke Arsip RUANG 23.</p></div>
   {error&&<p className="alert error" role="alert">{error}</p>}{notice&&<p className="alert success" role="status">{notice}</p>}
