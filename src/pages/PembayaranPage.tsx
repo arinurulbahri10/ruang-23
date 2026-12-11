@@ -82,7 +82,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
       setError("Nominal harus berupa angka positif dan tidak melebihi sisa tagihan.");
       return;
     }
-    if (!selectedAccount) { setError("Rekening tunai untuk kantong dana jenis iuran ini belum aktif. Periksa pengaturan kantong dana."); return; }
+    if (!selectedAccount) { setError("Akun kas tunai belum tersedia untuk mencatat pembayaran. Hubungi Super Admin."); return; }
     setSaving(true); setError(""); setNotice("");
     try {
       const { data, error: rpcError } = await supabase.rpc("catat_pembayaran_iuran", {
@@ -135,7 +135,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
             <div className="form-grid">
               <label>Tanggal pembayaran<input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} required /></label>
               <label>Nominal diterima (Rp)<input type="number" min="1" max={selected ? Number(selected.sisa_tagihan) : undefined} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Masukkan nominal" required /></label>
-              <label className="full-field">Akun kas<select value={selectedAccount?.id ?? ""} disabled required><option value="">{selectedAccount?.nama_tampilan ?? (selected ? "Rekening tunai untuk kantong ini belum tersedia" : "Pilih tagihan terlebih dahulu")}</option></select></label>
+              <label className="full-field">Akun kas<select value={selectedAccount?.id ?? ""} disabled required><option value="">{selectedAccount ? "Kas Tunai" : (selected ? "Akun kas tunai belum tersedia" : "Pilih tagihan terlebih dahulu")}</option></select></label>
               <label className="full-field">Catatan (opsional)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan tambahan" /></label>
             </div>
             <div className="form-actions"><button className="primary-button" type="submit" disabled={saving || !selected || !selectedAccount}>{saving ? "Menyimpan…" : "Simpan pembayaran"}</button></div>
