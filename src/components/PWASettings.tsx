@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { updatePWA } from "../lib/pwa-register";
+import { hasPWAInstallPrompt, promptPWAInstall, updatePWA } from "../lib/pwa-register";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -12,7 +12,7 @@ export default function PWASettings() {
     window.matchMedia("(display-mode: standalone)").matches ||
     Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
   );
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [canInstall, setCanInstall] = useState(hasPWAInstallPrompt);
   const [needRefresh, setNeedRefresh] = useState(false);
   const [offlineReady, setOfflineReady] = useState(false);
   const [message, setMessage] = useState("");
@@ -20,13 +20,10 @@ export default function PWASettings() {
   useEffect(() => {
     const onlineHandler = () => setOnline(true);
     const offlineHandler = () => setOnline(false);
-    const installHandler = (event: Event) => {
-      event.preventDefault();
-      setInstallPrompt(event as InstallPromptEvent);
-    };
+    const installHandler = () => setCanInstall(hasPWAInstallPrompt());
     const installedHandler = () => {
       setInstalled(true);
-      setInstallPrompt(null);
+      setCanInstall(false);
       setMessage("RUANG 23 berhasil dipasang pada perangkat ini.");
     };
     const updateHandler = () => setNeedRefresh(true);
@@ -35,7 +32,7 @@ export default function PWASettings() {
 
     window.addEventListener("online", onlineHandler);
     window.addEventListener("offline", offlineHandler);
-    window.addEventListener("beforeinstallprompt", installHandler);
+    window.addEventListener("ruang23:pwa-install-available", installHandler);
     window.addEventListener("appinstalled", installedHandler);
     window.addEventListener("ruang23:pwa-update", updateHandler);
     window.addEventListener("ruang23:pwa-offline-ready", offlineReadyHandler);
@@ -43,7 +40,7 @@ export default function PWASettings() {
     return () => {
       window.removeEventListener("online", onlineHandler);
       window.removeEventListener("offline", offlineHandler);
-      window.removeEventListener("beforeinstallprompt", installHandler);
+      window.removeEventListener("ruang23:pwa-install-available", installHandler);
       window.removeEventListener("appinstalled", installedHandler);
       window.removeEventListener("ruang23:pwa-update", updateHandler);
       window.removeEventListener("ruang23:pwa-offline-ready", offlineReadyHandler);
@@ -52,10 +49,10 @@ export default function PWASettings() {
   }, []);
 
   async function installApp() {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    setInstallPrompt(null);
+    if (!canInstall) return;
+    const choice = await promptPWAInstall();
+    setCanInstall(false);
+    if (!choice) return;
     setMessage(choice.outcome === "accepted" ? "Permintaan pemasangan diterima." : "Pemasangan belum dilakukan. Anda bisa mencobanya lagi nanti.");
   }
 
