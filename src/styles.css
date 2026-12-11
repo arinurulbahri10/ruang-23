@@ -2410,7 +2410,7 @@ textarea:focus-visible,[tabindex]:focus-visible {
     min-height:calc(78px + env(safe-area-inset-top,0px));
     margin:calc(-1 * env(safe-area-inset-top,0px)) 0 16px;
     margin-left:calc(50% - 50vw);
-    padding:calc(9px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left)) 9px max(16px,env(safe-area-inset-right));
+    padding:calc(9px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right)) 9px max(16px,env(safe-area-inset-left));
     border:0;
     border-radius:0 0 20px 20px;
     box-shadow:none;
