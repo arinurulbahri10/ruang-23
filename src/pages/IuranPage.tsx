@@ -228,6 +228,8 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   const typeName = (id: string) => types.find((item) => item.id === id)?.nama ?? "Jenis iuran";
   const categoryName = (id: string) => categories.find((item) => item.id === id)?.nama ?? "Kategori tidak ditemukan";
 
+  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Iuran</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Iuran."}</p></section>;
+
   return (
     <section className="page-section">
       <div className="page-heading">
