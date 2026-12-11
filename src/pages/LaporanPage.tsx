@@ -16,7 +16,7 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
  const { can_view: canView, can_export: canExport, permissionLoading } = useModulePermission("laporan", userId, role === "super_admin");
  const [month,setMonth]=useState(todayMonth()),[rows,setRows]=useState<Transaction[]>([]),[setting,setSetting]=useState<Setting|null>(null),[officers,setOfficers]=useState<Officer[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const load=useCallback(async()=>{
-  if(!supabase){setLoading(false);return;}
+  if(!supabase){setRows([]);setSetting(null);setOfficers([]);setError("Koneksi database belum tersedia. Laporan belum dapat dimuat.");setLoading(false);return;}
   setLoading(true);setError("");
   try {
    const [y,m]=month.split("-").map(Number);
@@ -45,6 +45,8 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
  }
  const rt=setting?.rt??"02",rw=setting?.rw??"03",location=[setting?.kelurahan,setting?.kecamatan,setting?.kabupaten,setting?.provinsi].filter(Boolean).join(" · ")||"Kelurahan Pabuaran · Cibinong · Bogor";
  const chair=officers.find(x=>/ketua/i.test(x.jabatan)),treasurer=officers.find(x=>/bendahara/i.test(x.jabatan));
+ if(permissionLoading) return <section className="page-section report-page"><p className="empty-state">Memeriksa izin akses laporan…</p></section>;
+ if(!canView) return <section className="page-section report-page"><p className="alert error" role="alert">Anda belum memiliki izin melihat modul Laporan.</p><button className="back-button" type="button" onClick={onBack}>← Beranda</button></section>;
  return <section className="page-section report-page">
   <div className="page-heading report-toolbar no-print"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">DOKUMEN KEUANGAN</p><h2>Laporan Keuangan</h2><p className="muted">Rekap pemasukan dan pengeluaran berdasarkan transaksi Buku Kas.</p></div>
   <div className="report-controls no-print"><label>Periode laporan<input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><div><button className="secondary-button" type="button" onClick={()=>void load()} disabled={loading}>↻ Perbarui</button><button className="secondary-button" type="button" onClick={exportCsv} disabled={loading||permissionLoading||!canView||!canExport}>Ekspor Excel (CSV)</button><button className="primary-button" type="button" onClick={()=>window.print()} disabled={loading||permissionLoading||!canView||!canExport}>Cetak / Simpan PDF</button></div></div>
