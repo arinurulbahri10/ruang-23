@@ -108,6 +108,8 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
     }
   }
 
+  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Pembayaran</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Pembayaran."}</p></section>;
+
   return (
     <section className="page-section">
       <div className="page-heading">
