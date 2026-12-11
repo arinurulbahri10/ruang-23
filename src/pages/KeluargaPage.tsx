@@ -285,16 +285,18 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
   return (
     <section className="page-section">
       <div className="page-heading">
-        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}><AppIcon name="arrow-left" size={16} /> Beranda</button></div>
-        <div className="page-title-row"><span className="page-title-icon"><AppIcon name="users" size={23} /></span><div><h2>Keluarga</h2></div></div>
+        <div className="family-heading-inline">
+          <button className="family-back-inline" type="button" onClick={onBack} aria-label="Kembali ke Beranda"><AppIcon name="arrow-left" size={20} /></button>
+          <div className="page-title-row"><span className="page-title-icon"><AppIcon name="users" size={22} /></span><div><h2>Keluarga</h2></div></div>
+        </div>
       </div>
 
-      <div className="family-summary family-summary-compact">
-        <div><strong>{families.length}</strong><span>Total</span></div>
-        <div><strong>{families.filter(item=>item.status_hunian==="tetap"&&item.status_pendataan==="aktif").length}</strong><span>Tetap</span></div>
-        <div><strong>{families.filter(item=>item.status_hunian==="kontrak"&&item.status_pendataan==="aktif").length}</strong><span>Kontrak</span></div>
-        <div><strong>{families.filter(item=>item.status_pendataan==="pindah").length}</strong><span>Pindah</span></div>
-        <div><strong>{families.filter(item=>item.status_pendataan==="nonaktif").length}</strong><span>Nonaktif</span></div>
+      <div className="family-summary family-summary-compact family-summary-colored">
+        <div className="summary-total"><span className="summary-icon"><AppIcon name="users" size={17}/></span><strong>{families.length}</strong><span>Total</span></div>
+        <div className="summary-fixed"><span className="summary-icon"><AppIcon name="house" size={17}/></span><strong>{families.filter(item=>item.status_hunian==="tetap"&&item.status_pendataan==="aktif").length}</strong><span>Tetap</span></div>
+        <div className="summary-rent"><span className="summary-icon"><AppIcon name="key-round" size={17}/></span><strong>{families.filter(item=>item.status_hunian==="kontrak"&&item.status_pendataan==="aktif").length}</strong><span>Kontrak</span></div>
+        <div className="summary-moved"><span className="summary-icon"><AppIcon name="move-right" size={17}/></span><strong>{families.filter(item=>item.status_pendataan==="pindah").length}</strong><span>Pindah</span></div>
+        <div className="summary-inactive"><span className="summary-icon"><AppIcon name="user-round-x" size={17}/></span><strong>{families.filter(item=>item.status_pendataan==="nonaktif").length}</strong><span>Nonaktif</span></div>
       </div>
 
       <div className="family-toolbar family-toolbar-enhanced">
@@ -349,10 +351,10 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         <div className="list-heading"><h3>Daftar keluarga</h3><span>{visibleFamilies.length} data</span></div>
         {!loading && visibleFamilies.length > 0 && <div className="family-table-head"><span>Kepala keluarga</span><span>Lokasi</span><span>Anggota</span><span>Status</span><span>Aksi</span></div>}
         {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga.</p> : visibleFamilies.map((family) => (
-          <article className="family-row" key={family.id}>
-            <div className="family-main"><strong>{family.kepala_keluarga}</strong><span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan}</span></div>
-            <span className="family-cell-location"><AppIcon name="map-pin" size={15} /> Blok {family.blok} · No. {family.nomor_rumah}</span>
+          <article className="family-row family-row-reference" key={family.id}>
+            <div className="family-main"><strong>{family.kepala_keluarga}</strong><span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span></div>
             <span className="family-cell-members"><AppIcon name="users" size={15} /> {family.jumlah_anggota} orang</span>
+            <span className="family-cell-location"><AppIcon name="map-pin" size={15} /> Blok {family.blok} · No. {family.nomor_rumah}</span>
             <span className={`family-cell-status status-${family.status_pendataan}`}>{family.status_pendataan === "aktif" ? <><AppIcon name="check-circle" size={14} /> Aktif</> : family.status_pendataan === "pindah" ? <><AppIcon name="move-right" size={14} /> Pindah</> : <><AppIcon name="user-round-x" size={14} /> Nonaktif</>}</span>
             <div className="family-cell-action">{canEdit && canManageRole(role) && <button className="text-button" type="button" onClick={() => startEdit(family)}><AppIcon name="pencil" size={15} /> Ubah</button>}{role === "super_admin" && <button className="family-delete-button" type="button" aria-label={`Hapus data ${family.kepala_keluarga}`} title="Hapus keluarga" disabled={deletingId === family.id} onClick={() => void handleDelete(family)}><AppIcon name="trash-2" size={15} /></button>}</div>
           </article>
