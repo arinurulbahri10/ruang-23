@@ -105,9 +105,9 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       {kasPermission.can_view && <section className="dashboard-pockets" aria-label="Empat kantong dana">
         <div className="dashboard-section-title"><div><p className="eyebrow">PEMISAHAN DANA</p><h2>Saldo 4 Kantong Dana</h2></div></div>
         <div className="dashboard-metrics">{["DANA-IURAN-WARGA", "DANA-IURAN-WARUNG", "DANA-OPERASIONAL", "DANA-SOSIAL"].map((code) => { const item = pockets.find((p) => p.kode === code); const labels: Record<string, string> = { "DANA-IURAN-WARGA": "Dana Iuran Warga", "DANA-IURAN-WARUNG": "Dana Iuran Warung", "DANA-OPERASIONAL": "Dana Operasional", "DANA-SOSIAL": "Dana Sosial" }; return <div key={code}><span>{labels[code]}</span><strong>{loading ? "—" : item ? money(Number(item.saldo_akhir ?? 0)) : "Belum tersedia"}</strong></div>; })}</div>
-      </section>
+      </section>}
 
-      <section className="dashboard-finance" aria-label="Ringkasan keuangan">
+      {kasPermission.can_view && <section className="dashboard-finance" aria-label="Ringkasan keuangan">
         <div className="dashboard-balance">
           <div className="dashboard-balance-head"><span>Saldo kas saat ini</span><button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}>{showBalance ? "Sembunyikan" : "Lihat saldo"} <span aria-hidden="true">{showBalance ? "◉" : "◎"}</span></button></div>
           <strong>{loading ? "Memuat…" : summary.balance === null ? "Belum tersedia" : showBalance ? money(summary.balance) : "••••••••"}</strong>
@@ -117,7 +117,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           <div><span>Pemasukan bulan ini</span><strong>{loading ? "—" : money(summary.income)}</strong></div>
           <div><span>Pengeluaran bulan ini</span><strong>{loading ? "—" : money(summary.expense)}</strong></div>
         </div>
-      </section>
+      </section>}
 
       <section className="dashboard-quick">
         <div className="dashboard-section-title"><div><p className="eyebrow">RINGKASAN</p><h2>Ikhtisar RT</h2></div><button type="button" className="refresh-button" onClick={() => void load()} disabled={loading}>↻ Perbarui</button></div>
