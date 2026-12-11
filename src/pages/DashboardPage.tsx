@@ -12,13 +12,6 @@ const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency",
 const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; };
 const roleLabel = (role: string | null) => ({ super_admin: "Super Admin", ketua_rt: "Ketua RT", bendahara: "Bendahara", sekretaris: "Sekretaris", admin_petugas: "Admin / Petugas" } as Record<string, string>)[role ?? ""] ?? "Pengurus";
 
-const cards = [
-  { title: "Data Keluarga", description: "Kelola kepala keluarga dan status hunian.", module: "Keluarga", icon: "01" },
-  { title: "Pembayaran", description: "Catat pembayaran dan lihat tunggakan.", module: "Pembayaran", icon: "02" },
-  { title: "Buku Kas", description: "Pantau pemasukan dan pengeluaran RT.", module: "Buku Kas", icon: "03" },
-  { title: "Laporan", description: "Rekap dan ekspor laporan keuangan.", module: "Laporan", icon: "04" },
-];
-
 const getTimeGreeting = () => {
   const hour = Number(new Intl.DateTimeFormat("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -235,12 +228,12 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         </div>
       </section>}
 
-      <section className="dashboard-quick">
-        <div className="dashboard-section-title"><div><p className="eyebrow">RINGKASAN</p><h2>Ikhtisar RT</h2></div><button type="button" className="refresh-button" onClick={() => void load()} disabled={loading}><AppIcon name="refresh-cw" size={16} /> Perbarui</button></div>
-        <div className="dashboard-metrics">
-          {keluargaPermission.can_view && <div className="metric-card"><span className="metric-icon family-icon"><FinanceIcon name="users" /></span><span>Data Keluarga</span><strong>{loading ? "—" : summary.families}</strong><small>{summary.activeFamilies} keluarga aktif</small></div>}
-          {iuranPermission.can_view && <div className="metric-card"><span className="metric-icon bill-icon"><FinanceIcon name="receipt" /></span><span>Total Tagihan</span><strong>{loading ? "—" : summary.bills}</strong><small>{summary.outstanding} masih memiliki sisa</small></div>}
-          {pembayaranPermission.can_view && <div className="metric-card"><span className="metric-icon payment-icon"><FinanceIcon name="card" /></span><span>Pembayaran Tercatat</span><strong>{loading ? "—" : money(summary.paid)}</strong><small>Akumulasi pembayaran</small></div>}
+      <section className="dashboard-quick" aria-label="Pintasan menu">
+        <div className="dashboard-shortcuts-grid">
+          {keluargaPermission.can_view && <button type="button" className="dashboard-shortcut-card" onClick={() => onOpenModule("Keluarga")}><FinanceIcon name="users" /><span>Data Keluarga</span></button>}
+          {iuranPermission.can_view && <button type="button" className="dashboard-shortcut-card" onClick={() => onOpenModule("Iuran")}><FinanceIcon name="receipt" /><span>Iuran</span></button>}
+          {pembayaranPermission.can_view && <button type="button" className="dashboard-shortcut-card" onClick={() => onOpenModule("Pembayaran")}><FinanceIcon name="card" /><span>Pembayaran</span></button>}
+          {kasPermission.can_view && <button type="button" className="dashboard-shortcut-card" onClick={() => onOpenModule("Buku Kas")}><FinanceIcon name="wallet" /><span>Buku Kas</span></button>}
         </div>
       </section>
 
@@ -291,18 +284,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         </div>
       </section>
 
-      <section className="dashboard-modules">
-        <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Menu Utama</h2></div></div>
-        <div className="dashboard-module-grid">
-          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span><FinanceIcon name={card.module === "Keluarga" ? "users" : card.module === "Pembayaran" ? "card" : card.module === "Buku Kas" ? "chart" : "report"} /></span><div><strong>{card.title}</strong><small>{card.description}</small></div><AppIcon name="move-right" size={18} aria-hidden="true" /></button>)}
-        </div>
-        <div className="dashboard-secondary-nav">
-          {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}><AppIcon name="calendar-days" size={19} /><span className="dashboard-secondary-copy"><strong>Iuran</strong><small>Kelola periode dan tagihan</small></span><AppIcon name="move-right" size={17} /></button>}
-          {arsipPermission.can_view && <button type="button" onClick={() => onOpenModule("Arsip")}><AppIcon name="archive" size={19} /><span className="dashboard-secondary-copy"><strong>Arsip</strong><small>Dokumen penting RT</small></span><AppIcon name="move-right" size={17} /></button>}
-          {undanganPermission.can_view && <button type="button" onClick={() => onOpenModule("Undangan")}><AppIcon name="mail" size={19} /><span className="dashboard-secondary-copy"><strong>Undangan</strong><small>Buat surat dan PDF otomatis</small></span><AppIcon name="move-right" size={17} /></button>}
-          {pengaturanPermission.can_view && <button type="button" onClick={() => onOpenModule("Pengaturan")}><AppIcon name="settings" size={19} /><span className="dashboard-secondary-copy"><strong>Pengaturan</strong><small>Identitas RT, pengguna, audit, dan keamanan</small></span><AppIcon name="move-right" size={17} /></button>}
-        </div>
-      </section>
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
     </main>
   );
