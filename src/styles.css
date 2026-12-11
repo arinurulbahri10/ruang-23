@@ -1499,3 +1499,33 @@ button:focus-visible,a:focus-visible {
   background:color-mix(in srgb,var(--ds-accent-800) 25%,var(--ds-surface));
   border-color:var(--ds-accent-400);
 }
+
+
+/* Solid-color refinement: remove gradients across the app. */
+:root {
+  --ds-accent-gradient:var(--ds-accent);
+  --ds-accent-gradient-soft:var(--ds-accent-soft);
+}
+.primary-button,
+.login-form button,
+.signout-button:not(.module-header-actions .signout-button),
+.settings-actions .primary-button,
+.settings-accent-list i {
+  background:var(--ds-accent)!important;
+}
+.dashboard-topbar,
+.dashboard-balance {
+  background:#172554!important;
+}
+@media (max-width:760px) {
+  .mobile-bottom-nav {
+    background:var(--ds-surface)!important;
+    border-top:1px solid var(--ds-border);
+    box-shadow:0 -4px 18px rgb(15 23 42 / 6%);
+  }
+  .mobile-nav-item.active { color:var(--ds-accent)!important; }
+  .mobile-nav-item:not(.active) { color:var(--ds-text-muted)!important; }
+}
+:root[data-theme="dark"] .mobile-bottom-nav {
+  box-shadow:0 -4px 18px rgb(0 0 0 / 18%);
+}
