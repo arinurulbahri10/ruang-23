@@ -84,7 +84,7 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
     <section className="settings-page">
       <header className="module-header">
         <button className="back-button" type="button" onClick={onBack}>← Kembali</button>
-        <div className="module-header-actions"><button className="signout-button" type="button" onClick={onSignOut}>Keluar</button></div>
+        
       </header>
       <div className="settings-heading">
         <p className="eyebrow">PREFERENSI PENGGUNA</p>
