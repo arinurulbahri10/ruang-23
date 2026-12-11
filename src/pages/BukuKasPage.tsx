@@ -33,7 +33,12 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    if (!supabase) { setLoading(false); return; }
+    if (!supabase) {
+      setRows([]); setCats([]); setPockets([]); setAccounts([]);
+      setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi.");
+      setLoading(false);
+      return;
+    }
     setLoading(true); setError("");
     try {
       const [tx, category, pocket, account] = await Promise.all([
@@ -43,14 +48,17 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
         supabase.from("akun_kas").select("id,nama_tampilan,kanal,kantong_dana_id,is_active").order("nama_tampilan"),
       ]);
       const failed = tx.error || category.error || pocket.error || account.error;
-      if (failed) setError("Data Buku Kas belum dapat dimuat. Periksa koneksi dan hak akses.");
-      else {
+      if (failed) {
+        setRows([]); setCats([]); setPockets([]); setAccounts([]);
+        setError("Data Buku Kas belum dapat dimuat. Periksa koneksi dan hak akses.");
+      } else {
         setRows((tx.data ?? []) as Tx[]);
         setCats((category.data ?? []) as Cat[]);
         setPockets((pocket.data ?? []) as Pocket[]);
         setAccounts((account.data ?? []) as Account[]);
       }
     } catch {
+      setRows([]); setCats([]); setPockets([]); setAccounts([]);
       setError("Koneksi terputus saat memuat Buku Kas. Silakan muat ulang halaman.");
     } finally { setLoading(false); }
   }, []);
