@@ -867,3 +867,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .donut-layout { grid-template-columns: 1fr; }
   .donut-chart { width: 140px; }
 }
+
+.dashboard-greeting-label { display: inline-flex; align-items: center; gap: 6px; }
+.dashboard-greeting-label span { font-size: 1.15em; line-height: 1; }
