@@ -293,7 +293,7 @@ export default function IuranPage({ userId, role, onBack }: { userId: string; ro
           <div className="recipient-heading"><div><h3>Pilih keluarga penerima</h3><p className="small-note">{selectedHouseholds.length} dari {households.length} keluarga aktif dipilih.</p></div><button className="text-button" type="button" onClick={() => setSelectedHouseholds(filteredHouseholds.map((item) => item.id))}>Pilih hasil</button></div>
           <input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, blok, nomor rumah…" aria-label="Cari keluarga penerima" />
           <div className="recipient-list">{filteredHouseholds.map((item) => <label key={item.id} className="recipient-row"><input type="checkbox" checked={selectedHouseholds.includes(item.id)} onChange={(e) => toggleHousehold(item.id, e.target.checked)} /><span><strong>{item.kepala_keluarga}</strong><small>Blok {item.blok} · No. {item.nomor_rumah}</small></span></label>)}</div>
-          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan draf"}</button></div>
+          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}><AppIcon name="x" size={16} /> Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan draf"}</button></div>
         </form>
       )}
 
@@ -301,8 +301,8 @@ export default function IuranPage({ userId, role, onBack }: { userId: string; ro
         <section className="period-detail">
           <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
           <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
-          {activePeriod.status === "draft" && canApprove && publishRoles.includes(role ?? "") && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
-          {activePeriod.status === "published" && canApprove && publishRoles.includes(role ?? "") && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
+          {activePeriod.status === "draft" && canApprove && publishRoles.includes(role ?? "") && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}><AppIcon name="send" size={17} /> Terbitkan tagihan</button>}
+          {activePeriod.status === "published" && canApprove && publishRoles.includes(role ?? "") && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}><AppIcon name="lock" size={17} /> Tutup periode</button>}
         </section>
       )}
       <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>
