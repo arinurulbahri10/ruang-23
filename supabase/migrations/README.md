@@ -93,3 +93,23 @@ The agreed bookkeeping UI remains category-based through `kategori_kas`. The fou
 Portal Digital RT 02 RW 03 and its Supabase project remain separate and must not be modified by RUANG 23 changes.
 
 No database migration, RLS change, Edge Function deployment, PR merge, or application deployment was performed during this reconciliation.
+
+## Edge Function frontend contract review (2026-12-11)
+
+The frontend account-management page calls only `admin-users` and sends these payloads:
+
+- `create_user`: `email`, `display_name`, `temporary_password`, `role`.
+- `reset_password`: `user_id`, `temporary_password`.
+- `assign_role`: `user_id`, `role`.
+- `revoke_role`: `user_id`, `role`.
+- `set_user_active`: `user_id`, `active`.
+
+The current deployed `admin-users` version 2 supports `create_user`, `reset_password`, and `set_user_active`, but does **not** support `assign_role` or `revoke_role`. Therefore the two role-management controls in the frontend cannot complete against the deployed function yet. The branch source adds those two actions, but it has not been deployed or runtime-tested.
+
+The separately deployed `admin-user-management` version 2 is not a drop-in replacement: its create/reset actions expect `password` rather than `temporary_password`, and its audit writes use `after_data` rather than the branch's `reason` field. The frontend does not call this second function. Do not switch the frontend endpoint or remove either deployed function until a canonical endpoint and a complete request/response contract are deliberately selected.
+
+The frontend helper treats a returned `data.error` as failure and otherwise treats the invocation as success. The branch Edge Function returns an error object on failure; create returns a `user` object, while the other successful actions return `success` and target identifiers. This response shape is compatible with the current helper.
+
+Security review note: both deployed functions currently use an `APP_ORIGIN` fallback of `*`. Before any deployment or production-facing use, set and verify an explicit allowed origin for the intended app origin. Continue to require JWT verification and the in-function active Super Admin check. Do not expose service-role credentials to the frontend.
+
+No Edge Function was deployed, switched, or removed during this review.
