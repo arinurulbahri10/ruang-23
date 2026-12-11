@@ -3,7 +3,6 @@ import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
 type Props = { displayName: string; avatarUrl?: string | null; role: string | null; userId: string; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
-type PocketSummary = { kantong_dana_id: string | null; kode: string | null; nama: string | null; saldo_akhir: number | null };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
@@ -29,7 +28,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const pengaturanPermission = useModulePermission("pengaturan", userId, superAdmin);
   const permissionLoading = [keluargaPermission, iuranPermission, pembayaranPermission, kasPermission, laporanPermission, arsipPermission, undanganPermission, pengaturanPermission].some((p) => p.permissionLoading);
   const [summary, setSummary] = useState<Summary>(empty);
-  const [pockets, setPockets] = useState<PocketSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
   const [error, setError] = useState("");
@@ -37,7 +35,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const load = useCallback(async () => {
     if (!supabase) {
       setSummary(empty);
-      setPockets([]);
       setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi.");
       setLoading(false);
       return;
@@ -46,22 +43,20 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     setError("");
     try {
       const start = monthStart();
-      const [families, bills, payments, transactions, accounts, pocketSummary] = await Promise.all([
+      const [families, bills, payments, transactions, accounts] = await Promise.all([
         keluargaPermission.can_view ? supabase.from("keluarga").select("id,status_pendataan") : Promise.resolve({ data: [], error: null }),
         iuranPermission.can_view ? supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar") : Promise.resolve({ data: [], error: null }),
         pembayaranPermission.can_view ? supabase.from("pembayaran_iuran").select("nominal").eq("status", "posted") : Promise.resolve({ data: [], error: null }),
         kasPermission.can_view ? supabase.from("v_buku_kas").select("tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start) : Promise.resolve({ data: [], error: null }),
         kasPermission.can_view ? supabase.from("akun_kas").select("id").eq("is_active", true) : Promise.resolve({ data: [], error: null }),
-        kasPermission.can_view ? supabase.from("v_ringkasan_kantong_dana").select("kantong_dana_id,kode,nama,saldo_akhir") : Promise.resolve({ data: [], error: null }),
       ]);
-      const failed = families.error || bills.error || payments.error || transactions.error || accounts.error || pocketSummary.error;
+      const failed = families.error || bills.error || payments.error || transactions.error || accounts.error;
       if (failed) throw failed;
 
       const familyRows = families.data ?? [];
       const billRows = bills.data ?? [];
       const paymentRows = payments.data ?? [];
       const txRows = transactions.data ?? [];
-      setPockets((pocketSummary.data ?? []).filter((p) => ["DANA-IURAN-WARGA", "DANA-IURAN-WARUNG", "DANA-OPERASIONAL", "DANA-SOSIAL"].includes(p.kode ?? "")) as PocketSummary[]);
       let balance: number | null = null;
       const accountIds = (accounts.data ?? []).map((a) => a.id);
       if (kasPermission.can_view && accountIds.length) {
@@ -103,11 +98,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       </section>
 
       {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
-
-      {kasPermission.can_view && <section className="dashboard-pockets" aria-label="Empat kantong dana">
-        <div className="dashboard-section-title"><div><p className="eyebrow">PEMISAHAN DANA</p><h2>Saldo 4 Kantong Dana</h2></div></div>
-        <div className="dashboard-metrics">{["DANA-IURAN-WARGA", "DANA-IURAN-WARUNG", "DANA-OPERASIONAL", "DANA-SOSIAL"].map((code) => { const item = pockets.find((p) => p.kode === code); const labels: Record<string, string> = { "DANA-IURAN-WARGA": "Dana Iuran Warga", "DANA-IURAN-WARUNG": "Dana Iuran Warung", "DANA-OPERASIONAL": "Dana Operasional", "DANA-SOSIAL": "Dana Sosial" }; return <div key={code}><span>{labels[code]}</span><strong>{loading ? "—" : item ? money(Number(item.saldo_akhir ?? 0)) : "Belum tersedia"}</strong></div>; })}</div>
-      </section>}
 
       {kasPermission.can_view && <section className="dashboard-finance" aria-label="Ringkasan keuangan">
         <div className="dashboard-balance">
