@@ -42,6 +42,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     setLoading(true);
     setError("");
     try {
+      const client = supabase;
+      if (!client) throw new Error("Koneksi Supabase belum tersedia.");
       const start = monthStart();
       // PostgREST may cap a response at 1,000 rows. Read each permitted dataset
       // in stable, bounded pages so dashboard totals do not silently truncate.
@@ -56,27 +58,27 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           if (page.length < pageSize) return rows;
         }
       };
-      const [familyRows, billRows, paymentRows, txRows, accounts] = await Promise.all([
+      const [familyRows, billRows, paymentRows, txRows, accountRows] = await Promise.all([
         keluargaPermission.can_view
-          ? loadAll<{ id: string; status_pendataan: string }>(() => supabase.from("keluarga").select("id,status_pendataan").order("id", { ascending: true }))
+          ? loadAll<{ id: string; status_pendataan: string }>(() => client.from("keluarga").select("id,status_pendataan").order("id", { ascending: true }))
           : Promise.resolve([]),
         iuranPermission.can_view
-          ? loadAll<{ tagihan_iuran_id: string; sisa_tagihan: number; total_dibayar: number }>(() => supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar").order("tagihan_iuran_id", { ascending: true }))
+          ? loadAll<{ tagihan_iuran_id: string; sisa_tagihan: number; total_dibayar: number }>(() => client.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar").order("tagihan_iuran_id", { ascending: true }))
           : Promise.resolve([]),
         pembayaranPermission.can_view
-          ? loadAll<{ id: string; nominal: number }>(() => supabase.from("pembayaran_iuran").select("id,nominal").eq("status", "posted").order("id", { ascending: true }))
+          ? loadAll<{ id: string; nominal: number }>(() => client.from("pembayaran_iuran").select("id,nominal").eq("status", "posted").order("id", { ascending: true }))
           : Promise.resolve([]),
         kasPermission.can_view
-          ? loadAll<{ id: string; tanggal_transaksi: string; arah: string; nominal: number }>(() => supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start).order("id", { ascending: true }))
+          ? loadAll<{ id: string; tanggal_transaksi: string; arah: string; nominal: number }>(() => client.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start).order("id", { ascending: true }))
           : Promise.resolve([]),
         kasPermission.can_view
-          ? loadAll<{ id: string }>(() => supabase.from("akun_kas").select("id").eq("is_active", true).order("id", { ascending: true }))
+          ? loadAll<{ id: string }>(() => client.from("akun_kas").select("id").eq("is_active", true).order("id", { ascending: true }))
           : Promise.resolve([]),
       ]);
       let balance: number | null = null;
-      const accountIds = (accounts.data ?? []).map((a) => a.id);
+      const accountIds = accountRows.map((a) => a.id);
       if (kasPermission.can_view && accountIds.length) {
-        const balanceResult = await supabase.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir").in("akun_kas_id", accountIds);
+        const balanceResult = await client.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir").in("akun_kas_id", accountIds);
         if (balanceResult.error) throw balanceResult.error;
         balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
       }
