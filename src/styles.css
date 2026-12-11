@@ -2630,7 +2630,11 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
 
 
 /* Dashboard header status, personal notifications and compact action buttons. */
-.dashboard-header-actions { position:relative; display:flex; align-items:center; gap:7px; flex:0 0 auto; }
+/* Keep the header above the finance cards so the notification popover is never covered. */
+.dashboard-topbar { position:relative; z-index:30; overflow:visible; }
+.dashboard-header-actions { position:relative; z-index:31; display:flex; align-items:center; gap:7px; flex:0 0 auto; }
+.dashboard-notification-wrap { position:relative; z-index:32; }
+.dashboard-notification-panel { z-index:100; }
 .dashboard-header-icon { position:relative; display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; padding:0; border:1px solid var(--line,#dbe3ef); border-radius:12px; color:var(--text,#172554); background:var(--surface,#fff); cursor:pointer; transition:background .18s ease,transform .18s ease; }
 .dashboard-header-icon:hover { background:var(--surface-subtle,#f1f5f9); }
 .dashboard-header-icon:active { transform:scale(.96); }
