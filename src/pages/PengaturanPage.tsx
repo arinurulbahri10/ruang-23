@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import AppIcon from "../components/AppIcon";
 import PWASettings from "../components/PWASettings";
 
 type AppRole = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
@@ -388,8 +389,8 @@ export default function PengaturanPage({ role, userId, onBack, onOpenAppearance 
   const visibleSections = sections.filter((item) => item.id === "profile" || item.id === "appearance" || item.id === "pwa" || (item.id === "users" && isSuper) || (item.id === "audit" && ["super_admin","ketua_rt","bendahara","sekretaris"].includes(role ?? "")) || ((item.id === "rt" || item.id === "officers") && (isSuper || canViewSettings)));
   const current = sections.find((item) => item.id === section);
   return <main className="module-page">
-    <header className="module-header"><button className="back-button" type="button" onClick={section === "home" ? onBack : () => { setSection("home"); setError(""); setMessage(""); }}>← {section === "home" ? "Kembali" : "Pengaturan"}</button></header>
-    <div className="module-heading"><div className="page-title-row"><span className="page-title-icon" aria-hidden="true">⚙</span><div><p className="eyebrow">KONFIGURASI RUANG KERJA</p><h2>{current?.title ?? "Pengaturan"}</h2><p className="muted">{current?.desc ?? "Kelola identitas RT, akses pengurus, keamanan, dan preferensi aplikasi."}</p></div></div></div>
+    <header className="module-header"><button className="back-button" type="button" onClick={section === "home" ? onBack : () => { setSection("home"); setError(""); setMessage(""); }}><AppIcon name="arrow-left" size={16} /> {section === "home" ? "Kembali" : "Pengaturan"}</button></header>
+    <div className="module-heading"><div className="page-title-row"><span className="page-title-icon" aria-hidden="true"><AppIcon name="settings" size={23} /></span><div><p className="eyebrow">KONFIGURASI RUANG KERJA</p><h2>{current?.title ?? "Pengaturan"}</h2><p className="muted">{current?.desc ?? "Kelola identitas RT, akses pengurus, keamanan, dan preferensi aplikasi."}</p></div></div></div>
     {error && <p className="alert error" role="alert">{error}</p>}{message && <p className="alert success" role="status">{message}</p>}
     {section === "home" && <div className="settings-menu-grid">{visibleSections.map((item) => <button key={item.id} type="button" className="settings-menu-item" onClick={() => { setSection(item.id); setError(""); setMessage(""); }}><span className="settings-menu-number">{item.icon}</span><span><strong>{item.title}</strong><small>{item.desc}</small></span><b>↗</b></button>)}</div>}
     {section === "rt" && <section className="settings-card">{settingsPermissionLoading ? <p className="muted">Memeriksa izin…</p> : !canViewSettings ? <p className="small-note">Akun ini belum memiliki izin melihat Pengaturan RT.</p> : sectionLoading ? <p className="muted">Memuat identitas RT…</p> : <>
