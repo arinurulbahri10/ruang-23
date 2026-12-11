@@ -236,13 +236,13 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       <section className="dashboard-modules">
         <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Kelola RUANG 23</h2></div></div>
         <div className="dashboard-module-grid">
-          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span><FinanceIcon name={card.module === "Keluarga" ? "users" : card.module === "Pembayaran" ? "card" : card.module === "Buku Kas" ? "chart" : "report"} /></span><div><strong>{card.title}</strong><small>{card.description}</small></div><b aria-hidden="true">↗</b></button>)}
+          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span><FinanceIcon name={card.module === "Keluarga" ? "users" : card.module === "Pembayaran" ? "card" : card.module === "Buku Kas" ? "chart" : "report"} /></span><div><strong>{card.title}</strong><small>{card.description}</small></div><AppIcon name="move-right" size={18} aria-hidden="true" /></button>)}
         </div>
         <div className="dashboard-secondary-nav">
-          {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>}
-          {arsipPermission.can_view && <button type="button" onClick={() => onOpenModule("Arsip")}>Arsip <span>Dokumen penting RT</span></button>}
-          {undanganPermission.can_view && <button type="button" onClick={() => onOpenModule("Undangan")}>Undangan <span>Buat surat dan PDF otomatis</span></button>}
-          {pengaturanPermission.can_view && <button type="button" onClick={() => onOpenModule("Pengaturan")}>Pengaturan <span>Identitas RT, pengguna, audit, dan keamanan</span></button>}
+          {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}><AppIcon name="calendar-days" size={19} /><span className="dashboard-secondary-copy"><strong>Iuran</strong><small>Kelola periode dan tagihan</small></span><AppIcon name="move-right" size={17} /></button>}
+          {arsipPermission.can_view && <button type="button" onClick={() => onOpenModule("Arsip")}><AppIcon name="archive" size={19} /><span className="dashboard-secondary-copy"><strong>Arsip</strong><small>Dokumen penting RT</small></span><AppIcon name="move-right" size={17} /></button>}
+          {undanganPermission.can_view && <button type="button" onClick={() => onOpenModule("Undangan")}><AppIcon name="mail" size={19} /><span className="dashboard-secondary-copy"><strong>Undangan</strong><small>Buat surat dan PDF otomatis</small></span><AppIcon name="move-right" size={17} /></button>}
+          {pengaturanPermission.can_view && <button type="button" onClick={() => onOpenModule("Pengaturan")}><AppIcon name="settings" size={19} /><span className="dashboard-secondary-copy"><strong>Pengaturan</strong><small>Identitas RT, pengguna, audit, dan keamanan</small></span><AppIcon name="move-right" size={17} /></button>}
         </div>
       </section>
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
@@ -252,12 +252,17 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
 
 function FinanceIcon({ name }: { name: string }) {
-  const common = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
-  if (name === "wallet") return <svg {...common}><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h14v14H5a2 2 0 0 1-2-2V7.5Z"/><path d="M3.5 8H20"/><path d="M15 12h5v4h-5a2 2 0 0 1 0-4Z"/><path d="M17.5 14h.01"/></svg>;
-  if (name === "eye" || name === "eye-off") return <svg {...common}>{name === "eye" ? <><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></> : <><path d="m3 3 18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.2 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.7"/><path d="M6.2 6.3C3.8 8 2.5 12 2.5 12s3.3 6 9.5 6c1 0 2-.2 2.8-.5"/></>}</svg>;
-  if (name === "income" || name === "expense") return <svg {...common}><path d={name === "income" ? "M12 16V3m-5 5 5-5 5 5" : "M12 8v13m-5-5 5 5 5-5"}/><path d="M5 14v5h14v-5"/></svg>;
-  if (name === "users") return <svg {...common}><path d="M16 20v-1.5a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4V20"/><circle cx="10" cy="7.5" r="3.5"/><path d="M20 20v-1.5a4 4 0 0 0-3-3.8M16 4.2a3.5 3.5 0 0 1 0 6.6"/></svg>;
-  if (name === "receipt" || name === "report") return <svg {...common}><path d="M5 3h12l2 2v16l-3-1.5-3 1.5-3-1.5-3 1.5-2-1.5V3Z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>;
-  if (name === "card") return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18m-14 5h4"/></svg>;
-  return <svg {...common}><path d="M4 19V11m6 8V6m6 13v-5m5 5V3"/></svg>;
+  const iconMap: Record<string, string> = {
+    wallet: "wallet",
+    eye: "eye",
+    "eye-off": "eye-off",
+    income: "trending-up",
+    expense: "trending-down",
+    users: "users",
+    receipt: "receipt-text",
+    report: "file-text",
+    card: "credit-card",
+    chart: "chart-no-axes-column",
+  };
+  return <AppIcon name={iconMap[name] ?? "chart-no-axes-column"} size={22} strokeWidth={1.8} />;
 }
