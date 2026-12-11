@@ -6,7 +6,7 @@ import {
   Monitor, Moon, MoveRight, Palette, Paintbrush, Pencil, Printer, Receipt, Smartphone,
   ReceiptText, RefreshCw, RotateCcw, Save, Search, Send, Settings, Shield,
   ShieldCheck, Tags, TrendingDown, TrendingUp, Type, Upload, UserCheck,
-  UserMinus, UserPlus, UserRound, UserRoundCog, UserRoundX, Users, Wallet,
+  UserMinus, UserPlus, UserRound, UserRoundCog, UserRoundX, Users, Wallet, Trash2,
   X,
 } from "lucide-react";
 import type { LucideIcon, LucideProps } from "lucide-react";
@@ -25,7 +25,7 @@ const icons: Record<string, LucideIcon> = {
   receipt: Receipt, "receipt-text": ReceiptText, "refresh-cw": RefreshCw,
   "rotate-ccw": RotateCcw, save: Save, search: Search, send: Send,
   settings: Settings, shield: Shield, "shield-check": ShieldCheck, tags: Tags,
-  "trending-down": TrendingDown, "trending-up": TrendingUp, type: Type,
+  "trending-down": TrendingDown, "trending-up": TrendingUp, "trash-2": Trash2, type: Type,
   smartphone: Smartphone, upload: Upload, "user-check": UserCheck, "user-minus": UserMinus,
   "user-plus": UserPlus, "user-round": UserRound, "user-round-cog": UserRoundCog,
   "user-round-x": UserRoundX, users: Users, wallet: Wallet, x: X,
