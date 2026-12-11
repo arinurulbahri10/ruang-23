@@ -235,10 +235,10 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga. Tambahkan data pertama untuk memulai.</p> : visibleFamilies.map((family) => (
           <article className="family-row" key={family.id}>
             <div className="family-main"><strong>{family.kepala_keluarga}</strong><span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan}</span></div>
-            <span className="family-cell-location">Blok {family.blok} · No. {family.nomor_rumah}</span>
-            <span className="family-cell-members">{family.jumlah_anggota} orang</span>
-            <span className="family-cell-status">{family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span>
-            <div className="family-cell-action">{canEdit && canManageRole(role) && <button className="text-button" type="button" onClick={() => startEdit(family)}>Ubah</button>}</div>
+            <span className="family-cell-location"><AppIcon name="map-pin" size={15} /> Blok {family.blok} · No. {family.nomor_rumah}</span>
+            <span className="family-cell-members"><AppIcon name="users" size={15} /> {family.jumlah_anggota} orang</span>
+            <span className={`family-cell-status status-${family.status_pendataan}`}>{family.status_pendataan === "aktif" ? <><AppIcon name="check-circle" size={14} /> Aktif</> : family.status_pendataan === "pindah" ? <><AppIcon name="move-right" size={14} /> Pindah</> : <><AppIcon name="user-round-x" size={14} /> Nonaktif</>}</span>
+            <div className="family-cell-action">{canEdit && canManageRole(role) && <button className="text-button" type="button" onClick={() => startEdit(family)}><AppIcon name="pencil" size={15} /> Ubah</button>}</div>
           </article>
         ))}
       </div>
