@@ -29,7 +29,7 @@ function applyPreferences(value: Preferences) {
   root.dataset.accent = value.accent;
 }
 
-export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Props) {
+export default function PengaturanTampilanPage({ userId, onBack, _onSignOut }: Props) {
   const [preferences, setPreferences] = useState<Preferences>(() => {
     try { return parsePreferences(localStorage.getItem(storageKey(userId))); }
     catch { return defaults; }
