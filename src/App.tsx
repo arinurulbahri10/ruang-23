@@ -228,6 +228,7 @@ export default function App() {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
     if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
     return <main className="app-shell app-shell-with-mobile-nav">
+      <ModuleTopHeader />
       {activeModule === "Keluarga" ? <KeluargaPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pembayaran" ? <PembayaranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Buku Kas" ? <BukuKasPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Laporan" ? <LaporanPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Arsip" ? <ArsipPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Undangan" ? <UndanganPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pengaturan" ? <PengaturanPage role={profile.role} userId={session.user.id} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} onOpenAppearance={() => setActiveModule("Pengaturan Tampilan")} /> : activeModule === "Pengaturan Tampilan" ? <PengaturanTampilanPage userId={session.user.id} onBack={() => setActiveModule("Pengaturan")} onSignOut={handleSignOut} /> : <MoreMenu onOpenModule={setActiveModule} />}
       <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
     </main>;
@@ -243,6 +244,21 @@ export default function App() {
     }} />
     <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
   </div>;
+}
+
+function ModuleTopHeader() {
+  return (
+    <header className="module-top-header">
+      <div className="module-top-brand">
+        <span className="module-top-mark">23</span>
+        <span className="module-top-identity">
+          <small>RT 02 · RW 03</small>
+          <strong>RUANG 23</strong>
+          <em>Administrasi &amp; Keuangan RT</em>
+        </span>
+      </div>
+    </header>
+  );
 }
 
 function Brand() {
