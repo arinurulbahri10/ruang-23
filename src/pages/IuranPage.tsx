@@ -17,7 +17,7 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-
 const statusLabel: Record<Period["status"], string> = { draft: "Draf", published: "Terbit", closed: "Ditutup", cancelled: "Dibatalkan" };
 
 export default function IuranPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
-  const { can_view: canView, can_add: canAdd, can_edit: canEdit, can_delete: canDelete, can_approve: canApprove, permissionLoading } = useModulePermission("iuran", userId, role === "super_admin");
+  const { can_view: canView, can_add: canAdd, can_edit: canEdit, can_approve: canApprove, permissionLoading } = useModulePermission("iuran", userId, role === "super_admin");
   const [types, setTypes] = useState<DuesType[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [households, setHouseholds] = useState<Household[]>([]);
@@ -134,7 +134,7 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || !draftRoles.includes(role ?? "") || !(selectedPeriod ? canEdit && canDelete && canAdd : canAdd)) return;
+    if (!supabase || !draftRoles.includes(role ?? "") || !(selectedPeriod ? canEdit : canAdd)) return;
     const amount = Number(form.nominal);
     if (!form.jenis_iuran_id || !form.nama_periode.trim() || !form.tanggal_mulai || !form.tanggal_akhir || !form.jatuh_tempo || !Number.isSafeInteger(amount) || amount <= 0) {
       setError("Lengkapi jenis, nama periode, rentang tanggal, jatuh tempo, dan nominal yang valid.");
