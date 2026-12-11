@@ -2818,3 +2818,44 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
   .family-cell-action .text-button { gap:4px; }
   .family-cell-members { font-size:10px; }
 }
+
+/* Keluarga: compact summary, search filters and spreadsheet actions. */
+.family-summary-compact { gap:7px; margin:12px 0; }
+.family-summary-compact > div { min-height:66px; padding:9px 10px; border-radius:13px; }
+.family-summary-compact strong { font-size:21px; line-height:1.1; }
+.family-summary-compact span { margin-top:3px; font-size:10px; }
+.family-toolbar-enhanced { gap:7px; margin-bottom:8px; }
+.family-toolbar-enhanced input { min-width:0; min-height:42px; font-size:12px; }
+.family-toolbar-enhanced .primary-button { min-height:42px; padding:0 12px; white-space:nowrap; font-size:11px; }
+.family-filter-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 9px; }
+.family-filter-row label { display:grid; gap:4px; color:var(--muted); font-size:10px; font-weight:600; }
+.family-filter-row select { width:100%; min-width:0; min-height:36px; padding:0 9px; border:1px solid var(--line); border-radius:9px; color:var(--text); background:var(--surface); font-size:11px; }
+.family-data-actions { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+.family-data-actions .secondary-button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:34px; padding:0 9px; border:1px solid var(--line); border-radius:9px; color:var(--text); background:var(--surface); font-size:10px; font-weight:600; cursor:pointer; }
+.family-import-button { position:relative; overflow:hidden; }
+.family-import-button input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.family-import-preview { margin:10px 0 14px; padding:12px; border:1px solid var(--line); border-radius:13px; background:var(--surface); }
+.family-import-preview .muted { margin:0 0 9px; font-size:11px; }
+.family-preview-list { display:grid; max-height:220px; overflow:auto; border:1px solid var(--line); border-radius:9px; }
+.family-preview-list > div { display:flex; justify-content:space-between; gap:8px; padding:8px; border-bottom:1px solid var(--line); font-size:10px; }
+.family-preview-list > div:last-child { border-bottom:0; }
+.family-preview-list span { min-width:0; overflow-wrap:anywhere; }
+.family-preview-list small { flex:0 0 auto; font-size:9px; font-weight:700; }
+.family-preview-list .valid { color:#16a34a; }
+.family-preview-list .invalid { color:#dc2626; }
+@media(max-width:520px) {
+  .family-summary-compact { grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+  .family-summary-compact > div { min-height:57px; padding:8px 5px; border-radius:10px; }
+  .family-summary-compact strong { font-size:17px; }
+  .family-summary-compact span { font-size:9px; line-height:1.15; overflow-wrap:anywhere; }
+  .family-toolbar-enhanced { flex-direction:row; }
+  .family-toolbar-enhanced .primary-button { width:auto; min-width:86px; }
+  .family-data-actions { gap:5px; }
+  .family-data-actions .secondary-button { flex:1 1 auto; min-height:33px; padding:0 6px; font-size:9px; }
+}
+@media(max-width:360px) {
+  .family-summary-compact { gap:4px; }
+  .family-summary-compact > div { padding:7px 3px; }
+  .family-summary-compact span { font-size:8px; }
+  .family-filter-row { gap:6px; }
+}
