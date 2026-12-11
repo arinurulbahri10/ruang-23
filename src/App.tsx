@@ -224,19 +224,25 @@ export default function App() {
     );
   }
 
-  if (activeModule === "Keluarga" || activeModule === "Iuran" || activeModule === "Pembayaran" || activeModule === "Buku Kas" || activeModule === "Laporan" || activeModule === "Arsip" || activeModule === "Undangan" || activeModule === "Pengaturan Tampilan" || activeModule === "Pengaturan") {
+  if (activeModule === "Keluarga" || activeModule === "Iuran" || activeModule === "Pembayaran" || activeModule === "Buku Kas" || activeModule === "Laporan" || activeModule === "Arsip" || activeModule === "Undangan" || activeModule === "Pengaturan Tampilan" || activeModule === "Pengaturan" || activeModule === "Lainnya") {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
     if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
-    return <main className="app-shell">{activeModule === "Keluarga" ? <KeluargaPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pembayaran" ? <PembayaranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />  : activeModule === "Buku Kas" ? <BukuKasPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />  : activeModule === "Laporan" ? <LaporanPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />  : activeModule === "Arsip" ? <ArsipPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Undangan" ? <UndanganPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pengaturan" ? <PengaturanPage role={profile.role} userId={session.user.id} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} onOpenAppearance={() => setActiveModule("Pengaturan Tampilan")} /> : <PengaturanTampilanPage userId={session.user.id} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} />}</main>;
+    return <main className="app-shell app-shell-with-mobile-nav">
+      {activeModule === "Keluarga" ? <KeluargaPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pembayaran" ? <PembayaranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Buku Kas" ? <BukuKasPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Laporan" ? <LaporanPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Arsip" ? <ArsipPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Undangan" ? <UndanganPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pengaturan" ? <PengaturanPage role={profile.role} userId={session.user.id} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} onOpenAppearance={() => setActiveModule("Pengaturan Tampilan")} /> : activeModule === "Pengaturan Tampilan" ? <PengaturanTampilanPage userId={session.user.id} onBack={() => setActiveModule("Pengaturan")} onSignOut={handleSignOut} /> : <MoreMenu onOpenModule={setActiveModule} />}
+      <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
+    </main>;
   }
 
   if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
   if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
 
-  return <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} avatarUrl={profile.avatar_url} role={profile.role} userId={session.user.id} notice={notice} onSignOut={handleSignOut} onOpenModule={(module) => {
-    if (["Keluarga", "Iuran", "Pembayaran", "Buku Kas", "Laporan", "Arsip", "Undangan", "Pengaturan", "Pengaturan Tampilan"].includes(module)) setActiveModule(module);
-    else setNotice(`${module} sedang disiapkan dan belum dibuka.`);
-  }} />;
+  return <div className="app-with-mobile-nav">
+    <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} avatarUrl={profile.avatar_url} role={profile.role} userId={session.user.id} notice={notice} onSignOut={handleSignOut} onOpenModule={(module) => {
+      if (["Keluarga", "Iuran", "Pembayaran", "Buku Kas", "Laporan", "Arsip", "Undangan", "Pengaturan", "Pengaturan Tampilan", "Lainnya"].includes(module)) setActiveModule(module);
+      else setNotice(`${module} sedang disiapkan dan belum dibuka.`);
+    }} />
+    <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
+  </div>;
 }
 
 function Brand() {
@@ -250,4 +256,50 @@ function Brand() {
 
 function Footer() {
   return <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>;
+}
+
+
+const mobileNavItems = [
+  { id: "Beranda", label: "Beranda", icon: "home" },
+  { id: "Keluarga", label: "Keluarga", icon: "users" },
+  { id: "Iuran", label: "Iuran", icon: "receipt" },
+  { id: "Pembayaran", label: "Bayar", icon: "wallet" },
+  { id: "Lainnya", label: "Lainnya", icon: "layers" },
+] as const;
+
+function MobileBottomNav({ activeModule, onNavigate }: { activeModule: string; onNavigate: (module: string) => void }) {
+  const active = activeModule === "Buku Kas" || activeModule === "Laporan" || activeModule === "Arsip" || activeModule === "Undangan" || activeModule === "Pengaturan" || activeModule === "Pengaturan Tampilan" ? "Lainnya" : activeModule;
+  return <nav className="mobile-bottom-nav" aria-label="Navigasi utama">
+    {mobileNavItems.map((item) => <button key={item.id} type="button" className={active === item.id ? "mobile-nav-item active" : "mobile-nav-item"} aria-current={active === item.id ? "page" : undefined} onClick={() => onNavigate(item.id)}>
+      <NavIcon name={item.icon} />
+      <span>{item.label}</span>
+    </button>)}
+  </nav>;
+}
+
+function NavIcon({ name }: { name: string }) {
+  const common = { width: 25, height: 25, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (name === "home") return <svg {...common}><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>;
+  if (name === "users") return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+  if (name === "receipt") return <svg {...common}><path d="M4 3h13l3 3v15l-3-1.5L14 21l-3-1.5L8 21l-4-1.5z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>;
+  if (name === "wallet") return <svg {...common}><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H5a2 2 0 0 1-2-2V6.5A2.5 2.5 0 0 1 5.5 4"/><path d="M3 8h17v4h-5a2 2 0 0 0 0 4h5"/><path d="M15 14h.01"/></svg>;
+  return <svg {...common}><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>;
+}
+
+function MoreMenu({ onOpenModule }: { onOpenModule: (module: string) => void }) {
+  const items = [
+    { title: "Buku Kas", description: "Catatan pemasukan dan pengeluaran" },
+    { title: "Laporan", description: "Rekap dan ekspor laporan keuangan" },
+    { title: "Arsip", description: "Dokumen penting RT" },
+    { title: "Undangan", description: "Buat surat dan undangan" },
+    { title: "Pengaturan", description: "Pengguna, identitas, dan tampilan" },
+  ];
+  return <section className="more-menu-page">
+    <p className="eyebrow">MENU LAINNYA</p>
+    <h2>Fitur RUANG 23</h2>
+    <p className="muted">Pilih modul yang ingin dibuka.</p>
+    <div className="more-menu-list">{items.map((item) => <button type="button" key={item.title} onClick={() => onOpenModule(item.title)}>
+      <span><strong>{item.title}</strong><small>{item.description}</small></span><b aria-hidden="true">›</b>
+    </button>)}</div>
+  </section>;
 }
