@@ -30,10 +30,11 @@ export default function FinancialReversalManager({role,onChanged}:{role:string|n
   for(const row of (txResult.data??[]) as Tx[]){
    if(!row.source_id||!["manual","payment","transfer"].includes(row.source_type??""))continue;
    const type=row.source_type==="manual"?"transaction":row.source_type==="payment"?"payment":"transfer";
-   const key=type+":"+row.source_id;
-   if(seen.has(key)||revs.some(r=>r.target_type===type&&r.target_id===row.source_id&&["pending_approval","applied"].includes(r.status)))continue;
+   const targetId=type==="transaction"?row.id:row.source_id;
+   const key=type+":"+targetId;
+   if(seen.has(key)||revs.some(r=>r.target_type===type&&r.target_id===targetId&&["pending_approval","applied"].includes(r.status)))continue;
    seen.add(key);
-   list.push({id:row.source_id,target_type:type,label:row.deskripsi,date:row.tanggal_transaksi,amount:Number(row.nominal),direction:row.arah});
+   list.push({id:targetId,target_type:type,label:row.deskripsi,date:row.tanggal_transaksi,amount:Number(row.nominal),direction:row.arah});
   }
   setCandidates(list);
  },[]);
