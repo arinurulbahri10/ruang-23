@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { withSupabase } from "npm:@supabase/server";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": Deno.env.get("APP_ORIGIN") ?? "*",
@@ -10,33 +10,17 @@ const corsHeaders = {
 const respond = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (req.method !== "POST") return respond(405, { error: "Method not allowed" });
 
-  const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !anonKey || !serviceKey) return respond(500, { error: "Server configuration is incomplete" });
+  const callerClient = ctx.supabase;
+  const admin = ctx.supabaseAdmin;
+  const callerId = ctx.userClaims?.id;
+  if (!callerId) return respond(401, { error: "Authentication required" });
 
-  const authorization = req.headers.get("Authorization") ?? "";
-  const token = authorization.replace(/^Bearer\s+/i, "");
-  if (!token) return respond(401, { error: "Authentication required" });
-
-  const callerClient = createClient(url, anonKey, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: authData, error: authError } = await callerClient.auth.getUser(token);
-  if (authError || !authData.user) return respond(401, { error: "Invalid session" });
-
-  const admin = createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const callerId = authData.user.id;
-  const { data: callerProfile, error: profileError } = await admin
+  const { data: callerProfile, error: profileError } = await callerClient
     .from("profiles").select("is_active").eq("id", callerId).maybeSingle();
-  const { data: callerRoles, error: roleError } = await admin
+  const { data: callerRoles, error: roleError } = await callerClient
     .from("user_roles").select("role").eq("user_id", callerId);
   if (profileError || roleError) return respond(500, { error: "Unable to verify administrator access" });
   if (!callerProfile?.is_active || !callerRoles?.some((r) => r.role === "super_admin")) {
@@ -75,16 +59,15 @@ Deno.serve(async (req: Request) => {
     if (!allowedRoles.includes(role)) return respond(400, { error: "Role is not assignable" });
 
     const { data, error } = await admin.auth.admin.createUser({
-      email, password, email_confirm: true, user_metadata: { display_name: displayName },
+      email, password, email_confirm: true, user_metadata: { full_name: displayName, display_name: displayName },
     });
     if (error || !data.user) return respond(400, { error: error?.message ?? "Could not create account" });
     const userId = data.user.id;
-    const { error: insertProfileError } = await callerClient.from("profiles").upsert({
-      id: userId, display_name: displayName, is_active: true,
-    }, { onConflict: "id" });
-    if (insertProfileError) {
+    const { data: createdProfile, error: profileReadError } = await callerClient.from("profiles")
+      .select("id").eq("id", userId).maybeSingle();
+    if (profileReadError || !createdProfile) {
       await admin.auth.admin.deleteUser(userId);
-      return respond(500, { error: "Could not create user profile" });
+      return respond(500, { error: "Auth profile trigger did not create the user profile" });
     }
     const { error: insertRoleError } = await callerClient.from("user_roles").insert({
       user_id: userId, role, assigned_by: callerId,
@@ -212,4 +195,9 @@ Deno.serve(async (req: Request) => {
   }
 
   return respond(400, { error: "Unsupported action" });
+});
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  return handler(req);
 });
