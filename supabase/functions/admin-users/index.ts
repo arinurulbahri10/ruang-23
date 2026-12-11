@@ -121,14 +121,9 @@ Deno.serve(async (req: Request) => {
       .select("role").eq("user_id", userId);
     if (targetRoleError) return respond(500, { error: "Unable to verify target roles" });
     if (!active && targetRoles?.some((r) => r.role === "super_admin")) {
-      const { count, error: countError } = await admin.from("profiles")
-        .select("id", { count: "exact", head: true })
-        .eq("is_active", true);
-      if (countError) return respond(500, { error: "Unable to verify active administrators" });
       const { data: activeAdmins, error: adminRoleError } = await admin.from("user_roles")
         .select("user_id").eq("role", "super_admin");
       if (adminRoleError) return respond(500, { error: "Unable to verify Super Admin accounts" });
-      const activeSuperAdminCount = (activeAdmins ?? []).filter((row) => row.user_id !== userId).length;
       const activeSuperAdminIds = new Set((activeAdmins ?? []).map((row) => row.user_id));
       const { data: activeProfiles, error: activeProfileError } = await admin.from("profiles")
         .select("id").eq("is_active", true).in("id", [...activeSuperAdminIds]);
