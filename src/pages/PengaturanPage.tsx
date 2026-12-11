@@ -22,13 +22,13 @@ const permissionActions = [
 ] as const;
 
 const sections = [
-  { id: "rt", title: "Pengaturan RT", desc: "Identitas portal, wilayah, alamat surat, dan kontak RT.", icon: "01" },
-  { id: "officers", title: "Susunan Pengurus", desc: "Kelola nama, jabatan, urutan, dan tanda tangan pengurus RT.", icon: "02" },
-  { id: "users", title: "Pengguna & Hak Akses", desc: "Daftar akun pengurus, peran, dan status akses.", icon: "03" },
-  { id: "audit", title: "Riwayat Aktivitas", desc: "Jejak perubahan administrasi dan aktivitas sistem.", icon: "04" },
-  { id: "profile", title: "Profil & Keamanan", desc: "Informasi akun dan penggantian kata sandi.", icon: "05" },
-  { id: "appearance", title: "Pengaturan Tampilan", desc: "Tema, ukuran teks, dan warna aksen.", icon: "06" },
-  { id: "pwa", title: "Aplikasi & PWA", desc: "Pemasangan RUANG 23, status koneksi, dan pembaruan aplikasi.", icon: "07" },
+  { id: "rt", title: "Pengaturan RT", desc: "Identitas portal, wilayah, alamat surat, dan kontak RT.", icon: "building-2" },
+  { id: "officers", title: "Susunan Pengurus", desc: "Kelola nama, jabatan, urutan, dan tanda tangan pengurus RT.", icon: "users" },
+  { id: "users", title: "Pengguna & Hak Akses", desc: "Daftar akun pengurus, peran, dan status akses.", icon: "shield-check" },
+  { id: "audit", title: "Riwayat Aktivitas", desc: "Jejak perubahan administrasi dan aktivitas sistem.", icon: "history" },
+  { id: "profile", title: "Profil & Keamanan", desc: "Informasi akun dan penggantian kata sandi.", icon: "user-round" },
+  { id: "appearance", title: "Pengaturan Tampilan", desc: "Tema, ukuran teks, dan warna aksen.", icon: "palette" },
+  { id: "pwa", title: "Aplikasi & PWA", desc: "Pemasangan RUANG 23, status koneksi, dan pembaruan aplikasi.", icon: "smartphone" },
 ] as const;
 
 export default function PengaturanPage({ role, userId, onBack, onOpenAppearance }: Props) {
@@ -392,7 +392,7 @@ export default function PengaturanPage({ role, userId, onBack, onOpenAppearance 
     <header className="module-header"><button className="back-button" type="button" onClick={section === "home" ? onBack : () => { setSection("home"); setError(""); setMessage(""); }}><AppIcon name="arrow-left" size={16} /> {section === "home" ? "Kembali" : "Pengaturan"}</button></header>
     <div className="module-heading"><div className="page-title-row"><span className="page-title-icon" aria-hidden="true"><AppIcon name="settings" size={23} /></span><div><p className="eyebrow">KONFIGURASI RUANG KERJA</p><h2>{current?.title ?? "Pengaturan"}</h2><p className="muted">{current?.desc ?? "Kelola identitas RT, akses pengurus, keamanan, dan preferensi aplikasi."}</p></div></div></div>
     {error && <p className="alert error" role="alert">{error}</p>}{message && <p className="alert success" role="status">{message}</p>}
-    {section === "home" && <div className="settings-menu-grid">{visibleSections.map((item) => <button key={item.id} type="button" className="settings-menu-item" onClick={() => { setSection(item.id); setError(""); setMessage(""); }}><span className="settings-menu-number">{item.icon}</span><span><strong>{item.title}</strong><small>{item.desc}</small></span><b>↗</b></button>)}</div>}
+    {section === "home" && <div className="settings-menu-grid">{visibleSections.map((item) => <button key={item.id} type="button" className="settings-menu-item" onClick={() => { setSection(item.id); setError(""); setMessage(""); }}><span className="settings-menu-number" aria-hidden="true"><AppIcon name={item.icon} size={21} /></span><span><strong>{item.title}</strong><small>{item.desc}</small></span><b>↗</b></button>)}</div>}
     {section === "rt" && <section className="settings-card">{settingsPermissionLoading ? <p className="muted">Memeriksa izin…</p> : !canViewSettings ? <p className="small-note">Akun ini belum memiliki izin melihat Pengaturan RT.</p> : sectionLoading ? <p className="muted">Memuat identitas RT…</p> : <>
       {!isSuper && <p className="small-note">Hanya Super Admin yang dapat mengubah identitas RT. Akun lain dapat melihat pengaturan.</p>}
       {settings ? <div className="settings-form-grid">
