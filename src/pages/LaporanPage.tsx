@@ -21,12 +21,20 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
   try {
    const [y,m]=month.split("-").map(Number);
    const next=m===12?(y+1)+"-01-01":y+"-"+String(m+1).padStart(2,"0")+"-01";
-   const [tx,config,management]=await Promise.all([
-    supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,nama_pencatat,created_at").gte("tanggal_transaksi",month+"-01").lt("tanggal_transaksi",next).order("tanggal_transaksi",{ascending:true}).order("created_at",{ascending:true}).limit(2000),
+   const [config,management]=await Promise.all([
     supabase.from("pengaturan_rt").select("nama_portal,tagline,rt,rw,kelurahan,kecamatan,kabupaten,provinsi,alamat_surat").eq("singleton",true).maybeSingle(),
     supabase.from("susunan_pengurus_rt").select("jabatan,nama_pengurus,urutan,is_active,tampil_tanda_tangan").eq("is_active",true).order("urutan",{ascending:true})
    ]);
-   if(tx.error){setError("Data transaksi laporan belum dapat dimuat. Periksa koneksi dan hak akses.");setRows([]);}else setRows((tx.data??[]) as Transaction[]);
+   const allRows:Transaction[]=[];
+   const pageSize=1000;
+   for(let offset=0;;offset+=pageSize){
+    const {data,error:txError}=await supabase.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,nama_pencatat,created_at").gte("tanggal_transaksi",month+"-01").lt("tanggal_transaksi",next).order("tanggal_transaksi",{ascending:true}).order("created_at",{ascending:true}).range(offset,offset+pageSize-1);
+    if(txError)throw txError;
+    const page=(data??[]) as Transaction[];
+    allRows.push(...page);
+    if(page.length<pageSize)break;
+   }
+   setRows(allRows);
    if(config.error||management.error)setError("Transaksi dimuat, tetapi sebagian identitas atau susunan pengurus belum dapat dibaca.");
    setSetting((config.data??null) as Setting|null);setOfficers((management.data??[]) as Officer[]);
   } catch {
@@ -56,7 +64,7 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
   downloadXlsx("Laporan-RUANG-23-"+month+".xlsx",exportRows);
  }
  const rt=setting?.rt??"02",rw=setting?.rw??"03",location=[setting?.kelurahan,setting?.kecamatan,setting?.kabupaten,setting?.provinsi].filter(Boolean).join(" · ")||"Kelurahan Pabuaran · Cibinong · Bogor";
- const chair=officers.find(x=>/ketua/i.test(x.jabatan)),treasurer=officers.find(x=>/bendahara/i.test(x.jabatan));
+ const chair=officers.find(x=>/ketua/i.test(x.jabatan)&&x.tampil_tanda_tangan),treasurer=officers.find(x=>/bendahara/i.test(x.jabatan)&&x.tampil_tanda_tangan);
  if(permissionLoading) return <section className="page-section report-page"><p className="empty-state">Memeriksa izin akses laporan…</p></section>;
  if(!canView) return <section className="page-section report-page"><p className="alert error" role="alert">Anda belum memiliki izin melihat modul Laporan.</p><button className="back-button" type="button" onClick={onBack}>← Beranda</button></section>;
  return <section className="page-section report-page">
