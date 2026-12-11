@@ -2977,3 +2977,109 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
 .family-row-reference .family-delete-button { color:var(--family-action-delete); }
 .family-back-inline { color:var(--ds-text-strong); }
 .family-heading-inline .page-title-row .muted { color:var(--ds-text-muted); }
+
+
+/* Final mobile card grid correction: icon, resident details and actions get separate columns. */
+@media(max-width:760px) {
+  .family-list .family-row-reference {
+    display:grid;
+    grid-template-columns:42px minmax(0,1fr) 94px;
+    grid-template-rows:auto;
+    align-items:center;
+    column-gap:10px;
+    row-gap:0;
+    min-height:94px;
+    padding:13px 12px;
+  }
+  .family-list .family-row-reference > .family-home-icon {
+    grid-column:1;
+    grid-row:1;
+    align-self:center;
+    position:static;
+    width:40px;
+    height:42px;
+    margin:0;
+  }
+  .family-list .family-row-reference > .family-main {
+    grid-column:2;
+    grid-row:1;
+    display:grid;
+    align-self:center;
+    min-width:0;
+    width:100%;
+    gap:4px;
+  }
+  .family-list .family-row-reference > .family-main strong {
+    display:block;
+    min-width:0;
+    overflow:visible;
+    color:var(--ds-text-strong);
+    font-size:14px;
+    line-height:1.25;
+    text-overflow:clip;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .family-list .family-row-reference > .family-main .family-meta {
+    display:block;
+    margin:0;
+    color:var(--ds-text-muted);
+    font-size:11px;
+    line-height:1.3;
+    white-space:normal;
+    overflow-wrap:normal;
+  }
+  .family-list .family-row-reference > .family-row-side {
+    grid-column:3;
+    grid-row:1;
+    display:grid;
+    justify-items:end;
+    align-self:center;
+    min-width:0;
+    width:94px;
+    gap:8px;
+  }
+  .family-list .family-row-reference .family-cell-action {
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:8px;
+    width:100%;
+  }
+  .family-list .family-row-reference .family-cell-action .text-button,
+  .family-list .family-row-reference .family-delete-button {
+    flex:0 0 30px;
+    width:30px;
+    height:30px;
+    min-height:30px;
+    padding:0;
+  }
+  .family-list .family-row-reference .family-cell-members {
+    display:inline-flex;
+    justify-content:flex-end;
+    align-items:center;
+    width:100%;
+    gap:4px;
+    font-size:10px;
+    white-space:nowrap;
+  }
+}
+@media(max-width:360px) {
+  .family-list .family-row-reference {
+    grid-template-columns:36px minmax(0,1fr) 82px;
+    column-gap:7px;
+    padding:11px 9px;
+  }
+  .family-list .family-row-reference > .family-home-icon {
+    width:35px;
+    height:38px;
+  }
+  .family-list .family-row-reference > .family-row-side { width:82px; }
+  .family-list .family-row-reference .family-cell-action { gap:5px; }
+  .family-list .family-row-reference .family-cell-action .text-button,
+  .family-list .family-row-reference .family-delete-button {
+    flex-basis:28px;
+    width:28px;
+    height:28px;
+  }
+}
