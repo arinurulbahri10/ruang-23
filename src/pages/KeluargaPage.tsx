@@ -2,10 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import AppIcon from "../components/AppIcon";
 
-function FamilyTitleIcon() {
-  return <span className="page-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><circle cx="10" cy="7.5" r="3.5" stroke="currentColor" strokeWidth="1.7"/><path d="M16 4.5a3.5 3.5 0 0 1 0 6.8M17 15h1a3 3 0 0 1 3 3v2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span>;
-}
 
 type FamilyRow = {
   id: string;
@@ -189,7 +187,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
     }
   }
 
-  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div><div className="page-title-row"><FamilyTitleIcon /><div><h2>Keluarga</h2><p className="muted">Kelola data kepala keluarga dan hunian.</p></div></div></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Keluarga."}</p></section>;
+  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}><AppIcon name="arrow-left" size={16} /> Beranda</button></div><div className="page-title-row"><span className="page-title-icon"><AppIcon name="users" size={23} /></span><div><h2>Keluarga</h2><p className="muted">Kelola data kepala keluarga dan hunian.</p></div></div></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Keluarga."}</p></section>;
 
   return (
     <section className="page-section">
@@ -208,7 +206,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 
       <div className="family-toolbar">
         <input aria-label="Cari keluarga" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, blok, nomor rumah…" />
-        {canAdd && canManageRole(role) && <button className="primary-button" type="button" onClick={startCreate}>+ Tambah keluarga</button>}
+        {canAdd && canManageRole(role) && <button className="primary-button" type="button" onClick={startCreate}><AppIcon name="user-plus" size={17} /> Tambah keluarga</button>}
       </div>
 
       {error && <p className="alert error" role="alert">{error}</p>}
@@ -216,7 +214,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 
       {showForm && (
         <form className="family-form" onSubmit={handleSubmit}>
-          <div className="section-heading"><h3>{editingId ? "Ubah data keluarga" : "Tambah keluarga"}</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}>Tutup</button></div>
+          <div className="section-heading"><h3>{editingId ? "Ubah data keluarga" : "Tambah keluarga"}</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}><AppIcon name="x" size={16} /> Tutup</button></div>
           <div className="form-grid">
             <label>Nama kepala keluarga<input value={form.kepala_keluarga} onChange={(event) => setForm({ ...form, kepala_keluarga: event.target.value })} required /></label>
             <label>Blok<input value={form.blok} onChange={(event) => setForm({ ...form, blok: event.target.value })} placeholder="Contoh: A" required /></label>
@@ -227,7 +225,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
             <label className="full-field">WhatsApp (opsional)<input type="tel" value={form.no_hp} onChange={(event) => setForm({ ...form, no_hp: event.target.value })} placeholder="08…" /></label>
           </div>
           <p className="small-note">Tidak meminta NIK atau nomor KK. Duplikasi dicegah berdasarkan nama kepala keluarga, blok, dan nomor rumah.</p>
-          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan keluarga"}</button></div>
+          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}><AppIcon name="x" size={16} /> Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan keluarga"}</button></div>
         </form>
       )}
 
