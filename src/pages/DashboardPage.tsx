@@ -178,6 +178,37 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         </div>
       </section>
 
+      {kasPermission.can_view && <section className="dashboard-charts" aria-label="Grafik keuangan">
+        <div className="dashboard-section-title"><div><p className="eyebrow">ANALISIS KEUANGAN</p><h2>Tren 6 bulan</h2></div></div>
+        <div className="dashboard-chart-grid">
+          <article className="dashboard-chart-card">
+            <div className="dashboard-chart-heading"><strong>Tren pemasukan &amp; pengeluaran</strong><small>Enam bulan terakhir</small></div>
+            {loading ? <p className="empty-state">Memuat grafik…</p> : <svg className="trend-chart" viewBox="0 0 320 128" role="img" aria-label="Grafik tren pemasukan dan pengeluaran enam bulan terakhir">
+              {[18, 44, 70, 96].map((y) => <line key={y} x1="18" x2="298" y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="3 4" />)}
+              <polyline points={linePoints("income")} fill="none" stroke="#2563eb" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <polyline points={linePoints("expense")} fill="none" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              {trend.map((item, i) => <g key={item.key}>
+                <circle cx={18 + i * 56} cy={96 - (item.income / chartMax) * 78} r="3.5" fill="#2563eb" />
+                <circle cx={18 + i * 56} cy={96 - (item.expense / chartMax) * 78} r="3.5" fill="#f59e0b" />
+                <text x={18 + i * 56} y="119" textAnchor="middle" fontSize="9" fill="#64748b">{item.label}</text>
+              </g>)}
+            </svg>}
+            <div className="chart-legend"><span><i className="legend-income" />Pemasukan</span><span><i className="legend-expense" />Pengeluaran</span></div>
+          </article>
+          <article className="dashboard-chart-card">
+            <div className="dashboard-chart-heading"><strong>Komposisi pengeluaran</strong><small>Bulan ini · berdasarkan kategori</small></div>
+            {loading ? <p className="empty-state">Memuat grafik…</p> : <div className="donut-layout">
+              <div className="donut-chart" style={{ background: donutGradient }} role="img" aria-label={"Diagram pengeluaran berdasarkan kategori, total " + money(expenseTotal)}>
+                <div><strong>{money(expenseTotal)}</strong><small>Total pengeluaran</small></div>
+              </div>
+              <div className="donut-legend">{donutItems.length ? donutItems.map((entry, i) => <div key={entry[0]}>
+                <i style={{ background: donutPalette[i % donutPalette.length] }} /><span>{entry[0]}</span><strong>{expenseTotal ? Math.round(entry[1] / expenseTotal * 100) + "%" : "0%"}</strong>
+              </div>) : <p className="empty-state">Belum ada pengeluaran pada bulan ini.</p>}</div>
+            </div>}
+          </article>
+        </div>
+      </section>}
+
       <section className="dashboard-modules">
         <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Kelola RUANG 23</h2></div></div>
         <div className="dashboard-module-grid">
