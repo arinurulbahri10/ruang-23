@@ -72,6 +72,14 @@ The agreed bookkeeping UI remains category-based through `kategori_kas`. The fou
 - The deployed `admin-users` Edge Function is active (version 2), but its source differs from the current PR branch source. The branch contains `assign_role` and `revoke_role` actions that are absent from the deployed version. Do not deploy until the request/response contract is checked against the frontend and the function is tested.
 - The project also has an active `admin-user-management` Edge Function. Confirm which function is intended to be canonical before consolidating or removing either one.
 
+
+## Follow-up read-only verification (2026-12-11)
+
+- The `audit_logs` table columns match the branch Edge Function's current audit insert shape (`actor_user_id`, `event_key`, `entity_table`, `entity_id`, `reason`). This does not establish that every action succeeds end-to-end.
+- The live project currently has **one** account with the `super_admin` role. Do not test deactivation or revocation of that role on the live account; use a disposable test account/environment and retain the last active Super Admin.
+- The eight public finance RPC wrappers are `SECURITY DEFINER`, have `EXECUTE` for `authenticated`, and do not have `EXECUTE` for `anon`. The private implementations were inspected and contain identity plus role checks; payment, cash transaction, and publish also pass through module-permission checks in their wrappers. Keep the Security Advisor warning visible for review; do not blindly revoke execution because the signed-in app uses these RPC endpoints.
+- Supabase documentation recommends testing Edge Functions in a non-production/local environment or via the Dashboard tester before deployment. The currently deployed function source and branch source remain different, so no live test or deployment was attempted.
+
 ## Remaining verification
 
 1. Reconcile missing historical migration source and the staged/unapplied migration files.
