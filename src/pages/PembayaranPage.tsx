@@ -13,7 +13,7 @@ const today = () => { const d = new Date(); return [d.getFullYear(), String(d.ge
 const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
 
 
-export default function PembayaranPage({ userId, role, onBack, __onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
+export default function PembayaranPage({ userId, role, onBack }: { userId: string; role: string | null; onBack: () => void }) {
   const { can_view: canView, can_add: canAdd, permissionLoading } = useModulePermission("pembayaran", userId, role === "super_admin");
   const [bills, setBills] = useState<BillSummary[]>([]);
   const [families, setFamilies] = useState<Family[]>([]);
