@@ -307,6 +307,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       <header className="dashboard-topbar">
         <div className="brand"><div className="brand-mark">23</div><div><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div></div>
         <div className="dashboard-header-actions">
+          <span className="dashboard-header-icon dashboard-role-indicator" role="img" aria-label={"Peran akun: " + roleLabel(role)} title={roleLabel(role)}><AppIcon name="shield-check" size={18} /></span>
           <button className={"dashboard-header-icon dashboard-refresh-button" + (loading ? " is-refreshing" : "")} type="button" onClick={refreshDashboard} aria-label="Perbarui data Dashboard" title="Perbarui data">
             <AppIcon name="refresh-cw" size={19} />
             <span className={"dashboard-database-dot " + (databaseConnected === true ? "is-online" : databaseConnected === false ? "is-offline" : "is-checking")} aria-label={databaseConnected === true ? "Database terhubung" : databaseConnected === false ? "Database terputus" : "Memeriksa koneksi database"} />
@@ -336,7 +337,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
       <section className="dashboard-welcome">
         <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow dashboard-greeting-label">{timeGreeting.label} <span aria-hidden="true">{timeGreeting.icon}</span></p><h2>{displayName}</h2><p>{timeGreeting.message}</p></div></div>
-        <span className="role-chip"><AppIcon name="shield-check" size={13} />{roleLabel(role)}</span>
       </section>
 
       {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
