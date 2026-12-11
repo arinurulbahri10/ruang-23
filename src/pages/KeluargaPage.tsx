@@ -185,9 +185,10 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
     }
   }
 
+  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Keluarga</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Keluarga."}</p></section>;
+
   return (
     <section className="page-section">
-      {!permissionLoading && !canView && <p className="alert error" role="alert">Anda belum memiliki izin melihat modul Keluarga.</p>}
       <div className="page-heading">
         <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
         <p className="eyebrow">DATA WARGA</p>
