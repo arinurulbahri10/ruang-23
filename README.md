@@ -23,7 +23,7 @@ Kelurahan Pabuaran · Cibinong · Bogor
 
 - `src/components`: komponen UI bersama
 - `src/layouts`: layout aplikasi dan navigasi
-- `src/pages`: halaman tiap modul (Keluarga mulai diimplementasikan)
+- `src/pages`: halaman modul Keluarga, Iuran, Pembayaran, Buku Kas, Laporan, Arsip, Undangan, dan Pengaturan
 - `src/hooks`: React hooks
 - `src/lib`: klien dan konfigurasi integrasi
 - `src/services`: akses data dan aturan layanan
@@ -45,6 +45,6 @@ Kelurahan Pabuaran · Cibinong · Bogor
 - Fondasi React + TypeScript + Vite: tersedia.
 - Klien Supabase bertipe: tersedia.
 - Login pengurus berbasis Supabase Auth: diimplementasikan; perlu konfigurasi environment deployment dan uji akun nyata.
-- Modul Data Keluarga: CRUD dasar, pencarian, pemeriksaan duplikasi, status hunian dan pendataan.
-- Modul Iuran, Pembayaran, Buku Kas, Laporan, Arsip: tahap berikutnya.
+- Modul Keluarga, Iuran, Pembayaran, Buku Kas, Laporan, Arsip, Undangan, dan Pengaturan: implementasi awal tersedia; tetap memerlukan uji runtime dengan akun pengurus.
+- Buku Kas menggunakan Kategori Kas untuk klasifikasi transaksi dan tetap terhubung ke empat kantong dana Supabase.
 - Build GitHub Actions: berhasil pada branch kerja.
