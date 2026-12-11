@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main", "chore/**", "feature/**", "fix/**", "uiux/**"]
   pull_request:
-    branches: ["main", "fix/security-module-rls"]
+    branches: ["main", "fix/security-module-rls", "uiux/**"]
 
 jobs:
   build:
@@ -27,4 +27,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check admin-users Edge Function
-        run: deno check supabase/functions/admin-users/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/admin-users/index.ts
