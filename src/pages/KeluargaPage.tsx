@@ -241,16 +241,23 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
       {showForm && (
         <form className="family-form" onSubmit={handleSubmit}>
           <div className="section-heading"><h3>{editingId ? "Ubah data keluarga" : "Tambah keluarga"}</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}><AppIcon name="x" size={16} /> Tutup</button></div>
-          <div className="form-grid">
-            <label>Nama kepala keluarga<input value={form.kepala_keluarga} onChange={(event) => setForm({ ...form, kepala_keluarga: event.target.value })} required /></label>
-            <label>Blok<input value={form.blok} onChange={(event) => setForm({ ...form, blok: event.target.value })} placeholder="Contoh: A" required /></label>
-            <label>Nomor rumah<input type="number" min="1" step="1" value={form.nomor_rumah} onChange={(event) => setForm({ ...form, nomor_rumah: event.target.value })} required /></label>
-            <label>Jumlah anggota keluarga<input type="number" min="1" step="1" value={form.jumlah_anggota} onChange={(event) => setForm({ ...form, jumlah_anggota: event.target.value })} required /></label>
-          </div></fieldset>\n          <fieldset className="family-form-group"><legend>Status dan kontak</legend><div className="form-grid">\n            <label>Status hunian<select value={form.status_hunian} onChange={(event) => setForm({ ...form, status_hunian: event.target.value as FamilyForm["status_hunian"] })}><option value="tetap">Tetap</option><option value="kontrak">Kontrak</option></select></label>
-            <label>Status pendataan<select value={form.status_pendataan} onChange={(event) => setForm({ ...form, status_pendataan: event.target.value as FamilyForm["status_pendataan"] })}><option value="aktif">Aktif</option><option value="pindah">Pindah</option><option value="nonaktif">Nonaktif</option></select></label>
-            <label className="full-field">WhatsApp (opsional)<input type="tel" value={form.no_hp} onChange={(event) => setForm({ ...form, no_hp: event.target.value })} placeholder="08…" /></label>
-          </div>
-          <p className="small-note">Tidak meminta NIK atau nomor KK. Duplikasi dicegah berdasarkan nama kepala keluarga, blok, dan nomor rumah.</p>
+          <fieldset className="family-form-group">
+            <legend>Identitas keluarga</legend>
+            <div className="form-grid">
+              <label>Nama kepala keluarga<input value={form.kepala_keluarga} onChange={(event) => setForm({ ...form, kepala_keluarga: event.target.value })} required /></label>
+              <label>Blok<input value={form.blok} onChange={(event) => setForm({ ...form, blok: event.target.value })} placeholder="Contoh: A" required /></label>
+              <label>Nomor rumah<input type="number" min="1" step="1" value={form.nomor_rumah} onChange={(event) => setForm({ ...form, nomor_rumah: event.target.value })} required /></label>
+              <label>Jumlah anggota keluarga<input type="number" min="1" step="1" value={form.jumlah_anggota} onChange={(event) => setForm({ ...form, jumlah_anggota: event.target.value })} required /></label>
+            </div>
+          </fieldset>
+          <fieldset className="family-form-group">
+            <legend>Status dan kontak</legend>
+            <div className="form-grid">
+              <label>Status hunian<select value={form.status_hunian} onChange={(event) => setForm({ ...form, status_hunian: event.target.value as FamilyForm["status_hunian"] })}><option value="tetap">Tetap</option><option value="kontrak">Kontrak</option></select></label>
+              <label>Status pendataan<select value={form.status_pendataan} onChange={(event) => setForm({ ...form, status_pendataan: event.target.value as FamilyForm["status_pendataan"] })}><option value="aktif">Aktif</option><option value="pindah">Pindah</option><option value="nonaktif">Nonaktif</option></select></label>
+              <label className="full-field">WhatsApp (opsional)<input type="tel" value={form.no_hp} onChange={(event) => setForm({ ...form, no_hp: event.target.value })} placeholder="08…" /></label>
+            </div>
+          </fieldset>
           <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}><AppIcon name="x" size={16} /> Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan keluarga"}</button></div>
         </form>
       )}
