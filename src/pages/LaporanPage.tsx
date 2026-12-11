@@ -12,7 +12,7 @@ const todayMonth=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.get
 const dateLabel=(s:string)=>new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(new Date(s+"T00:00:00"));
 const monthName=(v:string)=>{const [y,m]=v.split("-").map(Number);return new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(new Date(y,m-1,1));};
 
-export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:string;role:string|null;onBack:()=>void;onSignOut:()=>void}) {
+export default function LaporanPage({userId,role,onBack}:{userId:string;role:string|null;onBack:()=>void}) {
  const { can_view: canView, can_export: canExport, permissionLoading } = useModulePermission("laporan", userId, role === "super_admin");
  const [month,setMonth]=useState(todayMonth()),[rows,setRows]=useState<Transaction[]>([]),[setting,setSetting]=useState<Setting|null>(null),[officers,setOfficers]=useState<Officer[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const load=useCallback(async()=>{
