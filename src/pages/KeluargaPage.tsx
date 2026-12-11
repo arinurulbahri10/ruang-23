@@ -3,6 +3,10 @@ import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
+function FamilyTitleIcon() {
+  return <span className="page-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><circle cx="10" cy="7.5" r="3.5" stroke="currentColor" strokeWidth="1.7"/><path d="M16 4.5a3.5 3.5 0 0 1 0 6.8M17 15h1a3 3 0 0 1 3 3v2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span>;
+}
+
 type FamilyRow = {
   id: string;
   kepala_keluarga: string;
@@ -185,15 +189,13 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
     }
   }
 
-  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Keluarga</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Keluarga."}</p></section>;
+  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div><div className="page-title-row"><FamilyTitleIcon /><div><h2>Keluarga</h2><p className="muted">Kelola data kepala keluarga dan hunian.</p></div></div></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Keluarga."}</p></section>;
 
   return (
     <section className="page-section">
       <div className="page-heading">
         <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
-        <p className="eyebrow">DATA WARGA</p>
-        <h2>Keluarga</h2>
-        <p className="muted">Kelola kepala keluarga dan data hunian RT 02 RW 03.</p>
+        <div className="page-title-row"><FamilyTitleIcon /><div><p className="eyebrow">DATA WARGA</p><h2>Keluarga</h2><p className="muted">Kelola kepala keluarga dan data hunian RT 02 RW 03.</p></div></div>
       </div>
 
       <div className="family-summary">
@@ -231,15 +233,14 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
 
       <div className="family-list">
         <div className="list-heading"><h3>Daftar keluarga</h3><span>{visibleFamilies.length} data</span></div>
+        {!loading && visibleFamilies.length > 0 && <div className="family-table-head"><span>Kepala keluarga</span><span>Lokasi</span><span>Anggota</span><span>Status</span><span>Aksi</span></div>}
         {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga. Tambahkan data pertama untuk memulai.</p> : visibleFamilies.map((family) => (
           <article className="family-row" key={family.id}>
-            <div className="family-avatar">{family.kepala_keluarga.trim().slice(0,1).toUpperCase()}</div>
-            <div className="family-main">
-              <strong>{family.kepala_keluarga}</strong>
-              <span>Blok {family.blok} · No. {family.nomor_rumah} · {family.jumlah_anggota} anggota</span>
-              <span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan}</span>
-            </div>
-            {canEdit && canManageRole(role) && <button className="text-button" type="button" onClick={() => startEdit(family)}>Ubah</button>}
+            <div className="family-main"><strong>{family.kepala_keluarga}</strong><span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan}</span></div>
+            <span className="family-cell-location">Blok {family.blok} · No. {family.nomor_rumah}</span>
+            <span className="family-cell-members">{family.jumlah_anggota} orang</span>
+            <span className="family-cell-status">{family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span>
+            <div className="family-cell-action">{canEdit && canManageRole(role) && <button className="text-button" type="button" onClick={() => startEdit(family)}>Ubah</button>}</div>
           </article>
         ))}
       </div>
