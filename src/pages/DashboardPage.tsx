@@ -133,7 +133,10 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   });
   const donutPalette = ["#2563EB", "#0EA5E9", "#14B8A6", "#F59E0B", "#8B5CF6", "#64748B"];
   const expenseTotal = [...expenseGroups.values()].reduce((sum, value) => sum + value, 0);
-  const donutItems = [...expenseGroups.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const sortedExpenses = [...expenseGroups.entries()].sort((a, b) => b[1] - a[1]);
+  const donutItems = sortedExpenses.slice(0, 4);
+  const otherExpenses = sortedExpenses.slice(4).reduce((sum, item) => sum + item[1], 0);
+  if (otherExpenses > 0) donutItems.push(["Lainnya", otherExpenses]);
   let donutOffset = 0;
   const donutGradient = donutItems.length
     ? "conic-gradient(" + donutItems.map((entry, i) => {
