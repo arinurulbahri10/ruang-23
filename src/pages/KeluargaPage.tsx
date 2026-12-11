@@ -192,8 +192,8 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
   return (
     <section className="page-section">
       <div className="page-heading">
-        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div>
-        <div className="page-title-row"><FamilyTitleIcon /><div><p className="eyebrow">DATA WARGA</p><h2>Keluarga</h2><p className="muted">Kelola kepala keluarga dan data hunian RT 02 RW 03.</p></div></div>
+        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}><AppIcon name="arrow-left" size={16} /> Beranda</button></div>
+        <div className="page-title-row"><span className="page-title-icon"><AppIcon name="users" size={23} /></span><div><p className="eyebrow">DATA WARGA</p><h2>Keluarga</h2><p className="muted">Kelola kepala keluarga dan data hunian RT 02 RW 03.</p></div></div>
       </div>
 
       <div className="family-summary">
