@@ -306,9 +306,9 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         <label>Pendataan<select value={filterPendataan} onChange={e=>setFilterPendataan(e.target.value)}><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="pindah">Pindah</option><option value="nonaktif">Nonaktif</option></select></label>
       </div>
       {canAdd&&canManageRole(role)&&<div className="family-data-actions">
-        <button type="button" className="secondary-button" onClick={downloadTemplate}><AppIcon name="file-spreadsheet" size={15}/>Template Excel</button>
-        <label className="secondary-button family-import-button"><AppIcon name="upload" size={15}/>Import Excel<input type="file" accept=".csv,text/csv" onChange={e=>{void handleImportFile(e.target.files?.[0]);e.currentTarget.value="";}} hidden/></label>
-        <button type="button" className="secondary-button" onClick={exportFamilies}><AppIcon name="download" size={15}/>Ekspor Excel</button>
+        <button type="button" className="secondary-button" onClick={downloadTemplate}><AppIcon name="file-spreadsheet" size={15}/>Template CSV</button>
+        <label className="secondary-button family-import-button"><AppIcon name="upload" size={15}/>Import CSV<input type="file" accept=".csv,text/csv" onChange={e=>{void handleImportFile(e.target.files?.[0]);e.currentTarget.value="";}} hidden/></label>
+        <button type="button" className="secondary-button" onClick={exportFamilies}><AppIcon name="download" size={15}/>Ekspor CSV</button>
       </div>
       }
 
