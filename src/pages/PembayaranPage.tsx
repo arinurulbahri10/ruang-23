@@ -148,7 +148,7 @@ export default function PembayaranPage({ userId, role, onBack }: { userId: strin
     <section className="page-section">
       <div className="page-heading">
         <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div>
-        <p className="eyebrow">TRANSAKSI KEUANGAN</p><h2>Pembayaran</h2>
+        <div className="page-title-row"><span className="page-title-icon" aria-hidden="true">↗</span><div><p className="eyebrow">TRANSAKSI KEUANGAN</p><h2>Pembayaran</h2><p className="muted">Catat pembayaran dan pantau status tagihan warga.</p></div></div>
         <p className="muted">Catat pembayaran tunai, termasuk pembayaran sebagian, dan pantau sisa tagihan.</p>
       </div>
       <div className="family-summary payment-summary">
