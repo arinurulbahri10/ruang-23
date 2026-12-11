@@ -2637,6 +2637,8 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
 .dashboard-notification-panel { z-index:100; }
 .dashboard-header-icon { position:relative; display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; padding:0; border:1px solid var(--line,#dbe3ef); border-radius:12px; color:var(--text,#172554); background:var(--surface,#fff); cursor:pointer; transition:background .18s ease,transform .18s ease; }
 .dashboard-header-icon:hover { background:var(--surface-subtle,#f1f5f9); }
+.dashboard-role-indicator { cursor:default; border-color:transparent; background:transparent; color:var(--ds-accent-contrast,#fff); }
+.dashboard-role-indicator:hover,.dashboard-role-indicator:active { background:transparent; transform:none; }
 .dashboard-header-icon:active { transform:scale(.96); }
 .dashboard-header-icon:focus-visible { outline:3px solid color-mix(in srgb,var(--ds-accent,#2563eb) 40%,transparent); outline-offset:3px; }
 .dashboard-refresh-button > svg { transition:transform .2s ease; }
