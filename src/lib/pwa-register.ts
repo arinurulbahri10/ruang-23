@@ -13,13 +13,16 @@ export function registerPWA() {
   updateServiceWorker = registerSW({
     immediate: true,
     onNeedRefresh() {
-      window.dispatchEvent(new Event("ruang23:pwa-update"));
+      // Apply the newest published app shell instead of leaving Safari on stale cached assets.
+      void updateServiceWorker?.(true);
     },
     onOfflineReady() {
       window.dispatchEvent(new Event("ruang23:pwa-offline-ready"));
     },
     onRegisteredSW(_swUrl, registration) {
       if (registration) {
+        // Check for a newer deployment as soon as this app starts.
+        void registration.update().catch(() => undefined);
         window.dispatchEvent(new Event("ruang23:pwa-registered"));
       }
     },
