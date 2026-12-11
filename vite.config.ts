@@ -7,6 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "prompt",
+      injectRegister: null,
       includeAssets: ["favicon.svg", "apple-touch-icon.svg"],
       manifest: {
         name: "RUANG 23 — Administrasi & Keuangan RT",
