@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { downloadXlsx } from "../lib/xlsx";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
@@ -9,7 +10,6 @@ type Officer = { jabatan:string; nama_pengurus:string; urutan:number; is_active:
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const todayMonth=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");};
 const dateLabel=(s:string)=>new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(new Date(s+"T00:00:00"));
-const csvCell=(v:unknown)=>'"'+String(v??"").replace(/"/g,'""')+'"';
 const monthName=(v:string)=>{const [y,m]=v.split("-").map(Number);return new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(new Date(y,m-1,1));};
 
 export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:string;role:string|null;onBack:()=>void;onSignOut:()=>void}) {
@@ -38,10 +38,22 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
  const income=useMemo(()=>rows.filter(x=>x.arah==="income").reduce((s,x)=>s+Number(x.nominal),0),[rows]);
  const expense=useMemo(()=>rows.filter(x=>x.arah==="expense").reduce((s,x)=>s+Number(x.nominal),0),[rows]);
  const categories=useMemo(()=>{const map=new Map<string,{income:number;expense:number}>();rows.forEach(x=>{const k=x.kategori??"Tanpa kategori";const v=map.get(k)??{income:0,expense:0};v[x.arah]+=Number(x.nominal);map.set(k,v);});return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],"id"));},[rows]);
- function exportCsv(){
-  const lines=[["LAPORAN KEUANGAN RUANG 23"],["Periode: "+monthName(month)],["Total Pemasukan",income],["Total Pengeluaran",expense],["Selisih",income-expense],[],["Tanggal","Jenis","Kategori","Deskripsi","Nominal","Pencatat"],...rows.map(x=>[x.tanggal_transaksi,x.arah==="income"?"Pemasukan":"Pengeluaran",x.kategori??"",x.deskripsi,x.nominal,x.nama_pencatat??""])];
-  const csv="\uFEFF"+lines.map(line=>line.map(csvCell).join(";")).join("\r\n");
-  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="Laporan-RUANG-23-"+month+".csv";a.click();URL.revokeObjectURL(url);
+ function exportExcel(){
+  const exportRows:(string|number|null)[][]=[
+   ["LAPORAN KEUANGAN RUANG 23"],
+   ["Periode: "+monthName(month)],
+   ["Total Pemasukan",income],
+   ["Total Pengeluaran",expense],
+   ["Selisih",income-expense],
+   [],
+   ["Tanggal","Jenis","Kategori","Deskripsi","Nominal","Pencatat"],
+   ...rows.map(x=>[x.tanggal_transaksi,x.arah==="income"?"Pemasukan":"Pengeluaran",x.kategori??"",x.deskripsi,Number(x.nominal),x.nama_pencatat??""]),
+   [],
+   ["RINGKASAN PER KATEGORI"],
+   ["Kategori","Pemasukan","Pengeluaran"],
+   ...categories.map(([name,value])=>[name,value.income,value.expense])
+  ];
+  downloadXlsx("Laporan-RUANG-23-"+month+".xlsx",exportRows);
  }
  const rt=setting?.rt??"02",rw=setting?.rw??"03",location=[setting?.kelurahan,setting?.kecamatan,setting?.kabupaten,setting?.provinsi].filter(Boolean).join(" · ")||"Kelurahan Pabuaran · Cibinong · Bogor";
  const chair=officers.find(x=>/ketua/i.test(x.jabatan)),treasurer=officers.find(x=>/bendahara/i.test(x.jabatan));
@@ -49,7 +61,7 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
  if(!canView) return <section className="page-section report-page"><p className="alert error" role="alert">Anda belum memiliki izin melihat modul Laporan.</p><button className="back-button" type="button" onClick={onBack}>← Beranda</button></section>;
  return <section className="page-section report-page">
   <div className="page-heading report-toolbar no-print"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">DOKUMEN KEUANGAN</p><h2>Laporan Keuangan</h2><p className="muted">Rekap pemasukan dan pengeluaran berdasarkan transaksi Buku Kas.</p></div>
-  <div className="report-controls no-print"><label>Periode laporan<input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><div><button className="secondary-button" type="button" onClick={()=>void load()} disabled={loading}>↻ Perbarui</button><button className="secondary-button" type="button" onClick={exportCsv} disabled={loading||permissionLoading||!canView||!canExport}>Ekspor Excel (CSV)</button><button className="primary-button" type="button" onClick={()=>window.print()} disabled={loading||permissionLoading||!canView||!canExport}>Cetak / Simpan PDF</button></div></div>
+  <div className="report-controls no-print"><label>Periode laporan<input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><div><button className="secondary-button" type="button" onClick={()=>void load()} disabled={loading}>↻ Perbarui</button><button className="secondary-button" type="button" onClick={exportExcel} disabled={loading||permissionLoading||!canView||!canExport}>Ekspor Excel (.xlsx)</button><button className="primary-button" type="button" onClick={()=>window.print()} disabled={loading||permissionLoading||!canView||!canExport}>Cetak / Simpan PDF</button></div></div>
   {!permissionLoading&&!canView&&<p className="alert error no-print" role="alert">Anda belum memiliki izin melihat modul Laporan.</p>}{!permissionLoading&&canView&&!canExport&&<p className="small-note no-print">Ekspor dan cetak PDF hanya tersedia jika izin Ekspor diaktifkan oleh Super Admin.</p>}{error&&<p className="alert error no-print" role="alert">{error}</p>}
   <article className="report-paper">
    <header className="report-letterhead"><div className="report-logo">23</div><div><p className="report-kicker">RUKUN TETANGGA {rt} · RUKUN WARGA {rw}</p><h1>{setting?.nama_portal||"RUANG 23"}</h1><p>{setting?.tagline||"Administrasi & Keuangan RT"}</p><small>{setting?.alamat_surat||location}</small></div></header>
