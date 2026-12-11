@@ -120,3 +120,10 @@ No Edge Function was deployed, switched, or removed during this review.
 - The last-active-Super-Admin check now considers whether the target profile is active before blocking revocation. This avoids incorrectly blocking removal of a Super Admin role from an already inactive account while still protecting the last active Super Admin.
 - These changes are committed only to `fix/security-module-rls`. They have not been deployed to Supabase. The live Edge Function still has its previously verified contract until a separately approved deployment.
 - GitHub Actions Run #455 was triggered for this code commit; record its final result after completion. A successful frontend TypeScript/Vite build does not compile or runtime-test the Deno Edge Function.
+
+## Additional Edge Function hardening and CI (2026-12-11)
+
+- Fixed `set_user_active` rollback: if the Auth ban/unban update fails, the profile is restored to its actual pre-request `is_active` value rather than assuming the previous value is the inverse of the requested value.
+- The last-active-Super-Admin deactivation guard now runs only when the target profile is currently active, allowing safe idempotent deactivation requests for already-inactive profiles.
+- GitHub Actions now has a separate Deno check job for `supabase/functions/admin-users/index.ts`. This supplements, but does not replace, a safe runtime test with disposable accounts.
+- No Edge Function deployment, live database mutation, Auth setting change, merge, or application deployment was performed.
