@@ -1187,3 +1187,109 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     background:linear-gradient(112deg,color-mix(in srgb,var(--accent-color) 40%,#14233f),#101d36 68%,#0d1930);
   }
 }
+
+
+/* =========================================================
+   RUANG 23 DESIGN SYSTEM v1
+   Central semantic tokens. Bottom navigation intentionally
+   uses its own persistent visual treatment.
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --ds-bg: #f8fafc;
+  --ds-surface: #ffffff;
+  --ds-surface-muted: #f1f5f9;
+  --ds-text: #0f172a;
+  --ds-text-strong: #172554;
+  --ds-text-muted: #64748b;
+  --ds-border: #e2e8f0;
+  --ds-accent: #2563eb;
+  --ds-accent-soft: #eff6ff;
+  --ds-accent-contrast: #ffffff;
+  --ds-success: #16a34a;
+  --ds-success-soft: #ecfdf5;
+  --ds-danger: #e11d48;
+  --ds-danger-soft: #fff1f2;
+  --ds-radius-sm: 12px;
+  --ds-radius-md: 16px;
+  --ds-radius-lg: 22px;
+  --ds-shadow-card: 0 8px 24px rgb(15 23 42 / 5%);
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-font-scale: 1;
+}
+:root[data-accent="blue"] {
+  --ds-accent:#2563eb; --ds-accent-soft:#eff6ff;
+}
+:root[data-accent="navy"] {
+  --ds-accent:#172554; --ds-accent-soft:#eef2ff;
+}
+:root[data-accent="sky"] {
+  --ds-accent:#0ea5e9; --ds-accent-soft:#f0f9ff;
+}
+:root[data-text-size="small"] { --ds-font-scale:.92; }
+:root[data-text-size="normal"] { --ds-font-scale:1; }
+:root[data-text-size="large"] { --ds-font-scale:1.08; }
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --ds-bg:#0b1220;
+  --ds-surface:#111c30;
+  --ds-surface-muted:#17243a;
+  --ds-text:#e2e8f0;
+  --ds-text-strong:#f1f5f9;
+  --ds-text-muted:#a8b5c8;
+  --ds-border:#334155;
+  --ds-accent-soft:color-mix(in srgb,var(--ds-accent) 18%,#111c30);
+  --ds-success-soft:#112b25;
+  --ds-danger-soft:#301d28;
+  --ds-shadow-card:0 8px 24px rgb(0 0 0 / 18%);
+}
+html { background:var(--ds-bg); }
+body { background:var(--ds-bg); color:var(--ds-text); }
+.dashboard-page { color:var(--ds-text); }
+.dashboard-welcome h2,.dashboard-section-title h2,.metric-card strong,
+.dashboard-month strong,.dashboard-module-card strong { color:var(--ds-text-strong); }
+.dashboard-welcome .eyebrow,.dashboard-section-title .eyebrow,
+.metric-card small,.dashboard-month span:not(.month-icon) { color:var(--ds-text-muted); }
+.dashboard-month > div,.dashboard-metrics > div,.dashboard-module-card,
+.dashboard-chart-card {
+  background:var(--ds-surface);
+  border-color:var(--ds-border);
+  box-shadow:var(--ds-shadow-card);
+}
+.dashboard-module-card > span,.metric-icon {
+  color:var(--ds-accent);
+  background:var(--ds-accent-soft);
+}
+.dashboard-module-card:focus-visible,.dashboard-module-card:hover {
+  outline-color:var(--ds-accent);
+  border-color:var(--ds-accent);
+}
+@media (max-width:760px) {
+  .dashboard-topbar {
+    background:linear-gradient(112deg,var(--ds-accent) 0%,color-mix(in srgb,var(--ds-accent) 78%,#12316f) 58%,#10265b 100%);
+  }
+  .dashboard-balance {
+    background:linear-gradient(112deg,color-mix(in srgb,var(--ds-accent) 88%,#0879e8) 0%,var(--ds-accent) 57%,#10265b 100%);
+  }
+  .dashboard-section-title h2 { color:var(--ds-text-strong); }
+}
+:root[data-theme="dark"] .dashboard-month > div,
+:root[data-theme="dark"] .dashboard-metrics > div,
+:root[data-theme="dark"] .dashboard-module-card,
+:root[data-theme="dark"] .dashboard-chart-card {
+  background:var(--ds-surface);
+  border-color:var(--ds-border);
+}
+:root[data-theme="dark"] .dashboard-welcome h2,
+:root[data-theme="dark"] .dashboard-section-title h2,
+:root[data-theme="dark"] .metric-card strong,
+:root[data-theme="dark"] .dashboard-month strong,
+:root[data-theme="dark"] .dashboard-module-card strong { color:var(--ds-text-strong); }
+:root[data-theme="dark"] .dashboard-welcome p:not(.eyebrow),
+:root[data-theme="dark"] .metric-card small,
+:root[data-theme="dark"] .dashboard-month span:not(.month-icon) { color:var(--ds-text-muted); }
