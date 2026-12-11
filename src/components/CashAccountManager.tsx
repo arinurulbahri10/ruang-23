@@ -43,8 +43,11 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
     });
     setAccounts(merged);
     setPending((openingResult.data ?? []).map((o: any) => ({ ...o, account: merged.find(a => a.id === o.akun_kas_id)?.nama_tampilan })));
-    if (!source) setSource(merged.find(a => a.is_active)?.id ?? "");
-    if (!target) setTarget(merged.find(a => a.is_active && a.id !== source)?.id ?? "");
+    const preferredSource = merged.find(a => a.id === source && a.is_active) ?? merged.find(a => a.is_active);
+    if (!source && preferredSource) setSource(preferredSource.id);
+    const preferredTarget = merged.find(a => a.id === target && a.is_active && a.id !== preferredSource?.id && a.kantong_dana_id === preferredSource?.kantong_dana_id)
+      ?? merged.find(a => a.is_active && a.id !== preferredSource?.id && a.kantong_dana_id === preferredSource?.kantong_dana_id);
+    if (!target || !preferredTarget) setTarget(preferredTarget?.id ?? "");
     if (!openingAccount) setOpeningAccount(merged.find(a => a.is_active && !a.is_initialized)?.id ?? merged.find(a => a.is_active)?.id ?? "");
   }, [role, source, target, openingAccount]);
 
@@ -61,13 +64,13 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
     if (!supabase || !canRequest(role)) return;
     const value = Number(openingAmount);
     if (!openingSelected || !Number.isSafeInteger(value) || (isInitial ? value < 0 : value === 0) || openingReason.trim().length < 5) {
-      setError("Pilih rekening, isi nominal positif, dan alasan minimal 5 karakter."); return;
+      setError(isInitial ? "Saldo awal tidak boleh negatif. Isi nominal nol atau lebih dan alasan minimal 5 karakter." : "Penyesuaian harus berupa angka selain nol dan alasan minimal 5 karakter."); return;
     }
     setBusy(true); setError(""); setNotice("");
     try {
       const { error: rpcError } = await supabase.rpc("ajukan_saldo_awal", {
         p_akun_kas_id: openingSelected.id, p_tanggal_efektif: openingDate,
-        p_nominal_delta: isInitial ? value : value, p_is_initial: isInitial,
+        p_nominal_delta: value, p_is_initial: isInitial,
         p_alasan: openingReason.trim(), p_request_id: crypto.randomUUID(),
       });
       if (rpcError) throw rpcError;
