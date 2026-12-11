@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 import CashAccountManager from "../components/CashAccountManager";
+import FinancialReversalManager from "../components/FinancialReversalManager";
 
 type Dir = "income" | "expense";
 type Cat = { id: string; nama: string; arah: Dir; is_active: boolean };
@@ -109,6 +110,7 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
     <div className="cash-toolbar"><label>Periode laporan<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>{canAdd && canRecordRole(role) && <button className="primary-button" type="button" onClick={() => { setDirection("income"); setShowForm((v) => !v); }}>+ Catat transaksi</button>}</div>
     <div className="family-summary cash-summary"><div><strong>{money(income)}</strong><span>Total pemasukan</span></div><div><strong>{money(expense)}</strong><span>Total pengeluaran</span></div><div><strong>{money(income - expense)}</strong><span>Selisih periode</span></div></div>
     <CashAccountManager role={role} onChanged={() => void load()} />
+    <FinancialReversalManager role={role} onChanged={() => void load()} />
     {!permissionLoading && !canView && <p className="alert error" role="alert">Anda belum memiliki izin melihat modul Buku Kas.</p>}
     {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
     {showForm && canAdd && canRecordRole(role) && <form className="family-form cash-form" onSubmit={save}>
