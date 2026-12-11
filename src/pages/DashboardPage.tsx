@@ -76,7 +76,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       });
     } catch {
       setSummary(empty);
-      setPockets([]);
       setError("Ringkasan belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba perbarui.");
     } finally {
       setLoading(false);
