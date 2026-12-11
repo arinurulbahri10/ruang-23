@@ -2925,3 +2925,55 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
   .family-home-icon { width:34px; height:38px; }
   .family-row-reference .family-cell-action { gap:5px; }
 }
+
+
+/* Keluarga semantic palette — aligned with RUANG 23 design tokens. */
+:root {
+  --family-total-bg:#e4f2ff; --family-total-icon:#d4eaff; --family-total-fg:#1673d1;
+  --family-fixed-bg:#e1f7e9; --family-fixed-icon:#d0f2dc; --family-fixed-fg:#16803d;
+  --family-rent-bg:#fff1d9; --family-rent-icon:#ffe7bf; --family-rent-fg:#a85b06;
+  --family-moved-bg:#f0e7ff; --family-moved-icon:#e7d9ff; --family-moved-fg:#7434c8;
+  --family-inactive-bg:#eef0f3; --family-inactive-icon:#e1e5eb; --family-inactive-fg:#475569;
+  --family-row-icon-fixed:#e4f2ff; --family-row-icon-rent:#fff1d9;
+  --family-action-edit:var(--ds-text-strong); --family-action-delete:var(--ds-danger);
+}
+:root[data-theme="dark"] {
+  --family-total-bg:#172d49; --family-total-icon:#203c60; --family-total-fg:#93c5fd;
+  --family-fixed-bg:#143528; --family-fixed-icon:#1b4937; --family-fixed-fg:#86efac;
+  --family-rent-bg:#3a2b18; --family-rent-icon:#4b351b; --family-rent-fg:#fcd08a;
+  --family-moved-bg:#302346; --family-moved-icon:#402d5e; --family-moved-fg:#d8b4fe;
+  --family-inactive-bg:#263244; --family-inactive-icon:#334155; --family-inactive-fg:#cbd5e1;
+  --family-row-icon-fixed:#172d49; --family-row-icon-rent:#3a2b18;
+}
+@media(prefers-color-scheme:dark) {
+  :root[data-theme="system"] {
+    --family-total-bg:#172d49; --family-total-icon:#203c60; --family-total-fg:#93c5fd;
+    --family-fixed-bg:#143528; --family-fixed-icon:#1b4937; --family-fixed-fg:#86efac;
+    --family-rent-bg:#3a2b18; --family-rent-icon:#4b351b; --family-rent-fg:#fcd08a;
+    --family-moved-bg:#302346; --family-moved-icon:#402d5e; --family-moved-fg:#d8b4fe;
+    --family-inactive-bg:#263244; --family-inactive-icon:#334155; --family-inactive-fg:#cbd5e1;
+    --family-row-icon-fixed:#172d49; --family-row-icon-rent:#3a2b18;
+  }
+}
+.family-summary-colored .summary-total { color:var(--family-total-fg); background:var(--family-total-bg); }
+.family-summary-colored .summary-total .summary-icon { color:var(--family-total-fg); background:var(--family-total-icon); }
+.family-summary-colored .summary-fixed { color:var(--family-fixed-fg); background:var(--family-fixed-bg); }
+.family-summary-colored .summary-fixed .summary-icon { color:var(--family-fixed-fg); background:var(--family-fixed-icon); }
+.family-summary-colored .summary-rent { color:var(--family-rent-fg); background:var(--family-rent-bg); }
+.family-summary-colored .summary-rent .summary-icon { color:var(--family-rent-fg); background:var(--family-rent-icon); }
+.family-summary-colored .summary-moved { color:var(--family-moved-fg); background:var(--family-moved-bg); }
+.family-summary-colored .summary-moved .summary-icon { color:var(--family-moved-fg); background:var(--family-moved-icon); }
+.family-summary-colored .summary-inactive { color:var(--family-inactive-fg); background:var(--family-inactive-bg); }
+.family-summary-colored .summary-inactive .summary-icon { color:var(--family-inactive-fg); background:var(--family-inactive-icon); }
+.family-home-icon.is-tetap { color:var(--family-total-fg); background:var(--family-row-icon-fixed); }
+.family-home-icon.is-kontrak { color:var(--family-rent-fg); background:var(--family-row-icon-rent); }
+.family-residence-chip.is-tetap { color:var(--family-fixed-fg); background:var(--family-fixed-bg); }
+.family-residence-chip.is-kontrak { color:var(--family-rent-fg); background:var(--family-rent-bg); }
+.family-residence-chip.is-pindah { color:var(--family-moved-fg); background:var(--family-moved-bg); }
+.family-residence-chip.is-nonaktif { color:var(--family-inactive-fg); background:var(--family-inactive-bg); }
+.family-row-reference .family-main strong { color:var(--ds-text-strong); }
+.family-row-reference .family-meta,.family-row-reference .family-cell-members { color:var(--ds-text-muted); }
+.family-row-reference .family-cell-action .text-button { color:var(--family-action-edit); }
+.family-row-reference .family-delete-button { color:var(--family-action-delete); }
+.family-back-inline { color:var(--ds-text-strong); }
+.family-heading-inline .page-title-row .muted { color:var(--ds-text-muted); }
