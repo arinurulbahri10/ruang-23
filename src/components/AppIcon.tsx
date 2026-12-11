@@ -3,7 +3,7 @@ import {
   CalendarPlus, ChartNoAxesColumn, CheckCircle, CircleAlert, CircleX,
   CreditCard, Download, Eye, EyeOff, FileDown, FilePenLine, FilePlus, History,
   FileSpreadsheet, FileText, House, KeyRound, Layers, Lock, LogOut, Mail, MapPin,
-  Monitor, Moon, MoveRight, Palette, Paintbrush, Pencil, Printer, Receipt,
+  Monitor, Moon, MoveRight, Palette, Paintbrush, Pencil, Printer, Receipt, Smartphone,
   ReceiptText, RefreshCw, RotateCcw, Save, Search, Send, Settings, Shield,
   ShieldCheck, Tags, TrendingDown, TrendingUp, Type, Upload, UserCheck,
   UserMinus, UserPlus, UserRound, UserRoundCog, UserRoundX, Users, Wallet,
