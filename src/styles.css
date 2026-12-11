@@ -1983,3 +1983,38 @@ button:focus-visible,a:focus-visible {
     font-size:10px!important;
   }
 }
+
+
+/* iPhone PWA: compact, edge-to-edge branded header */
+@media (max-width:760px) {
+  .dashboard-page {
+    padding-top:0!important;
+  }
+  .dashboard-topbar {
+    margin-top:calc(-1 * env(safe-area-inset-top, 0px))!important;
+    margin-bottom:14px!important;
+    min-height:calc(78px + env(safe-area-inset-top, 0px))!important;
+    padding:calc(8px + env(safe-area-inset-top, 0px)) 14px 8px!important;
+    border-radius:0 0 20px 20px!important;
+    background:linear-gradient(120deg,#2563eb 0%,#1e40af 58%,#172554 100%)!important;
+    box-shadow:0 5px 16px rgb(23 37 84 / 12%)!important;
+  }
+  .dashboard-topbar .brand { gap:8px!important; }
+  .dashboard-topbar .brand-mark {
+    flex-basis:44px!important;
+    width:44px!important;
+    height:44px!important;
+    border-radius:13px!important;
+    font-size:20px!important;
+  }
+  .dashboard-topbar .brand > div:last-child { padding-left:8px!important; }
+  .dashboard-topbar .brand h1 { font-size:19px!important; line-height:1.1!important; }
+  .dashboard-topbar .brand .eyebrow { font-size:8px!important; margin-bottom:1px!important; }
+  .dashboard-topbar .brand .subtitle { font-size:8px!important; margin-top:1px!important; }
+  .dashboard-topbar .signout-button {
+    min-height:32px!important;
+    padding:0 9px!important;
+    border-radius:10px!important;
+    font-size:10px!important;
+  }
+}
