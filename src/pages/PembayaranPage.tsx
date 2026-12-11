@@ -33,23 +33,31 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi."); return; }
     setLoading(true); setError("");
-    const [billResult, familyResult, periodResult, accountResult, paymentResult] = await Promise.all([
+    try {
+      const [billResult, familyResult, periodResult, accountResult, paymentResult] = await Promise.all([
       supabase.from("v_ringkasan_tagihan").select("tagihan_iuran_id,periode_iuran_id,keluarga_id,nominal_awal,total_dibayar,sisa_tagihan,jatuh_tempo,status_tagihan").gt("sisa_tagihan", 0),
       supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah"),
       supabase.from("periode_iuran").select("id,nama_periode,jenis_iuran(nama,kantong_dana_id)"),
       supabase.from("akun_kas").select("id,nama_tampilan,kantong_dana_id").eq("is_active", true).eq("kanal", "tunai"),
       supabase.from("pembayaran_iuran").select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan").eq("status", "posted").order("created_at", { ascending: false }).limit(10),
     ]);
-    const failed = billResult.error || familyResult.error || periodResult.error || accountResult.error || paymentResult.error;
-    if (failed) setError("Data pembayaran belum dapat dimuat. Periksa koneksi dan hak akses.");
-    else {
-      setBills((billResult.data ?? []) as BillSummary[]);
-      setFamilies((familyResult.data ?? []) as Family[]);
-      setPeriods((periodResult.data ?? []) as unknown as Period[]);
-      setAccounts((accountResult.data ?? []) as Account[]);
-      setPayments((paymentResult.data ?? []) as Payment[]);
+      const failed = billResult.error || familyResult.error || periodResult.error || accountResult.error || paymentResult.error;
+      if (failed) {
+        setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]);
+        setError("Data pembayaran belum dapat dimuat. Periksa koneksi dan hak akses.");
+      } else {
+        setBills((billResult.data ?? []) as BillSummary[]);
+        setFamilies((familyResult.data ?? []) as Family[]);
+        setPeriods((periodResult.data ?? []) as unknown as Period[]);
+        setAccounts((accountResult.data ?? []) as Account[]);
+        setPayments((paymentResult.data ?? []) as Payment[]);
+      }
+    } catch {
+      setBills([]); setFamilies([]); setPeriods([]); setAccounts([]); setPayments([]);
+      setError("Koneksi terputus saat memuat pembayaran. Silakan perbarui halaman.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   useEffect(() => { void load(); }, [load]);
