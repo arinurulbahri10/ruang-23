@@ -1,6 +1,10 @@
 # Migration history reconciliation
 
-The linked live RUANG 23 Supabase project currently reports 20 applied migrations:
+Last checked: 2026-12-11 against the linked RUANG 23 Supabase project.
+
+## Live database migration history
+
+Supabase reports **31 applied migrations**:
 
 | Version | Name |
 |---|---|
@@ -24,37 +28,60 @@ The linked live RUANG 23 Supabase project currently reports 20 applied migration
 | 20261210121901 | align_period_authorization_roles |
 | 20261210121923 | restore_draft_period_staff_roles |
 | 20261210122453 | align_authenticated_grants_and_household_integrity |
+| 20261210140956 | add_private_profile_avatars |
+| 20261210141819 | enforce_module_permissions_and_settings_rpcs |
+| 20261210141840 | guard_publish_iuran_by_module_permission |
+| 20261210142326 | require_explicit_module_permissions |
+| 20261211002947 | harden_module_rls_and_finance_rpcs |
+| 20261211003117 | activate_four_fund_pockets |
+| 20261211003252 | harden_archive_storage_module_permissions |
+| 20261211003324 | consolidate_module_permission_policies |
+| 20261211003450 | align_supporting_table_module_permissions |
+| 20261211003510 | restrict_financial_ledger_mutations_to_rpcs |
+| 20261211003718 | restrict_profile_self_update_columns |
 
-## Repository migration inventory
+## Repository reconciliation status
 
-The repository contains six SQL migration files. Five match the recent applied migrations:
-- `20261210121437_align_kategori_kas_and_cash_roles.sql` — applied.
-- `20261210121515_index_jenis_iuran_kategori_kas.sql` — applied.
-- `20261210121901_align_period_authorization_roles.sql` — applied.
-- `20261210121923_restore_draft_period_staff_roles.sql` — applied.
-- `20261210122453_align_authenticated_grants_and_household_integrity.sql` — applied.
+The repository's migration directory is **not yet a complete historical record** of the live database.
 
-One older local file, `20261210021500_remove_duplicate_indexes.sql`, is not present in the live migration history returned by Supabase. Treat it as pending/unreconciled and do not apply it until its effects are checked against current indexes. The historical SQL for the first 15 applied versions is also not present here. Do not create placeholder files or guess historical SQL from migration names. Recover original files if available; otherwise create and review a verified baseline from the live database before relying on this repository as the sole migration source.
+- The six original baseline migrations through `20261210034203` are not all present in the current PR branch. Do not reconstruct SQL from migration names.
+- The applied migrations `20261210140956`, `20261210141819`, `20261210141840`, `20261210142326`, and `20261211003117` do not have matching source files in the current PR file inventory.
+- Several branch migration files use different version numbers from the live applied history (including `20261210140000`, `20261210140100`, `20261210143000`, and `20261210150000`). Treat them as staged/unreconciled; do not apply them just because their purpose resembles an applied migration.
+- `20261210021500_remove_duplicate_indexes.sql` is an older local file not listed in the live migration history. Its effects must be checked against current indexes before any application.
+- The later applied migrations with matching version numbers are present in the branch, but their presence alone does not prove that every earlier migration's original SQL has been recovered.
 
-## Current blueprint alignment
+Before any future schema rollout, recover the original missing SQL files from a trusted source or create a reviewed, verified baseline from the live database. Do not create placeholder files, alter migration history, or re-run applied migrations to make the lists look aligned.
 
-- The agreed cash-book interface is category-based. The visible category list is stored in `kategori_kas`.
-- `jenis_iuran.kategori_kas_id` maps dues types to their income category.
-- One active internal account, `Kas RT · Tunai`, is used for the first cash-only release.
-- The old four pocket records and eight old accounts are retained but inactive; no historical rows or tables were deleted.
-- The payment and manual cash-transaction RPCs authorize Super Admin, Ketua RT, and Bendahara.
-- Publishing a dues period is restricted to Super Admin, Ketua RT, and Bendahara.
-- The initial payment RPC accepts cash only. The QRIS enum is retained for compatibility but not enabled in the app.
-- The household schema supports the approved data fields. Do not collect NIK, official KK number, or individual member names.
-- SQL grants now permit policy-controlled insert/update actions for the intended authenticated staff roles. RLS remains enabled on all public tables.
-- Duplicate Kepala Keluarga + block + house number is enforced by a normalized unique index.
+## Live cash configuration snapshot
+
+Read-only checks of the linked project show:
+
+- Four active fund pockets: Dana Iuran Warga, Dana Iuran Warung, Dana Operasional, and Dana Sosial.
+- Eight active cash accounts: one bank account and one cash account for each of those four pockets.
+- The legacy Kas RT pocket and Kas RT · Tunai account are inactive.
+- Fourteen active cash categories are present.
+- The combined current account balance is Rp0.
+
+The agreed bookkeeping UI remains category-based through `kategori_kas`. The four fund pockets and their eight active accounts remain present in the database; do not deactivate or remove them as part of a UI/category adjustment.
+
+## Security and application verification
+
+- RLS remains enabled and the live project has restrictive module-permission policies on the principal application tables.
+- Financial write paths use RPCs with role checks; the public wrappers use `SECURITY DEFINER` and an empty `search_path`. Supabase Security Advisor still reports these eight authenticated-callable wrappers as warnings; review their private implementations and grants before changing them.
+- Supabase Auth leaked-password protection is currently disabled and should be enabled in project Auth security settings.
+- The deployed `admin-users` Edge Function is active (version 2), but its source differs from the current PR branch source. The branch contains `assign_role` and `revoke_role` actions that are absent from the deployed version. Do not deploy until the request/response contract is checked against the frontend and the function is tested.
+- The project also has an active `admin-user-management` Edge Function. Confirm which function is intended to be canonical before consolidating or removing either one.
 
 ## Remaining verification
 
-1. Test authenticated household CRUD under each intended role and verify RLS denials for unauthorized roles.
-2. Test dues publication, partial payments, receipt numbering, category-based cash transactions, balance guards, and reversals with disposable test data.
-3. Review all legacy pocket/account-dependent views and functions before considering any physical removal.
-4. Enable leaked-password protection in Supabase Auth security settings.
-5. Reconcile historical migration files before future schema rollout.
+1. Reconcile missing historical migration source and the staged/unapplied migration files.
+2. Compare both Edge Function contracts with frontend callers; test create user, assign/revoke role, reset password, and activate/deactivate account in a safe test environment.
+3. Test authenticated household CRUD and verify RLS denials for unauthorized roles.
+4. Test dues publication, partial payments, receipt numbering, category-based cash transactions, balance guards, transfers, and reversals with disposable test data.
+5. Review legacy pocket/account-dependent views and functions before considering any physical removal.
+6. Enable leaked-password protection in Supabase Auth security settings.
+7. Complete browser/mobile runtime testing before publishing.
 
 Portal Digital RT 02 RW 03 and its Supabase project remain separate and must not be modified by RUANG 23 changes.
+
+No database migration, RLS change, Edge Function deployment, PR merge, or application deployment was performed during this reconciliation.
