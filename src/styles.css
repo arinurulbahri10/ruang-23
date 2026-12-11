@@ -2743,3 +2743,78 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
   .family-toolbar input { flex-basis:100%; }
   .family-toolbar .primary-button { width:100%; justify-content:center; }
 }
+
+
+/* RUANG 23 — Responsive family list: prevent five-column table overflow on phones. */
+@media (max-width:760px) {
+  .family-table-head { display:none; }
+  .family-list { min-width:0; overflow:hidden; }
+  .family-row {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:start;
+    gap:7px 10px;
+    min-width:0;
+    padding:13px 12px;
+  }
+  .family-main {
+    grid-column:1;
+    grid-row:1;
+    min-width:0;
+  }
+  .family-main strong {
+    display:block;
+    overflow-wrap:anywhere;
+    font-size:13px;
+    line-height:1.35;
+  }
+  .family-main .family-meta {
+    display:block;
+    margin-top:3px;
+    font-size:10px;
+  }
+  .family-cell-action {
+    grid-column:2;
+    grid-row:1;
+    align-self:start;
+    gap:7px;
+    min-width:0;
+  }
+  .family-cell-action .text-button {
+    min-height:29px;
+    padding:4px 5px;
+    font-size:10px;
+  }
+  .family-delete-button {
+    width:29px;
+    height:29px;
+    margin:0;
+  }
+  .family-cell-location {
+    grid-column:1;
+    grid-row:2;
+    min-width:0;
+    flex-wrap:wrap;
+    font-size:11px;
+    line-height:1.4;
+  }
+  .family-cell-members {
+    grid-column:2;
+    grid-row:2;
+    justify-self:end;
+    white-space:nowrap;
+    font-size:11px;
+  }
+  .family-cell-status {
+    grid-column:1 / -1;
+    grid-row:3;
+    margin-top:1px;
+    font-size:10px;
+  }
+}
+@media (max-width:360px) {
+  .family-row { gap:7px; padding:11px 10px; }
+  .family-cell-action { gap:4px; }
+  .family-cell-action .text-button { gap:4px; }
+  .family-cell-members { font-size:10px; }
+}
