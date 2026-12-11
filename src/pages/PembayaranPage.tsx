@@ -6,7 +6,7 @@ type BillSummary = { tagihan_iuran_id: string; periode_iuran_id: string; keluarg
 type Family = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number };
 type Period = { id: string; nama_periode: string; jenis_iuran: { nama: string; kantong_dana_id: string | null } | null };
 type Account = { id: string; nama_tampilan: string; kantong_dana_id: string };
-type Payment = { id: string; nomor_kwitansi: string; tanggal_bayar: string; nominal: number; catatan: string | null };
+type Payment = { id: string; nomor_kwitansi: string; tanggal_bayar: string; nominal: number; catatan: string | null; pembayaran_iuran_alokasi?: { tagihan_iuran: { keluarga: { kepala_keluarga: string; blok: string; nomor_rumah: number } | null } | null }[] };
 const canRecordRole = (role: string | null) => ["super_admin", "ketua_rt", "bendahara"].includes(role ?? "");
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
@@ -42,7 +42,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
       supabase.from("keluarga").select("id,kepala_keluarga,blok,nomor_rumah"),
       supabase.from("periode_iuran").select("id,nama_periode,jenis_iuran(nama,kantong_dana_id)"),
       supabase.from("akun_kas").select("id,nama_tampilan,kantong_dana_id").eq("is_active", true).eq("kanal", "tunai"),
-      supabase.from("pembayaran_iuran").select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan").eq("status", "posted").order("created_at", { ascending: false }).range(0, 49),
+      supabase.from("pembayaran_iuran").select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan,pembayaran_iuran_alokasi!pembayaran_iuran_alokasi_pembayaran_iuran_id_fkey(tagihan_iuran!pembayaran_iuran_alokasi_tagihan_iuran_id_fkey(keluarga(kepala_keluarga,blok,nomor_rumah)))").eq("status", "posted").order("created_at", { ascending: false }).range(0, 49),
     ]);
       const failed = billResult.error || familyResult.error || periodResult.error || accountResult.error || paymentResult.error;
       if (failed) {
@@ -71,7 +71,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
     try {
       const { data, error: queryError } = await supabase
         .from("pembayaran_iuran")
-        .select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan")
+        .select("id,nomor_kwitansi,tanggal_bayar,nominal,catatan,pembayaran_iuran_alokasi!pembayaran_iuran_alokasi_pembayaran_iuran_id_fkey(tagihan_iuran!pembayaran_iuran_alokasi_tagihan_iuran_id_fkey(keluarga(kepala_keluarga,blok,nomor_rumah)))")
         .eq("status", "posted")
         .order("created_at", { ascending: false })
         .range(payments.length, payments.length + 49);
@@ -91,7 +91,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
 
   const visiblePayments = payments.filter((payment) => {
     const q = paymentSearch.trim().toLocaleLowerCase("id");
-    return !q || [payment.nomor_kwitansi, payment.tanggal_bayar, payment.catatan ?? ""]
+    return !q || [payment.nomor_kwitansi, payment.tanggal_bayar, payment.catatan ?? "", ...(payment.pembayaran_iuran_alokasi ?? []).flatMap((allocation) => { const family = allocation.tagihan_iuran?.keluarga; return family ? [family.kepala_keluarga, family.blok, String(family.nomor_rumah)] : []; })]
       .some((value) => value.toLocaleLowerCase("id").includes(q));
   });
 
@@ -181,7 +181,7 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
       <section className="payment-history">
         <div className="section-heading"><div><p className="eyebrow">RIWAYAT</p><h3>Riwayat pembayaran</h3></div><span className="small-note">{payments.length} transaksi dimuat</span></div>
         <input className="recipient-search" value={paymentSearch} onChange={(e) => setPaymentSearch(e.target.value)} placeholder="Cari nomor kwitansi, tanggal, atau catatan…" aria-label="Cari riwayat pembayaran" />
-        {loading ? <div className="empty-state">Memuat pembayaran…</div> : visiblePayments.length === 0 ? <div className="empty-state">{payments.length === 0 ? "Belum ada pembayaran tercatat." : "Tidak ada transaksi yang cocok dengan pencarian."}</div> : visiblePayments.map((payment) => <div className="payment-history-row" key={payment.id}><div><strong>{payment.nomor_kwitansi}</strong><small>{dateLabel(payment.tanggal_bayar)}{payment.catatan ? " · " + payment.catatan : ""}</small></div><b>{money(Number(payment.nominal))}</b></div>)}
+        {loading ? <div className="empty-state">Memuat pembayaran…</div> : visiblePayments.length === 0 ? <div className="empty-state">{payments.length === 0 ? "Belum ada pembayaran tercatat." : "Tidak ada transaksi yang cocok dengan pencarian."}</div> : visiblePayments.map((payment) => <div className="payment-history-row" key={payment.id}><div><strong>{payment.nomor_kwitansi}</strong><small>{[...new Set((payment.pembayaran_iuran_alokasi ?? []).map((allocation) => allocation.tagihan_iuran?.keluarga?.kepala_keluarga).filter(Boolean))].join(", ") || "Nama keluarga tidak tersedia"} · {dateLabel(payment.tanggal_bayar)}{payment.catatan ? " · " + payment.catatan : ""}</small></div><b>{money(Number(payment.nominal))}</b></div>)}
         {!loading && paymentHasMore && <div className="form-actions"><button className="secondary-button" type="button" onClick={loadMorePayments} disabled={paymentLoadingMore}>{paymentLoadingMore ? "Memuat…" : "Muat 50 transaksi berikutnya"}</button></div>}
       </section>
     </section>
