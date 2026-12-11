@@ -63,12 +63,15 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
 
   useEffect(() => {
     if (!supabase) return;
+    // Do not issue protected settings queries until the module permission check resolves.
+    if ((section === "rt" || section === "officers") && settingsPermissionLoading) return;
+    if ((section === "rt" || section === "officers") && !canViewSettings) return;
     if (section === "rt") void loadSettings();
     if (section === "officers") void loadOfficers();
     if (section === "audit") void loadAudit();
-    if (section === "users") void loadUsers();
+    if (section === "users" && isSuper) void loadUsers();
     if (section === "profile") void loadProfile();
-  }, [section, canViewSettings]);
+  }, [section, canViewSettings, settingsPermissionLoading, isSuper]);
 
   async function loadSettings() {
     if (!supabase) { setError("Koneksi database belum tersedia."); return; }
@@ -410,7 +413,7 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
       <p className="small-note">Data ini digunakan sebagai referensi nama dan jabatan pada dokumen resmi. Penghapusan tidak disediakan agar riwayat dokumen tetap aman; nonaktifkan pengurus yang sudah tidak menjabat.</p>
     </> }</section>}
     {section === "users" && <section className="settings-card">{!isSuper ? <p className="small-note">Pengelolaan akun dan hak akses hanya tersedia untuk Super Admin.</p> : sectionLoading ? <p className="muted">Memuat daftar akun pengurus…</p> : <>
-      {isSuper && <div className="settings-user-create"><h3>Tambah Akun Pengurus</h3><div className="settings-form-grid"><label className="settings-field"><span>Nama pengurus</span><input value={createName} onChange={(e) => setCreateName(e.target.value)} placeholder="Nama lengkap" /></label><label className="settings-field"><span>Email login</span><input type="email" value={createEmail} onChange={(e) => setCreateEmail(e.target.value)} placeholder="nama@email.com" /></label><label className="settings-field"><span>Kata sandi awal</span><input type="password" autoComplete="new-password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} placeholder="Minimal 12 karakter" /></label><label className="settings-field"><span>Peran awal</span><select value={createRole} onChange={(e) => setCreateRole(e.target.value as AppRole)}>{(["ketua_rt","bendahara","sekretaris","admin_petugas","super_admin"] as AppRole[]).map((r) => <option key={r} value={r}>{r}</option>)}</select></label></div><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !createName.trim() || !createEmail.trim() || createPassword.length < 12} onClick={() => void createUser()}>{busy ? "Membuat akun…" : "Buat Akun Pengurus"}</button></div><p className="small-note">Akun dibuat aktif. Bagikan kata sandi awal melalui saluran aman.</p></div>}
+      {isSuper && <div className="settings-user-create"><h3>Tambah Akun Pengurus</h3><div className="settings-form-grid"><label className="settings-field"><span>Nama pengurus</span><input value={createName} onChange={(e) => setCreateName(e.target.value)} placeholder="Nama lengkap" /></label><label className="settings-field"><span>Email login</span><input type="email" value={createEmail} onChange={(e) => setCreateEmail(e.target.value)} placeholder="nama@email.com" /></label><label className="settings-field"><span>Kata sandi awal</span><input type="password" autoComplete="new-password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} placeholder="Minimal 12 karakter" /></label><label className="settings-field"><span>Peran awal</span><select value={createRole} onChange={(e) => setCreateRole(e.target.value as AppRole)}>{(["ketua_rt","bendahara","sekretaris","admin_petugas"] as AppRole[]).map((r) => <option key={r} value={r}>{r}</option>)}</select></label></div><div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !createName.trim() || !createEmail.trim() || createPassword.length < 12} onClick={() => void createUser()}>{busy ? "Membuat akun…" : "Buat Akun Pengurus"}</button></div><p className="small-note">Akun dibuat aktif. Bagikan kata sandi awal melalui saluran aman.</p></div>}
       {!isSuper && <p className="small-note">Daftar akun hanya dapat dibaca sesuai kebijakan akses database. Perubahan peran dan status hanya tersedia untuk Super Admin.</p>}
       <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>Nama akun</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{users.map((u) => <tr key={u.id}>
         <td>{u.display_name || "Belum ada nama"}{u.id === userId ? " · Anda" : ""}</td>
