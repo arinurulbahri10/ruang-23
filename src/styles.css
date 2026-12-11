@@ -2061,3 +2061,138 @@ button:focus-visible,a:focus-visible {
   .balance-value-row>svg { display:none!important; }
   .dashboard-balance>small { padding-top:9px; border-top:1px solid color-mix(in srgb,var(--ds-accent-contrast) 24%,transparent); color:color-mix(in srgb,var(--ds-accent-contrast) 84%,transparent); }
 }
+
+
+/* RUANG 23 DESIGN SYSTEM — shared page and control tokens (consolidated layer). */
+:root {
+  --navy:var(--ds-text-strong);
+  --blue:var(--ds-accent);
+  --muted:var(--ds-text-muted);
+  --line:var(--ds-border);
+  --surface:var(--ds-surface);
+  --background:var(--ds-bg);
+}
+html,body { background:var(--ds-bg); color:var(--ds-text); }
+body { font-family:"Plus Jakarta Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.settings-page,.more-menu-page,.page-section,.app-shell-with-mobile-nav { color:var(--ds-text); }
+.settings-card,.family-list,.family-form,.period-detail,.period-card,.payment-history,
+.payment-selected,.cash-form,.dashboard-secondary-nav button,.more-menu-list button,
+.archive-list,.archive-readonly,.panel,.card,.dashboard-chart-card,.dashboard-month>div,
+.dashboard-metrics>div,.dashboard-module-card {
+  color:var(--ds-text);
+  background:var(--ds-surface);
+  border-color:var(--ds-border);
+}
+.settings-heading h2,.settings-card-title h3,.section-heading h2,.page-heading h2,
+.list-heading h3,.period-detail h3,.payment-history h3,.dashboard-section-title h2,
+.dashboard-module-card strong,.family-main strong,.cash-row strong,.period-card strong {
+  color:var(--ds-text-strong);
+}
+.muted,.settings-note,.settings-card-title p,.settings-choice small,
+.family-main span,.list-heading span,.period-card small,.payment-history-row small,
+.cash-row small,.dashboard-module-card small { color:var(--ds-text-muted); }
+input,select,textarea,.family-toolbar input,.recipient-search,.payment-field select,
+.form-grid input,.form-grid select,.type-edit-form input,.type-edit-form select,
+.cash-toolbar input {
+  color:var(--ds-control-text);
+  background:var(--ds-control-bg);
+  border-color:var(--ds-border);
+}
+.primary-button,.login-form button,.settings-actions .primary-button {
+  color:#fff;
+  background:var(--ds-accent);
+  border-color:transparent;
+}
+.secondary-button,.refresh-button,.signout-button {
+  border-color:var(--ds-border);
+}
+.settings-choice.selected,.settings-accent-list button.selected,
+.settings-segment button.active,.mobile-nav-item.active {
+  border-color:var(--ds-accent);
+  color:var(--ds-accent);
+  background:var(--ds-accent-soft);
+}
+.settings-icon,.settings-choice-icon,.family-avatar,.dashboard-module-card>span,.metric-icon {
+  color:var(--ds-accent);
+  background:var(--ds-accent-soft);
+}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:3px solid var(--ds-focus-ring);
+  outline-offset:2px;
+}
+.dashboard-page { color:var(--ds-text); }
+.dashboard-topbar {
+  color:var(--ds-accent-contrast);
+  background:var(--ds-accent);
+}
+.dashboard-balance {
+  color:var(--ds-accent-contrast);
+  background:var(--ds-accent);
+  box-shadow:none;
+}
+.dashboard-balance::before,.dashboard-balance::after { content:none!important; display:none!important; }
+@media (max-width:760px) {
+  .dashboard-topbar {
+    position:relative;
+    width:100vw;
+    max-width:100vw;
+    margin-top:calc(-1 * env(safe-area-inset-top,0px))!important;
+    margin-left:calc(50% - 50vw)!important;
+    margin-right:0!important;
+    padding-top:calc(10px + env(safe-area-inset-top,0px))!important;
+    padding-left:max(16px,env(safe-area-inset-left))!important;
+    padding-right:max(16px,env(safe-area-inset-right))!important;
+    border-radius:0 0 20px 20px;
+    background:var(--ds-accent)!important;
+    box-shadow:none!important;
+  }
+  .dashboard-topbar::before,.dashboard-topbar::after { content:none!important; display:none!important; }
+  .dashboard-topbar .brand h1,.dashboard-topbar .brand .eyebrow,
+  .dashboard-topbar .brand .subtitle { color:var(--ds-accent-contrast); }
+  .dashboard-topbar .signout-button {
+    color:var(--ds-accent-contrast);
+    background:color-mix(in srgb,var(--ds-accent-contrast) 12%,var(--ds-accent))!important;
+    border-color:color-mix(in srgb,var(--ds-accent-contrast) 42%,transparent);
+  }
+  .dashboard-balance { background:var(--ds-accent)!important; box-shadow:none!important; }
+  .mobile-bottom-nav {
+    background:var(--ds-surface)!important;
+    border-color:var(--ds-border)!important;
+  }
+  .mobile-nav-item { color:var(--ds-text-muted)!important; }
+  .mobile-nav-item.active { color:var(--ds-accent)!important; background:var(--ds-accent-soft)!important; }
+}
+:root[data-theme="dark"] .settings-card,
+:root[data-theme="dark"] .family-list,
+:root[data-theme="dark"] .family-form,
+:root[data-theme="dark"] .period-detail,
+:root[data-theme="dark"] .period-card,
+:root[data-theme="dark"] .payment-history,
+:root[data-theme="dark"] .payment-selected,
+:root[data-theme="dark"] .cash-form,
+:root[data-theme="dark"] .dashboard-secondary-nav button,
+:root[data-theme="dark"] .more-menu-list button,
+:root[data-theme="dark"] .archive-list,
+:root[data-theme="dark"] .archive-readonly,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .dashboard-chart-card,
+:root[data-theme="dark"] .dashboard-month>div,
+:root[data-theme="dark"] .dashboard-metrics>div,
+:root[data-theme="dark"] .dashboard-module-card {
+  color:var(--ds-text);
+  background:var(--ds-surface);
+  border-color:var(--ds-border);
+}
+:root[data-theme="dark"] .settings-heading h2,
+:root[data-theme="dark"] .settings-card-title h3,
+:root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .page-heading h2,
+:root[data-theme="dark"] .list-heading h3,
+:root[data-theme="dark"] .period-detail h3,
+:root[data-theme="dark"] .payment-history h3,
+:root[data-theme="dark"] .dashboard-section-title h2,
+:root[data-theme="dark"] .dashboard-module-card strong,
+:root[data-theme="dark"] .family-main strong,
+:root[data-theme="dark"] .cash-row strong,
+:root[data-theme="dark"] .period-card strong { color:var(--ds-text-strong); }
