@@ -183,8 +183,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       {kasPermission.can_view && <section className="dashboard-finance" aria-label="Ringkasan keuangan">
         <div className="dashboard-balance">
           <div className="dashboard-balance-head"><span>Saldo kas saat ini</span><button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}>{showBalance ? "Sembunyikan" : "Lihat saldo"} <span aria-hidden="true">{showBalance ? "◉" : "◎"}</span></button></div>
-          <strong>{loading ? "Memuat saldo…" : summary.balance === null ? "Rekening belum tersedia" : showBalance ? money(summary.balance) : "••••••••"}</strong>
-          <small>Gabungan saldo seluruh rekening kas aktif · Tunai dan Bank</small>
+          <strong>{loading ? "Memuat saldo…" : showBalance ? money(summary.balance ?? 0) : "••••••••"}</strong>
+          <small>{summary.balance === null ? "Belum ada rekening kas aktif · Saldo Rp0" : "Gabungan saldo seluruh rekening kas aktif · Tunai dan Bank"}</small>
         </div>
         <div className="dashboard-month">
           <div><span>Pemasukan bulan ini</span><strong>{loading ? "—" : money(summary.income)}</strong></div>
