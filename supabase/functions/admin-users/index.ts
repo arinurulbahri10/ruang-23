@@ -91,6 +91,31 @@ Deno.serve(async (req: Request) => {
     return respond(200, { user: { id: userId, email, display_name: displayName, role } });
   }
 
+  if (action === "revoke_role") {
+    const userId = typeof body.user_id === "string" ? body.user_id : "";
+    const targetRole = typeof body.role === "string" ? body.role : "";
+    const allowedRoles = ["super_admin", "ketua_rt", "bendahara", "sekretaris", "admin_petugas"];
+    if (!userId || !allowedRoles.includes(targetRole)) return respond(400, { error: "User ID or role is invalid" });
+    if (targetRole === "super_admin") {
+      const { data: activeAdmins, error: adminsError } = await admin.from("user_roles")
+        .select("user_id").eq("role", "super_admin");
+      if (adminsError) return respond(500, { error: "Unable to verify Super Admin accounts" });
+      const ids = [...new Set((activeAdmins ?? []).map((row) => row.user_id))];
+      const { data: activeProfiles, error: profilesError } = await admin.from("profiles")
+        .select("id").eq("is_active", true).in("id", ids);
+      if (profilesError) return respond(500, { error: "Unable to verify active Super Admin accounts" });
+      if ((activeProfiles ?? []).length <= 1 && ids.includes(userId)) {
+        return respond(400, { error: "The last active Super Admin role cannot be revoked" });
+      }
+    }
+    const { error: deleteError } = await admin.from("user_roles").delete()
+      .eq("user_id", userId).eq("role", targetRole);
+    if (deleteError) return respond(500, { error: "Could not revoke user role" });
+    try { await audit("admin.user_role_revoked", userId, `Revoked role ${targetRole}`); }
+    catch { return respond(500, { error: "Role revoked, but audit logging failed. Check audit log immediately." }); }
+    return respond(200, { success: true, user_id: userId, role: targetRole });
+  }
+
   if (action === "reset_password") {
     const userId = typeof body.user_id === "string" ? body.user_id : "";
     const password = typeof body.temporary_password === "string" ? body.temporary_password : "";
