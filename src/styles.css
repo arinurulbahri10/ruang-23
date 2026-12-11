@@ -2517,3 +2517,15 @@ textarea:focus-visible,[tabindex]:focus-visible {
   .dashboard-signout-icon { flex-basis:34px; width:34px; height:34px; border-radius:11px; }
   .dashboard-signout-icon svg { width:18px; height:18px; }
 }
+
+
+/* Shared Lucide icon rhythm */
+button:has(> svg), .text-button:has(> svg), .back-button:has(> svg) { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
+.page-title-icon { display:grid; place-items:center; }
+.page-title-icon svg { width:23px; height:23px; }
+.family-cell-location, .family-cell-members, .family-cell-status { display:inline-flex; align-items:center; gap:5px; }
+.family-cell-status { width:max-content; padding:5px 8px; border-radius:999px; background:#f1f5f9; color:#64748b; font-size:11px; font-weight:700; }
+.family-cell-status.status-aktif { background:#16a34a14; color:#16a34a; }
+.family-cell-status.status-pindah { background:#f59e0b18; color:#b45309; }
+.family-cell-status.status-nonaktif { background:#64748b14; color:#64748b; }
