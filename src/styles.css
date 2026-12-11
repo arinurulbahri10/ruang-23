@@ -2303,3 +2303,49 @@ textarea:focus-visible,[tabindex]:focus-visible {
   .mobile-nav-item.active { color:var(--ds-accent)!important; background:var(--ds-accent-soft)!important; }
 }
 
+
+
+/* Dark-mode finishing pass: readable feedback, statuses, and auth surfaces. */
+:root[data-theme="dark"] .auth-card,
+:root[data-theme="dark"] .setup-list code {
+  color:var(--ds-text);
+  background:var(--ds-surface);
+  border-color:var(--ds-border);
+}
+:root[data-theme="dark"] .login-form label,
+:root[data-theme="dark"] .form-grid label,
+:root[data-theme="dark"] .payment-field,
+:root[data-theme="dark"] .type-edit-form > label {
+  color:var(--ds-text);
+}
+:root[data-theme="dark"] .secondary-button,
+:root[data-theme="dark"] .refresh-button {
+  color:var(--ds-text);
+  background:var(--ds-surface-muted);
+  border-color:var(--ds-border);
+}
+:root[data-theme="dark"] .period-card.selected,
+:root[data-theme="dark"] .payment-selected {
+  background:color-mix(in srgb,var(--ds-accent) 15%,var(--ds-surface));
+  border-color:color-mix(in srgb,var(--ds-accent) 55%,var(--ds-border));
+}
+:root[data-theme="dark"] .period-status,
+:root[data-theme="dark"] .type-inactive {
+  color:#cbd5e1;
+  background:#334155;
+}
+:root[data-theme="dark"] .status-published {
+  color:#bfdbfe;
+  background:#1e3a8a;
+}
+:root[data-theme="dark"] .status-closed,
+:root[data-theme="dark"] .type-active,
+:root[data-theme="dark"] .alert.success {
+  color:#bbf7d0;
+  background:#14532d;
+}
+:root[data-theme="dark"] .status-cancelled,
+:root[data-theme="dark"] .alert.error {
+  color:#fecaca;
+  background:#7f1d1d;
+}
