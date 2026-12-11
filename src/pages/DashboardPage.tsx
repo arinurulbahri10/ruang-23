@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import AppIcon from "../components/AppIcon";
 
 type Props = { displayName: string; avatarUrl?: string | null; role: string | null; userId: string; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
@@ -170,7 +171,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     <main className="dashboard-page">
       <header className="dashboard-topbar">
         <div className="brand"><div className="brand-mark">23</div><div><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div></div>
-        <button className="dashboard-signout-icon" type="button" onClick={onSignOut} aria-label="Keluar dari RUANG 23" title="Keluar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+        <button className="dashboard-signout-icon" type="button" onClick={onSignOut} aria-label="Keluar dari RUANG 23" title="Keluar"><AppIcon name="log-out" size={20} /></button>
       </header>
 
       <section className="dashboard-welcome">
@@ -193,7 +194,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       </section>}
 
       <section className="dashboard-quick">
-        <div className="dashboard-section-title"><div><p className="eyebrow">RINGKASAN</p><h2>Ikhtisar RT</h2></div><button type="button" className="refresh-button" onClick={() => void load()} disabled={loading}>↻ Perbarui</button></div>
+        <div className="dashboard-section-title"><div><p className="eyebrow">RINGKASAN</p><h2>Ikhtisar RT</h2></div><button type="button" className="refresh-button" onClick={() => void load()} disabled={loading}><AppIcon name="refresh-cw" size={16} /> Perbarui</button></div>
         <div className="dashboard-metrics">
           {keluargaPermission.can_view && <div className="metric-card"><span className="metric-icon family-icon"><FinanceIcon name="users" /></span><span>Data Keluarga</span><strong>{loading ? "—" : summary.families}</strong><small>{summary.activeFamilies} keluarga aktif</small></div>}
           {iuranPermission.can_view && <div className="metric-card"><span className="metric-icon bill-icon"><FinanceIcon name="receipt" /></span><span>Total Tagihan</span><strong>{loading ? "—" : summary.bills}</strong><small>{summary.outstanding} masih memiliki sisa</small></div>}
