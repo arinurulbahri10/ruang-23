@@ -275,3 +275,41 @@ textarea {
 :root:not([data-theme="dark"]) .app-with-mobile-nav {
   background-color: #ffffff;
 }
+
+
+/* Shared reference layout: navy brand bar with a white sheet overlapping its lower edge. */
+:root:not([data-theme="dark"]) html,
+:root:not([data-theme="dark"]) body {
+  background: #ffffff !important;
+}
+
+@media (max-width: 760px) {
+  .app-global-header {
+    z-index: 0;
+    margin-bottom: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .app-content-surface {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 100vw;
+    margin: -22px 0 0 calc(50% - 50vw);
+    padding: 27px max(12px, env(safe-area-inset-right, 0px)) 24px max(12px, env(safe-area-inset-left, 0px));
+    border-radius: 30px 30px 0 0;
+    background: #ffffff;
+  }
+
+  .app-shell-with-mobile-nav {
+    background: #ffffff;
+  }
+
+  .dashboard-page {
+    background: #ffffff;
+  }
+
+  .dashboard-content-surface {
+    margin-top: -22px;
+  }
+}
