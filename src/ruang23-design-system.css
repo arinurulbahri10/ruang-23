@@ -518,3 +518,86 @@ table th, table td { border-color: var(--r23-border); }
   .dashboard-balance .balance-toggle { padding: 0 8px; font-size: 10px; }
   .dashboard-balance-art { right: 2%; width: 29%; }
 }
+
+
+/* Dashboard monthly income and expense cards — approved reference */
+.dashboard-month {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+.dashboard-month-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: 184px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  overflow: hidden;
+  padding: 16px 14px 14px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  color: #0f172a;
+  box-shadow: none;
+}
+.dashboard-income-card { border-color: #d7f1e1; background: #eaf9f0; }
+.dashboard-expense-card { border-color: #f5dfe5; background: #fdf0f3; }
+.dashboard-month-heading {
+  position: relative; z-index: 1;
+  display: flex; min-width: 0; align-items: center; gap: 10px;
+}
+.dashboard-month-icon {
+  display: grid; width: 46px; height: 46px; flex: 0 0 46px;
+  place-items: center; border-radius: 13px; color: #fff;
+}
+.dashboard-income-card .dashboard-month-icon { background: #0db83e; }
+.dashboard-expense-card .dashboard-month-icon { background: #ef334f; }
+.dashboard-month-icon svg { width: 29px; height: 29px; stroke-width: 2.8; }
+.dashboard-month-label { display: grid; min-width: 0; gap: 3px; }
+.dashboard-month-label strong {
+  color: #0f172a; font-size: 15px; font-weight: 750;
+  line-height: 1.2; letter-spacing: -.025em;
+}
+.dashboard-month-label span { color: #64748b; font-size: 11px; line-height: 1.25; }
+.dashboard-month-amount {
+  position: relative; z-index: 1; display: block; min-width: 0;
+  margin-top: auto; color: #0f172a;
+  font-size: clamp(17px, 4.5vw, 23px); font-weight: 800;
+  line-height: 1.12; letter-spacing: -.045em; overflow-wrap: anywhere;
+}
+.dashboard-month-period {
+  position: relative; z-index: 1; display: flex; align-items: center;
+  gap: 8px; color: #334155; font-size: 12px; line-height: 1.2;
+}
+.dashboard-month-period svg { width: 19px; height: 19px; flex: 0 0 19px; stroke-width: 1.9; }
+.dashboard-month-art {
+  position: absolute; z-index: 0; right: -27px; bottom: -37px;
+  display: grid; width: 112px; height: 112px; place-items: center;
+  border-radius: 50%; pointer-events: none;
+}
+.dashboard-income-card .dashboard-month-art { background: rgb(34 197 94 / 9%); color: rgb(22 163 74 / 9%); }
+.dashboard-expense-card .dashboard-month-art { background: rgb(244 63 94 / 8%); color: rgb(225 29 72 / 8%); }
+.dashboard-month-art svg { width: 76px; height: 76px; stroke-width: 1.1; transform: rotate(-12deg); }
+@media (min-width: 761px) {
+  .dashboard-month-card { min-height: 184px; padding: 18px; }
+  .dashboard-month-icon { width: 50px; height: 50px; flex-basis: 50px; }
+  .dashboard-month-label strong { font-size: 17px; }
+  .dashboard-month-label span { font-size: 12px; }
+  .dashboard-month-amount { font-size: clamp(21px, 2.2vw, 28px); }
+  .dashboard-month-period { font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .dashboard-month { gap: 8px; }
+  .dashboard-month-card { min-height: 166px; gap: 12px; padding: 13px 10px 12px; border-radius: 17px; }
+  .dashboard-month-heading { gap: 8px; }
+  .dashboard-month-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 11px; }
+  .dashboard-month-icon svg { width: 25px; height: 25px; }
+  .dashboard-month-label strong { font-size: 13px; }
+  .dashboard-month-label span { font-size: 10px; }
+  .dashboard-month-amount { font-size: clamp(15px, 4.2vw, 18px); }
+  .dashboard-month-period { gap: 6px; font-size: 11px; }
+  .dashboard-month-period svg { width: 17px; height: 17px; flex-basis: 17px; }
+}
