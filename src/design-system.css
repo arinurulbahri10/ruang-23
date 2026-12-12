@@ -5,7 +5,7 @@
  */
 
 :root {
-  --r23-bg: #f8fafc;
+  --r23-bg: #ffffff;
   --r23-surface: #ffffff;
   --r23-surface-muted: #f1f5f9;
   --r23-text: #0f172a;
@@ -265,4 +265,13 @@ textarea {
   .app-global-identity strong { font-size:19px; }
   .app-global-exit { flex-basis:42px; width:42px; height:42px; min-height:42px; }
   .app-global-header .dashboard-header-icon { flex-basis:36px; width:36px; height:36px; border-radius:11px; }
+}
+
+
+/* White page canvas shared across RUANG 23 in light appearance. */
+:root:not([data-theme="dark"]) html,
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) .app-shell-with-mobile-nav,
+:root:not([data-theme="dark"]) .app-with-mobile-nav {
+  background-color: #ffffff;
 }
