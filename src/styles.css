@@ -817,3 +817,40 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 :root[data-theme="dark"] .dashboard-trend-grid path,:root[data-theme="dark"] .dashboard-trend-totals{border-color:#334155}
 @media(min-width:761px){.dashboard-trend-card{padding:22px}.dashboard-trend-filters{grid-template-columns:minmax(260px,1fr) minmax(160px,220px);align-items:end}.dashboard-trend-range{grid-column:2}}
 @media(max-width:380px){.dashboard-trend-card{padding:14px}.dashboard-trend-totals strong{font-size:10px}}
+
+
+/* Dashboard expense breakdown and finance activity */
+.dashboard-breakdown-card,.dashboard-activity-card{margin:16px 0;padding:17px;border:1px solid #dbeafe;border-radius:20px;background:#fff;color:#0f172a;box-shadow:0 5px 18px rgba(15,23,42,.035)}
+.dashboard-breakdown-content{display:grid;grid-template-columns: minmax(112px, .9fr) minmax(0,1.3fr);align-items:center;gap:15px;margin-top:18px}
+.dashboard-donut{position:relative;width:min(100%,150px);aspect-ratio:1;justify-self:center}
+.dashboard-donut svg{width:100%;height:100%;display:block;transform:rotate(0deg)}
+.dashboard-donut-track{fill:none;stroke:#e2e8f0;stroke-width:15}
+.dashboard-donut>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:15px}
+.dashboard-donut>div strong{font-size:clamp(10px,2.7vw,13px);color:#172554;overflow-wrap:anywhere}
+.dashboard-donut>div span{font-size:9px;color:#64748b}
+.dashboard-breakdown-legend{display:grid;gap:10px;min-width:0}
+.dashboard-breakdown-legend>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center}
+.dashboard-breakdown-name{display:flex;align-items:center;gap:7px;min-width:0;color:#475569;font-size:10px;line-height:1.35}
+.dashboard-breakdown-name i{width:9px;height:9px;flex:0 0 9px;border-radius:3px}
+.dashboard-breakdown-legend>div>strong{font-size:11px;color:#172554}
+.dashboard-breakdown-legend small{grid-column:1/-1;padding-left:16px;color:#64748b;font-size:10px}
+.dashboard-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dashboard-activity-heading button{border:0;background:transparent;color:#2563eb;font:inherit;font-size:11px;font-weight:700;white-space:nowrap}
+.dashboard-activity-list{display:grid;margin-top:8px}
+.dashboard-activity-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e2e8f0;min-width:0}
+.dashboard-activity-row:last-child{border-bottom:0}
+.dashboard-activity-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;font-size:18px;font-weight:750}
+.dashboard-activity-icon.income{background:#eff6ff;color:#2563eb}
+.dashboard-activity-icon.expense{background:#eef2ff;color:#172554}
+.dashboard-activity-copy{display:grid;gap:4px;min-width:0;flex:1}
+.dashboard-activity-copy strong{font-size:11px;color:#172554;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-activity-copy span{font-size:9px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-activity-amount{font-size:10px;white-space:nowrap}
+.dashboard-activity-amount.income{color:#2563eb}
+.dashboard-activity-amount.expense{color:#172554}
+:root[data-theme="dark"] .dashboard-breakdown-card,:root[data-theme="dark"] .dashboard-activity-card{background:#111c30;border-color:#334155;color:#e2e8f0}
+:root[data-theme="dark"] .dashboard-donut>div strong,:root[data-theme="dark"] .dashboard-breakdown-legend>div>strong,:root[data-theme="dark"] .dashboard-activity-copy strong{color:#e2e8f0}
+:root[data-theme="dark"] .dashboard-activity-row{border-color:#334155}
+:root[data-theme="dark"] .dashboard-donut-track{stroke:#334155}
+@media(min-width:761px){.dashboard-breakdown-card,.dashboard-activity-card{padding:22px}.dashboard-breakdown-content{grid-template-columns:160px minmax(0,1fr)}.dashboard-donut{width:150px}}
+@media(max-width:380px){.dashboard-breakdown-card,.dashboard-activity-card{padding:14px}.dashboard-breakdown-content{gap:10px;grid-template-columns:108px minmax(0,1fr)}.dashboard-donut>div strong{font-size:10px}.dashboard-activity-row{gap:7px}.dashboard-activity-amount{font-size:9px}}
