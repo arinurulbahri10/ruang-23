@@ -334,6 +334,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         </div>
       } />
 
+      <div className="app-content-surface dashboard-content-surface">
       <section className="dashboard-welcome">
         <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow dashboard-greeting-label">{timeGreeting.label} <span aria-hidden="true">{timeGreeting.icon}</span></p><h2>{displayName}</h2><p>{timeGreeting.message}</p></div></div>
       </section>
@@ -420,6 +421,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       </section>
 
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
+      </div>
     </main>
   );
 }
