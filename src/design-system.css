@@ -159,16 +159,6 @@ textarea {
   background: var(--ds-surface);
   border-color: var(--ds-border);
 }
-.page-title-icon {
-  flex-basis: 42px;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--r23-radius-md);
-}
-.page-title-icon svg {
-  width: 21px;
-  height: 21px;
-}
 .module-top-header {
   border-color: color-mix(in srgb, var(--ds-accent-contrast) 18%, transparent);
 }
@@ -206,20 +196,6 @@ textarea {
   .dashboard-balance {
     background: var(--ds-accent) !important;
     border-color: color-mix(in srgb, var(--ds-accent-contrast) 22%, transparent);
-  }
-  .mobile-bottom-nav {
-    min-height: 76px;
-    padding-top: 8px;
-  }
-  .mobile-nav-item {
-    gap: 4px;
-  }
-  .mobile-nav-item svg {
-    width: 22px;
-    height: 22px;
-  }
-  .mobile-nav-item span {
-    font-size: 10px;
   }
   .module-top-header {
     background: var(--ds-accent) !important;
