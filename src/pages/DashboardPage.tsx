@@ -11,9 +11,9 @@ const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${St
 const roleLabel = (role: string | null) => ({ super_admin: "Super Admin", ketua_rt: "Ketua RT", bendahara: "Bendahara", sekretaris: "Sekretaris", admin_petugas: "Admin / Petugas" } as Record<string, string>)[role ?? ""] ?? "Pengurus";
 
 const cards = [
-  { title: "Data Keluarga", module: "Keluarga", icon: "users" as const },
+  { title: "Data Warga", module: "Keluarga", icon: "users" as const },
   { title: "Iuran", module: "Iuran", icon: "receipt" as const },
-  { title: "Pembayaran", module: "Pembayaran", icon: "credit-card" as const },
+  { title: "Bayar", module: "Pembayaran", icon: "credit-card" as const },
   { title: "Buku Kas", module: "Buku Kas", icon: "wallet" as const },
 ];
 
@@ -188,7 +188,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
       <section className="dashboard-modules" aria-label="Menu utama">
         <div className="dashboard-module-grid">
-          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Iuran" ? iuranPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : kasPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)} aria-label={card.title}><span className="dashboard-module-icon"><ModuleIcon name={card.icon} /></span><span className="dashboard-module-label">{card.title}</span></button>)}
+          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Iuran" ? iuranPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : kasPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)} aria-label={card.title}><span className="dashboard-module-content"><span className="dashboard-module-icon"><ModuleIcon name={card.icon} /></span><span className="dashboard-module-label">{card.title}</span></span></button>)}
         </div>
         <div className="dashboard-secondary-nav">
           {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>}
