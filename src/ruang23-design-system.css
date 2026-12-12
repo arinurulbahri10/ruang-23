@@ -244,7 +244,7 @@ table th, table td { border-color: var(--r23-border); }
   gap: 12px;
 }
 .dashboard-topbar .brand { min-width: 0; gap: 12px; }
-.dashboard-topbar .brand-copy { min-width: 0; }
+.dashboard-topbar .brand-copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; text-align: left; }
 .dashboard-topbar .brand h1 { margin-bottom: 2px; font-size: 21px; line-height: 1.15; }
 .dashboard-header-actions {
   display: flex;
