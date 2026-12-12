@@ -11,10 +11,10 @@ const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${St
 const roleLabel = (role: string | null) => ({ super_admin: "Super Admin", ketua_rt: "Ketua RT", bendahara: "Bendahara", sekretaris: "Sekretaris", admin_petugas: "Admin / Petugas" } as Record<string, string>)[role ?? ""] ?? "Pengurus";
 
 const cards = [
-  { title: "Data Keluarga", description: "Kelola kepala keluarga dan status hunian.", module: "Keluarga", icon: "01" },
-  { title: "Pembayaran", description: "Catat pembayaran dan lihat tunggakan.", module: "Pembayaran", icon: "02" },
-  { title: "Buku Kas", description: "Pantau pemasukan dan pengeluaran RT.", module: "Buku Kas", icon: "03" },
-  { title: "Laporan", description: "Rekap dan ekspor laporan keuangan.", module: "Laporan", icon: "04" },
+  { title: "Data Keluarga", module: "Keluarga", icon: "users" as const },
+  { title: "Buku Kas", module: "Buku Kas", icon: "wallet" as const },
+  { title: "Pembayaran", module: "Pembayaran", icon: "credit-card" as const },
+  { title: "Laporan", module: "Laporan", icon: "chart" as const },
 ];
 
 export default function DashboardPage({ displayName, avatarUrl, role, userId, notice, onOpenModule, onSignOut }: Props) {
@@ -186,19 +186,9 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         </div>
       </section>}
 
-      <section className="dashboard-quick">
-        <div className="dashboard-section-title"><div><p className="eyebrow">RINGKASAN</p><h2>Ikhtisar RT</h2></div><button type="button" className="refresh-button" onClick={() => void load()} disabled={loading}>↻ Perbarui</button></div>
-        <div className="dashboard-metrics">
-          {keluargaPermission.can_view && <div><span>Data keluarga</span><strong>{loading ? "—" : summary.families}</strong><small>{summary.activeFamilies} keluarga aktif</small></div>}
-          {iuranPermission.can_view && <div><span>Total tagihan</span><strong>{loading ? "—" : summary.bills}</strong><small>{summary.outstanding} masih memiliki sisa</small></div>}
-          {pembayaranPermission.can_view && <div><span>Pembayaran tercatat</span><strong>{loading ? "—" : money(summary.paid)}</strong><small>Akumulasi pembayaran</small></div>}
-        </div>
-      </section>
-
-      <section className="dashboard-modules">
-        <div className="dashboard-section-title"><div><p className="eyebrow">MENU UTAMA</p><h2>Kelola RUANG 23</h2></div></div>
+      <section className="dashboard-modules" aria-label="Menu utama">
         <div className="dashboard-module-grid">
-          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)}><span>{card.icon}</span><div><strong>{card.title}</strong><small>{card.description}</small></div><b aria-hidden="true">↗</b></button>)}
+          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)} aria-label={card.title}><span className="dashboard-module-icon"><ModuleIcon name={card.icon} /></span><span className="dashboard-module-label">{card.title}</span></button>)}
         </div>
         <div className="dashboard-secondary-nav">
           {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>}
@@ -212,6 +202,15 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   );
 }
 
+
+
+function ModuleIcon({ name }: { name: "users" | "wallet" | "credit-card" | "chart" }) {
+  const common = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (name === "users") return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+  if (name === "wallet") return <svg {...common}><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V7a3 3 0 0 1 3-3h11"/><path d="M21 12h-5a2 2 0 0 0 0 4h5"/><path d="M16 14h.01"/></svg>;
+  if (name === "credit-card") return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg>;
+  return <svg {...common}><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>;
+}
 
 function HeaderIcon({ name }: { name: "bell" | "logout" | "shield-check" | "wallet" | "eye" | "eye-off" | "arrow-up" | "arrow-down" | "calendar" }) {
   const common = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
