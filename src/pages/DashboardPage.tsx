@@ -150,9 +150,19 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
       {kasPermission.can_view && <section className="dashboard-finance" aria-label="Ringkasan keuangan">
         <div className="dashboard-balance">
-          <div className="dashboard-balance-head"><span>Saldo kas saat ini</span><button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}>{showBalance ? "Sembunyikan" : "Lihat saldo"} <span aria-hidden="true">{showBalance ? "◉" : "◎"}</span></button></div>
+          <div className="dashboard-balance-heading">
+            <div className="dashboard-balance-title">
+              <HeaderIcon name="wallet" />
+              <div><h2>Total Saldo Kas</h2><span>Saldo kas saat ini</span></div>
+            </div>
+            <button type="button" className="balance-toggle" onClick={() => setShowBalance((v) => !v)} aria-label={showBalance ? "Sembunyikan saldo" : "Tampilkan saldo"}>
+              <HeaderIcon name={showBalance ? "eye-off" : "eye"} />
+              <span>{showBalance ? "Sembunyikan" : "Tampilkan"}</span>
+            </button>
+          </div>
           <strong>{loading ? "Memuat…" : summary.balance === null ? "Belum tersedia" : showBalance ? money(summary.balance) : "••••••••"}</strong>
-          <small>Gabungan saldo rekening Tunai dan Bank</small>
+          <small>Saldo keuangan RT saat ini</small>
+          <div className="dashboard-balance-art" aria-hidden="true"><HeaderIcon name="wallet" /></div>
         </div>
         <div className="dashboard-month">
           <div><span>Pemasukan bulan ini</span><strong>{loading ? "—" : money(summary.income)}</strong></div>
@@ -187,9 +197,12 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 }
 
 
-function HeaderIcon({ name }: { name: "bell" | "logout" | "shield-check" }) {
+function HeaderIcon({ name }: { name: "bell" | "logout" | "shield-check" | "wallet" | "eye" | "eye-off" }) {
   const common = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "bell") return <svg {...common}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>;
+  if (name === "wallet") return <svg {...common}><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V7a3 3 0 0 1 3-3h11"/><path d="M21 12h-5a2 2 0 0 0 0 4h5"/><path d="M16 14h.01"/></svg>;
+  if (name === "eye") return <svg {...common}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>;
+  if (name === "eye-off") return <svg {...common}><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>;
   if (name === "shield-check") return <svg {...common}><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>;
   return <svg {...common}><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>;
 }
