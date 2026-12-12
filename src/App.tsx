@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import AppIcon from "./components/AppIcon";
+import AppHeader from "./components/AppHeader";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import KeluargaPage from "./pages/KeluargaPage";
 import IuranPage from "./pages/IuranPage";
@@ -229,7 +230,7 @@ export default function App() {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
     if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
     return <main className="app-shell app-shell-with-mobile-nav">
-      <ModuleTopHeader onSignOut={handleSignOut} />
+      <AppHeader onSignOut={handleSignOut} />
       {activeModule === "Keluarga" ? <KeluargaPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Iuran" ? <IuranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Pembayaran" ? <PembayaranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Buku Kas" ? <BukuKasPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Laporan" ? <LaporanPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Arsip" ? <ArsipPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Undangan" ? <UndanganPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Pengaturan" ? <PengaturanPage role={profile.role} userId={session.user.id} onBack={() => setActiveModule("Beranda")} onOpenAppearance={() => setActiveModule("Pengaturan Tampilan")} /> : activeModule === "Pengaturan Tampilan" ? <PengaturanTampilanPage userId={session.user.id} onBack={() => setActiveModule("Pengaturan")} /> : <MoreMenu onOpenModule={setActiveModule} />}
       <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
     </main>;
@@ -245,22 +246,6 @@ export default function App() {
     }} />
     <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
   </div>;
-}
-
-function ModuleTopHeader({ onSignOut }: { onSignOut: () => void }) {
-  return (
-    <header className="module-top-header">
-      <div className="module-top-brand">
-        <span className="module-top-mark">23</span>
-        <span className="module-top-identity">
-          <small>RT 02 · RW 03</small>
-          <strong>RUANG 23</strong>
-          <em>Administrasi &amp; Keuangan RT</em>
-        </span>
-      </div>
-      <button className="module-header-exit" type="button" onClick={onSignOut} aria-label="Keluar dari RUANG 23" title="Keluar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
-    </header>
-  );
 }
 
 function Brand() {
