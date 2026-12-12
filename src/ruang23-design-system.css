@@ -624,6 +624,23 @@ table th, table td { border-color: var(--r23-border); }
   text-align: center !important;
   box-shadow: 0 7px 18px rgb(15 31 77 / 12%);
 }
+/* Prevent generic direct-child span styles from creating white pills inside quick-menu cards. */
+.dashboard-modules .dashboard-module-card > .dashboard-module-content {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.dashboard-modules .dashboard-module-card > .dashboard-module-content > .dashboard-module-icon {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
 .dashboard-modules .dashboard-module-content {
   position: absolute;
   top: 50%;
