@@ -2,7 +2,7 @@ name: Validate RUANG 23
 
 on:
   push:
-    branches: ["main", "chore/**", "feature/**", "fix/**"]
+    branches: ["main", "chore/**", "feature/**", "fix/**", "design/**"]
   pull_request:
     branches: ["main"]
 
