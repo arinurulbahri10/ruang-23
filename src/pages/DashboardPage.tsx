@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
 type Props = { displayName: string; avatarUrl?: string | null; role: string | null; userId: string; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
 type ConnectionStatus = "checking" | "connected" | "disconnected";
+type ChartTx = { id: string; tanggal_transaksi: string; arah: "income" | "expense"; nominal: number };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; };
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const currentMonth = () => todayISO().slice(0, 7);
+const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const roleLabel = (role: string | null) => ({ super_admin: "Super Admin", ketua_rt: "Ketua RT", bendahara: "Bendahara", sekretaris: "Sekretaris", admin_petugas: "Admin / Petugas" } as Record<string, string>)[role ?? ""] ?? "Pengurus";
 
 const cards = [
@@ -29,6 +33,12 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const pengaturanPermission = useModulePermission("pengaturan", userId, superAdmin);
   const permissionLoading = [keluargaPermission, iuranPermission, pembayaranPermission, kasPermission, laporanPermission, arsipPermission, undanganPermission, pengaturanPermission].some((p) => p.permissionLoading);
   const [summary, setSummary] = useState<Summary>(empty);
+  const [chartRows, setChartRows] = useState<ChartTx[]>([]);
+  const [chartPeriod, setChartPeriod] = useState<"month" | "year" | "range">("month");
+  const [chartMonth, setChartMonth] = useState(currentMonth());
+  const [chartYear, setChartYear] = useState(String(new Date().getFullYear()));
+  const [chartFrom, setChartFrom] = useState(`${new Date().getFullYear()}-01-01`);
+  const [chartTo, setChartTo] = useState(todayISO());
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
   const [error, setError] = useState("");
@@ -86,7 +96,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           ? loadAll<{ id: string; nominal: number }>(() => client.from("pembayaran_iuran").select("id,nominal").eq("status", "posted").order("id", { ascending: true }))
           : Promise.resolve([]),
         kasPermission.can_view
-          ? loadAll<{ id: string; tanggal_transaksi: string; arah: string; nominal: number }>(() => client.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal").gte("tanggal_transaksi", start).order("id", { ascending: true }))
+          ? loadAll<ChartTx>(() => client.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal").order("tanggal_transaksi", { ascending: true }).order("id", { ascending: true }))
           : Promise.resolve([]),
         kasPermission.can_view
           ? loadAll<{ id: string }>(() => client.from("akun_kas").select("id").eq("is_active", true).order("id", { ascending: true }))
@@ -118,6 +128,67 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   }, [keluargaPermission.can_view, iuranPermission.can_view, pembayaranPermission.can_view, kasPermission.can_view]);
 
   useEffect(() => { if (!permissionLoading) void load(); }, [load, permissionLoading]);
+  const availableYears = useMemo(() => {
+    const years = Array.from(new Set(chartRows.map((row) => row.tanggal_transaksi.slice(0, 4)))).sort((a, b) => Number(b) - Number(a));
+    const thisYear = String(new Date().getFullYear());
+    return years.includes(thisYear) ? years : [thisYear, ...years];
+  }, [chartRows]);
+
+  const chartData = useMemo(() => {
+    let from = chartFrom;
+    let to = chartTo;
+    let buckets: { key: string; label: string }[] = [];
+    if (chartPeriod === "month") {
+      const [year, month] = chartMonth.split("-").map(Number);
+      const days = new Date(year, month, 0).getDate();
+      from = `${chartMonth}-01`;
+      to = `${chartMonth}-${String(days).padStart(2, "0")}`;
+      buckets = Array.from({ length: days }, (_, i) => ({ key: `${chartMonth}-${String(i + 1).padStart(2, "0")}`, label: String(i + 1) }));
+    } else if (chartPeriod === "year") {
+      from = `${chartYear}-01-01`;
+      to = `${chartYear}-12-31`;
+      buckets = monthNames.map((label, i) => ({ key: `${chartYear}-${String(i + 1).padStart(2, "0")}`, label }));
+    } else {
+      const startDate = new Date(`${from}T00:00:00`);
+      const endDate = new Date(`${to}T00:00:00`);
+      const days = Math.max(1, Math.floor((endDate.getTime() - startDate.getTime()) / 86400000) + 1);
+      if (days > 62) {
+        const cursor = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+        const last = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
+        while (cursor <= last) {
+          const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`;
+          buckets.push({ key, label: monthNames[cursor.getMonth()] });
+          cursor.setMonth(cursor.getMonth() + 1);
+        }
+      } else {
+        for (let i = 0; i < days; i++) {
+          const cursor = new Date(startDate);
+          cursor.setDate(cursor.getDate() + i);
+          const key = cursor.toISOString().slice(0, 10);
+          buckets.push({ key, label: String(cursor.getDate()) });
+        }
+      }
+    }
+    const scoped = chartRows.filter((row) => row.tanggal_transaksi >= from && row.tanggal_transaksi <= to);
+    return buckets.map((bucket) => {
+      const matches = scoped.filter((row) => chartPeriod === "year" || (chartPeriod === "range" && bucket.key.length === 7)
+        ? row.tanggal_transaksi.startsWith(bucket.key)
+        : row.tanggal_transaksi === bucket.key);
+      return {
+        label: bucket.label,
+        income: matches.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal || 0), 0),
+        expense: matches.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal || 0), 0),
+      };
+    });
+  }, [chartRows, chartPeriod, chartMonth, chartYear, chartFrom, chartTo]);
+
+  const chartMax = Math.max(1, ...chartData.flatMap((point) => [point.income, point.expense]));
+  const chartPoints = (key: "income" | "expense") => chartData.map((point, index) => {
+    const x = chartData.length <= 1 ? 160 : 12 + (index / (chartData.length - 1)) * 296;
+    const y = 132 - (point[key] / chartMax) * 112;
+    return `${x},${y}`;
+  }).join(" ");
+
 
   return (
     <main className="dashboard-page">
@@ -190,13 +261,31 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         <div className="dashboard-module-grid">
           {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Iuran" ? iuranPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : kasPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)} aria-label={card.title}><span className="dashboard-module-content"><span className="dashboard-module-icon"><ModuleIcon name={card.icon} /></span><span className="dashboard-module-label">{card.title}</span></span></button>)}
         </div>
-        <div className="dashboard-secondary-nav">
-          {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>}
-          {arsipPermission.can_view && <button type="button" onClick={() => onOpenModule("Arsip")}>Arsip <span>Dokumen penting RT</span></button>}
-          {undanganPermission.can_view && <button type="button" onClick={() => onOpenModule("Undangan")}>Undangan <span>Buat surat dan PDF otomatis</span></button>}
-          {pengaturanPermission.can_view && <button type="button" onClick={() => onOpenModule("Pengaturan")}>Pengaturan <span>Identitas RT, pengguna, audit, dan keamanan</span></button>}
-        </div>
+
       </section>
+      {kasPermission.can_view && <section className="dashboard-trend-card" aria-label="Tren keuangan">
+        <div className="dashboard-trend-heading"><div><h2>Tren Keuangan</h2><p>Pemasukan dan pengeluaran</p></div></div>
+        <div className="dashboard-trend-filters">
+          <div className="dashboard-trend-tabs" role="group" aria-label="Jenis periode">
+            <button type="button" className={chartPeriod === "month" ? "active" : ""} onClick={() => setChartPeriod("month")}>Bulanan</button>
+            <button type="button" className={chartPeriod === "year" ? "active" : ""} onClick={() => setChartPeriod("year")}>Tahunan</button>
+            <button type="button" className={chartPeriod === "range" ? "active" : ""} onClick={() => setChartPeriod("range")}>Rentang</button>
+          </div>
+          {chartPeriod === "month" && <label className="dashboard-trend-control">Bulan<input type="month" value={chartMonth} onChange={(e) => setChartMonth(e.target.value)} /></label>}
+          {chartPeriod === "year" && <label className="dashboard-trend-control">Tahun<select value={chartYear} onChange={(e) => setChartYear(e.target.value)}>{availableYears.map((year) => <option key={year} value={year}>{year}</option>)}</select></label>}
+          {chartPeriod === "range" && <div className="dashboard-trend-range"><label className="dashboard-trend-control">Dari<input type="date" value={chartFrom} max={chartTo} onChange={(e) => setChartFrom(e.target.value)} /></label><label className="dashboard-trend-control">Sampai<input type="date" value={chartTo} min={chartFrom} onChange={(e) => setChartTo(e.target.value)} /></label></div>}
+        </div>
+        {loading ? <p className="dashboard-trend-empty">Memuat data transaksi…</p> : chartRows.length === 0 ? <p className="dashboard-trend-empty">Belum ada transaksi Buku Kas untuk ditampilkan.</p> : <div className="dashboard-trend-chart">
+          <div className="dashboard-trend-legend"><span><i className="income" />Pemasukan</span><span><i className="expense" />Pengeluaran</span></div>
+          <svg viewBox="0 0 320 150" role="img" aria-label="Grafik garis pemasukan dan pengeluaran">
+            <g className="dashboard-trend-grid"><path d="M8 20H312M8 76H312M8 132H312" /></g>
+            <polyline points={chartPoints("income")} className="dashboard-trend-line income" />
+            <polyline points={chartPoints("expense")} className="dashboard-trend-line expense" />
+          </svg>
+          <div className="dashboard-trend-axis">{chartData.filter((_, i) => chartData.length <= 8 || i % Math.ceil(chartData.length / 6) === 0 || i === chartData.length - 1).map((point, i) => <span key={i}>{point.label}</span>)}</div>
+          <div className="dashboard-trend-totals"><div><span>Total pemasukan</span><strong>{money(chartData.reduce((sum, point) => sum + point.income, 0))}</strong></div><div><span>Total pengeluaran</span><strong>{money(chartData.reduce((sum, point) => sum + point.expense, 0))}</strong></div></div>
+        </div>}
+      </section>}
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
     </main>
   );
