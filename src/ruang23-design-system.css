@@ -258,8 +258,8 @@ table th, table td { border-color: var(--r23-border); }
     padding: 5px 2px;
     border: 0;
     border-radius: 14px;
-    color: rgb(255 255 255 / 60%);
-    opacity: 1;
+    color: #fff;
+    opacity: .6;
     background: transparent;
     font: inherit;
     cursor: pointer;
@@ -287,8 +287,8 @@ table th, table td { border-color: var(--r23-border); }
 :root[data-theme="dark"] .family-row:nth-child(even) { background: #142139; }
 :root[data-theme="dark"] .family-summary > div { background: #111c30; border-color: #334155; }
 :root[data-theme="dark"] .mobile-bottom-nav { background: var(--r23-gradient); border-color: rgb(255 255 255 / 22%); }
-:root[data-theme="dark"] .mobile-nav-item { color: rgb(255 255 255 / 60%); }
-:root[data-theme="dark"] .mobile-nav-item.active { color: #fff; background: transparent; }
+:root[data-theme="dark"] .mobile-nav-item { color: #fff; opacity: .6; }
+:root[data-theme="dark"] .mobile-nav-item.active { color: #fff; opacity: 1; background: transparent; }
 
 
 /* Dashboard header controls — compact Lucide-style outline icons. */
