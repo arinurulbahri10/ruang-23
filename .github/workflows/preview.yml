@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - uiux/mobile-polish
+      - feature/design-system-v1
     paths:
       - "src/**"
       - "public/**"
