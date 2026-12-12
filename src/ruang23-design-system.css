@@ -364,7 +364,7 @@ table th, table td { border-color: var(--r23-border); }
   position: relative;
   isolation: isolate;
   display: flex;
-  min-height: 248px;
+  min-height: 220px;
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
@@ -470,18 +470,18 @@ table th, table td { border-color: var(--r23-border); }
 .dashboard-balance-art {
   position: absolute;
   z-index: 0;
-  right: -12px;
-  bottom: -45px;
+  right: 2%;
+  bottom: -30px;
   display: grid;
-  width: 39%;
-  height: 88%;
+  width: 30%;
+  height: 82%;
   place-items: center;
   color: rgb(255 255 255 / 13%);
   transform: rotate(-12deg);
   pointer-events: none;
 }
 .dashboard-balance-art svg {
-  width: min(100%, 310px);
+  width: 110%;
   height: auto;
   aspect-ratio: 1;
   stroke-width: .85;
@@ -493,8 +493,8 @@ table th, table td { border-color: var(--r23-border); }
 @media (max-width: 760px) {
   .dashboard-finance { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .dashboard-balance {
-    min-height: 225px;
-    padding: 20px 18px;
+    min-height: 205px;
+    padding: 18px 18px;
     border-radius: 21px;
   }
   .dashboard-balance-title { gap: 10px; }
@@ -506,7 +506,7 @@ table th, table td { border-color: var(--r23-border); }
   .dashboard-balance > strong { max-width: 76%; font-size: clamp(30px, 8vw, 40px); }
   .dashboard-balance > small { max-width: 76%; font-size: 12px; }
   .dashboard-balance::after { right: 34%; top: 31%; bottom: 13%; }
-  .dashboard-balance-art { right: -20px; bottom: -27px; width: 43%; height: 75%; }
+  .dashboard-balance-art { right: 2%; bottom: -20px; width: 30%; height: 72%; }
   .dashboard-month { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 380px) {
@@ -516,5 +516,5 @@ table th, table td { border-color: var(--r23-border); }
   .dashboard-balance-title > svg { width: 31px; height: 31px; flex-basis: 31px; }
   .dashboard-balance-title h2 { font-size: 16px; }
   .dashboard-balance .balance-toggle { padding: 0 8px; font-size: 10px; }
-  .dashboard-balance-art { width: 40%; }
+  .dashboard-balance-art { right: 2%; width: 29%; }
 }
