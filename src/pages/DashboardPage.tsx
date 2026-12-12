@@ -124,7 +124,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       <header className="dashboard-topbar">
         <div className="brand">
           <div className="brand-mark">23</div>
-          <div className="brand-copy"><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div>
+          <div className="brand-copy"><h1>RUANG 23</h1><p className="eyebrow">RT 02 · RW 03</p><p className="subtitle">Administrasi &amp; Keuangan RT</p></div>
         </div>
         <div className="dashboard-header-actions" aria-label="Aksi header">
           <span className={`connection-status-dot ${connectionStatus}`} role="status" aria-label={connectionStatus === "connected" ? "Terhubung ke server" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung ke server"} title={connectionStatus === "connected" ? "Terhubung" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung"} aria-hidden="false" />
