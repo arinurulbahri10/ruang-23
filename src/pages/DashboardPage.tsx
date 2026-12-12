@@ -304,36 +304,35 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
   return (
     <main className="dashboard-page">
-      <header className="dashboard-topbar">
-        <div className="brand"><div className="brand-mark">23</div><div><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div></div>
+      <AppHeader onSignOut={onSignOut} actions={
         <div className="dashboard-header-actions">
-          <span className="dashboard-header-icon dashboard-role-indicator" role="img" aria-label={"Peran akun: " + roleLabel(role)} title={roleLabel(role)}><AppIcon name="shield-check" size={18} /></span>
-          <button className={"dashboard-header-icon dashboard-refresh-button" + (loading ? " is-refreshing" : "")} type="button" onClick={refreshDashboard} aria-label="Perbarui data Dashboard" title="Perbarui data">
-            <AppIcon name="refresh-cw" size={19} />
-            <span className={"dashboard-database-dot " + (databaseConnected === true ? "is-online" : databaseConnected === false ? "is-offline" : "is-checking")} aria-label={databaseConnected === true ? "Database terhubung" : databaseConnected === false ? "Database terputus" : "Memeriksa koneksi database"} />
-          </button>
-          <div className="dashboard-notification-wrap">
-            <button className="dashboard-header-icon dashboard-notification-button" type="button" onClick={() => { const next = !notificationOpen; setNotificationOpen(next); if (next) void loadNotifications(); }} aria-label={unreadNotifications ? `Notifikasi, ${unreadNotifications} belum dibaca` : "Notifikasi"} aria-expanded={notificationOpen}>
-              <AppIcon name="bell" size={20} />
-              {unreadNotifications > 0 && <span className="dashboard-notification-badge">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
-            </button>
-            {notificationOpen && <section className="dashboard-notification-panel" aria-label="Notifikasi akun">
-              <div className="dashboard-notification-heading">
-                <div><strong>Notifikasi</strong><small>{unreadNotifications ? `${unreadNotifications} belum dibaca` : "Semua sudah dibaca"}</small></div>
-                <button type="button" onClick={() => void markAllNotificationsRead()} disabled={unreadNotifications === 0}>Tandai dibaca</button>
-              </div>
-              {notificationLoading ? <p className="dashboard-notification-empty">Memuat notifikasi…</p>
-                : notificationError ? <p className="dashboard-notification-empty">{notificationError}</p>
-                : notifications.length === 0 ? <p className="dashboard-notification-empty">Belum ada notifikasi untuk akun ini.</p>
-                : <div className="dashboard-notification-list">{notifications.map((item) => <button type="button" className={"dashboard-notification-item" + (item.read_at ? "" : " is-unread")} key={item.id} onClick={() => void markNotificationRead(item)}>
-                  <span className="dashboard-notification-indicator" />
-                  <span className="dashboard-notification-copy"><strong>{item.title}</strong><span>{item.message}</span><small>{new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}</small></span>
-                </button>)}</div>}
-            </section>}
-          </div>
-          <button className="dashboard-signout-icon" type="button" onClick={onSignOut} aria-label="Keluar dari RUANG 23" title="Keluar"><AppIcon name="log-out" size={20} /></button>
+          <div className="dashboard-header-actions">
+                    <button className={"dashboard-header-icon dashboard-refresh-button" + (loading ? " is-refreshing" : "")} type="button" onClick={refreshDashboard} aria-label="Perbarui data Dashboard" title="Perbarui data">
+                      <AppIcon name="refresh-cw" size={19} />
+                      <span className={"dashboard-database-dot " + (databaseConnected === true ? "is-online" : databaseConnected === false ? "is-offline" : "is-checking")} aria-label={databaseConnected === true ? "Database terhubung" : databaseConnected === false ? "Database terputus" : "Memeriksa koneksi database"} />
+                    </button>
+                    <div className="dashboard-notification-wrap">
+                      <button className="dashboard-header-icon dashboard-notification-button" type="button" onClick={() => { const next = !notificationOpen; setNotificationOpen(next); if (next) void loadNotifications(); }} aria-label={unreadNotifications ? `Notifikasi, ${unreadNotifications} belum dibaca` : "Notifikasi"} aria-expanded={notificationOpen}>
+                        <AppIcon name="bell" size={20} />
+                        {unreadNotifications > 0 && <span className="dashboard-notification-badge">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
+                      </button>
+                      {notificationOpen && <section className="dashboard-notification-panel" aria-label="Notifikasi akun">
+                        <div className="dashboard-notification-heading">
+                          <div><strong>Notifikasi</strong><small>{unreadNotifications ? `${unreadNotifications} belum dibaca` : "Semua sudah dibaca"}</small></div>
+                          <button type="button" onClick={() => void markAllNotificationsRead()} disabled={unreadNotifications === 0}>Tandai dibaca</button>
+                        </div>
+                        {notificationLoading ? <p className="dashboard-notification-empty">Memuat notifikasi…</p>
+                          : notificationError ? <p className="dashboard-notification-empty">{notificationError}</p>
+                          : notifications.length === 0 ? <p className="dashboard-notification-empty">Belum ada notifikasi untuk akun ini.</p>
+                          : <div className="dashboard-notification-list">{notifications.map((item) => <button type="button" className={"dashboard-notification-item" + (item.read_at ? "" : " is-unread")} key={item.id} onClick={() => void markNotificationRead(item)}>
+                            <span className="dashboard-notification-indicator" />
+                            <span className="dashboard-notification-copy"><strong>{item.title}</strong><span>{item.message}</span><small>{new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}</small></span>
+                          </button>)}</div>}
+                      </section>}
+                    </div>
+                  </div>
         </div>
-      </header>
+      } />
 
       <section className="dashboard-welcome">
         <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow dashboard-greeting-label">{timeGreeting.label} <span aria-hidden="true">{timeGreeting.icon}</span></p><h2>{displayName}</h2><p>{timeGreeting.message}</p></div></div>
