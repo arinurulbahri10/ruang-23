@@ -873,3 +873,62 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
     color: #fff;
   }
 }
+
+
+/* Approved dashboard chart refinements — header and bottom navigation are intentionally untouched. */
+.dashboard-trend-card,.dashboard-breakdown-card{padding:18px;border-color:#d7e5ff;border-radius:21px}
+.dashboard-trend-heading h2{font-size:17px;line-height:1.3}
+.dashboard-trend-heading p{font-size:11px;line-height:1.45}
+.dashboard-trend-tabs{gap:5px;padding:5px;border-radius:13px;background:#f1f5f9}
+.dashboard-trend-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:10px;color:#64748b;font-size:11px;font-weight:650;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.dashboard-trend-tabs button svg{width:15px;height:15px;flex:0 0 15px}
+.dashboard-trend-tabs button.active{background:#2563eb;color:#fff;box-shadow:0 2px 7px rgb(37 99 235 / 22%)}
+.dashboard-trend-tabs button:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+.dashboard-trend-filters{gap:12px;margin:16px 0}
+.dashboard-trend-control{gap:7px;font-size:11px;font-weight:650}
+.dashboard-trend-date-field{position:relative;display:flex;align-items:center;min-width:0}
+.dashboard-trend-date-field>svg{position:absolute;left:11px;z-index:1;width:17px;height:17px;color:#475569;pointer-events:none}
+.dashboard-trend-date-field input,.dashboard-trend-date-field select{min-width:0;min-height:43px;padding:8px 10px 8px 36px;border:1px solid #d7e5ff;border-radius:12px;background:#fff;color:#172554;font:inherit;font-size:12px;font-weight:600;accent-color:#2563eb}
+.dashboard-trend-date-field input{width:100%;color-scheme:light}
+.dashboard-trend-date-field select{width:100%}
+.dashboard-trend-range{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.dashboard-trend-chart-empty{display:flex;min-height:158px;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin-top:13px;padding:18px 12px;border-radius:16px;background:#f1f6fd;color:#64748b;text-align:center}
+.dashboard-trend-empty-illustration{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#e2ecfa;color:#7892b3}
+.dashboard-trend-empty-illustration svg{width:34px;height:34px}
+.dashboard-trend-chart-empty>strong{color:#172554;font-size:13px;font-weight:750}
+.dashboard-trend-chart-empty>span{font-size:11px}
+.dashboard-trend-chart-empty .dashboard-trend-legend{margin:7px 0 0}
+.dashboard-trend-legend{justify-content:center;gap:20px}
+.dashboard-trend-legend span{font-size:10px}
+.dashboard-trend-legend i{width:8px;height:8px;border-radius:50%}
+.dashboard-breakdown-content{grid-template-columns:minmax(104px,.85fr) minmax(0,1.15fr);gap:14px;margin-top:17px}
+.dashboard-donut{width:min(100%,132px)}
+.dashboard-donut-track{stroke-width:13}
+.dashboard-donut-placeholder>div{gap:5px}
+.dashboard-donut-placeholder>div svg{width:25px;height:25px;color:#64748b}
+.dashboard-donut-placeholder>div strong{font-size:11px;color:#64748b}
+.dashboard-breakdown-empty-copy{display:grid;gap:6px;min-width:0;padding-left:14px;border-left:1px solid #cbd5e1}
+.dashboard-breakdown-empty-copy strong{color:#172554;font-size:12px;line-height:1.35}
+.dashboard-breakdown-empty-copy span{color:#64748b;font-size:11px;line-height:1.5}
+.dashboard-breakdown-total{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px;padding-top:12px;border-top:1px solid #e2e8f0}
+.dashboard-breakdown-total span{color:#64748b;font-size:11px}
+.dashboard-breakdown-total strong{color:#172554;font-size:14px}
+:root[data-theme="dark"] .dashboard-trend-tabs button.active{background:#2563eb;color:#fff}
+:root[data-theme="dark"] .dashboard-trend-date-field input,:root[data-theme="dark"] .dashboard-trend-date-field select{background:#0f1a2d;border-color:#475569;color:#f1f5f9;color-scheme:dark}
+:root[data-theme="dark"] .dashboard-trend-date-field>svg{color:#cbd5e1}
+:root[data-theme="dark"] .dashboard-trend-chart-empty{background:#17263c}
+:root[data-theme="dark"] .dashboard-trend-empty-illustration{background:#263a55;color:#9fb6d3}
+:root[data-theme="dark"] .dashboard-trend-chart-empty>strong,:root[data-theme="dark"] .dashboard-breakdown-empty-copy strong,:root[data-theme="dark"] .dashboard-breakdown-total strong{color:#e2e8f0}
+:root[data-theme="dark"] .dashboard-breakdown-empty-copy{border-color:#475569}
+:root[data-theme="dark"] .dashboard-breakdown-total{border-color:#334155}
+@media(max-width:380px){
+ .dashboard-trend-card,.dashboard-breakdown-card{padding:15px}
+ .dashboard-trend-tabs button{gap:4px;min-height:40px;font-size:10px}
+ .dashboard-trend-tabs button svg{width:13px;height:13px;flex-basis:13px}
+ .dashboard-trend-range{gap:8px}
+ .dashboard-trend-date-field input{padding-left:32px;font-size:11px}
+ .dashboard-trend-date-field>svg{left:9px;width:15px;height:15px}
+ .dashboard-breakdown-content{grid-template-columns:100px minmax(0,1fr);gap:10px}
+ .dashboard-donut{width:100px}
+ .dashboard-breakdown-empty-copy{padding-left:10px}
+}
