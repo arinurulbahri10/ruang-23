@@ -272,21 +272,19 @@ table th, table td { border-color: var(--r23-border); }
 .header-icon-button svg { display: block; width: 19px; height: 19px; }
 .header-icon-button:active { background: rgb(255 255 255 / 19%); }
 .header-icon-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.connection-indicator { cursor: default; }
-.connection-indicator .connection-dot {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid #173b80;
+.connection-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin: 0 8px;
   border-radius: 50%;
   background: #fbbf24;
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 88%);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 24%);
 }
-.connection-indicator.connected .connection-dot { background: #22c55e; }
-.connection-indicator.disconnected .connection-dot { background: #ef4444; }
-.connection-indicator.checking .connection-dot { background: #fbbf24; }
+.connection-status-dot.connected { background: #22c55e; }
+.connection-status-dot.disconnected { background: #ef4444; }
+.connection-status-dot.checking { background: #fbbf24; }
 @media (max-width: 420px) {
   .dashboard-topbar { gap: 8px; }
   .dashboard-topbar .brand { gap: 9px; }

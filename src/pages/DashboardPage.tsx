@@ -127,9 +127,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           <div className="brand-copy"><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div>
         </div>
         <div className="dashboard-header-actions" aria-label="Aksi header">
-          <span className={`header-icon-button connection-indicator ${connectionStatus}`} role="status" aria-label={connectionStatus === "connected" ? "Terhubung ke server" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung ke server"} title={connectionStatus === "connected" ? "Terhubung" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung"}>
-            <HeaderIcon name="refresh" /><span className="connection-dot" aria-hidden="true" />
-          </span>
+          <span className={`connection-status-dot ${connectionStatus}`} role="status" aria-label={connectionStatus === "connected" ? "Terhubung ke server" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung ke server"} title={connectionStatus === "connected" ? "Terhubung" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung"} aria-hidden="false" />
           <button className="header-icon-button" type="button" onClick={() => onOpenModule("Notifikasi")} aria-label="Notifikasi" title="Notifikasi"><HeaderIcon name="bell" /></button>
           <button className="header-icon-button" type="button" onClick={onSignOut} aria-label="Keluar" title="Keluar"><HeaderIcon name="logout" /></button>
         </div>
@@ -181,9 +179,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 }
 
 
-function HeaderIcon({ name }: { name: "refresh" | "bell" | "logout" }) {
+function HeaderIcon({ name }: { name: "bell" | "logout" }) {
   const common = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
-  if (name === "refresh") return <svg {...common}><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.64 9A7 7 0 0 1 17.5 6.5L20 12M4 12l2.5 5.5A7 7 0 0 0 18.36 15"/></svg>;
   if (name === "bell") return <svg {...common}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>;
   return <svg {...common}><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>;
 }
