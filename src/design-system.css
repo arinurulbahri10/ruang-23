@@ -1,0 +1,238 @@
+/* RUANG 23 — Design System v1
+ * Additive shared layer. Existing module styles remain intact.
+ * Keep this file imported after styles.css so shared tokens win
+ * without deleting module-specific rules.
+ */
+
+:root {
+  --r23-bg: #f8fafc;
+  --r23-surface: #ffffff;
+  --r23-surface-muted: #f1f5f9;
+  --r23-text: #0f172a;
+  --r23-text-muted: #64748b;
+  --r23-border: #e2e8f0;
+  --r23-navy: #172554;
+  --r23-blue: #2563eb;
+  --r23-radius-sm: 10px;
+  --r23-radius-md: 14px;
+  --r23-radius-lg: 20px;
+  --r23-control-height: 42px;
+  --r23-icon-size: 18px;
+  --r23-shadow-card: 0 5px 18px rgb(15 23 42 / 4%);
+
+  --ds-bg: var(--r23-bg);
+  --ds-surface: var(--r23-surface);
+  --ds-surface-muted: var(--r23-surface-muted);
+  --ds-text: var(--r23-text);
+  --ds-text-strong: var(--r23-text);
+  --ds-text-muted: var(--r23-text-muted);
+  --ds-border: var(--r23-border);
+  --ds-accent: var(--r23-blue);
+  --ds-accent-soft: #eff6ff;
+  --ds-accent-contrast: #ffffff;
+  --ds-radius-sm: var(--r23-radius-sm);
+  --ds-radius-md: var(--r23-radius-md);
+  --ds-radius-lg: var(--r23-radius-lg);
+  --ds-shadow-card: var(--r23-shadow-card);
+}
+
+:root[data-accent="navy"] {
+  --ds-accent: #172554;
+  --ds-accent-soft: #eef2ff;
+  --ds-focus-ring: rgb(23 37 84 / 24%);
+}
+:root[data-accent="blue"] {
+  --ds-accent: #2563eb;
+  --ds-accent-soft: #eff6ff;
+  --ds-focus-ring: rgb(37 99 235 / 24%);
+}
+:root[data-accent="sky"] {
+  --ds-accent: #0ea5e9;
+  --ds-accent-soft: #f0f9ff;
+  --ds-focus-ring: rgb(14 165 233 / 24%);
+}
+:root:not([data-accent]) {
+  --ds-focus-ring: rgb(37 99 235 / 24%);
+}
+
+:root[data-theme="dark"] {
+  --r23-bg: #0b1220;
+  --r23-surface: #111c30;
+  --r23-surface-muted: #17243a;
+  --r23-text: #f1f5f9;
+  --r23-text-muted: #a8b5c8;
+  --r23-border: #334155;
+  --r23-shadow-card: 0 5px 18px rgb(0 0 0 / 18%);
+  --ds-bg: var(--r23-bg);
+  --ds-surface: var(--r23-surface);
+  --ds-surface-muted: var(--r23-surface-muted);
+  --ds-text: #cbd5e1;
+  --ds-text-strong: var(--r23-text);
+  --ds-text-muted: var(--r23-text-muted);
+  --ds-border: var(--r23-border);
+  --ds-accent-soft: color-mix(in srgb, var(--ds-accent) 18%, var(--r23-surface));
+  --ds-shadow-card: var(--r23-shadow-card);
+}
+
+html,
+body {
+  background: var(--r23-bg);
+  color: var(--r23-text);
+}
+body {
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Solid brand surfaces — no gradients or decorative wave overlays. */
+.welcome,
+.dashboard-welcome {
+  background: var(--ds-accent);
+}
+.dashboard-topbar,
+.module-top-header {
+  background: var(--ds-accent);
+  color: var(--ds-accent-contrast);
+}
+.dashboard-topbar::before,
+.dashboard-topbar::after,
+.dashboard-balance::before,
+.dashboard-balance::after {
+  content: none !important;
+  display: none !important;
+}
+.dashboard-balance {
+  background: var(--ds-accent) !important;
+  color: var(--ds-accent-contrast);
+  box-shadow: none;
+}
+.mobile-bottom-nav {
+  background: var(--ds-surface) !important;
+  border-color: var(--ds-border) !important;
+  box-shadow: 0 -4px 18px rgb(15 23 42 / 7%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.mobile-nav-item {
+  color: var(--ds-text-muted) !important;
+}
+.mobile-nav-item.active {
+  color: var(--ds-accent) !important;
+  background: var(--ds-accent-soft) !important;
+}
+.mobile-nav-item.active svg {
+  filter: none !important;
+}
+
+/* Shared controls use one compact rhythm across modules. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  border-color: var(--ds-border);
+  border-radius: var(--r23-radius-sm);
+}
+.primary-button,
+.secondary-button,
+.back-button,
+.signout-button,
+.module-header-exit {
+  min-height: var(--r23-control-height);
+  border-radius: var(--r23-radius-sm);
+}
+.primary-button {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+}
+.secondary-button {
+  background: var(--ds-surface);
+  border-color: var(--ds-border);
+}
+.page-title-icon {
+  flex-basis: 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r23-radius-md);
+}
+.page-title-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.module-top-header {
+  border-color: color-mix(in srgb, var(--ds-accent-contrast) 18%, transparent);
+}
+.module-top-mark {
+  border-radius: var(--r23-radius-md);
+}
+.dashboard-module-card,
+.dashboard-chart-card,
+.dashboard-month > div,
+.dashboard-metrics > div,
+.family-list,
+.family-form,
+.settings-card,
+.panel,
+.card {
+  border-color: var(--ds-border);
+}
+.dashboard-module-card,
+.dashboard-chart-card,
+.dashboard-month > div,
+.dashboard-metrics > div {
+  box-shadow: var(--ds-shadow-card);
+}
+
+@media (max-width: 760px) {
+  .dashboard-topbar {
+    background: var(--ds-accent) !important;
+    box-shadow: none !important;
+  }
+  .dashboard-topbar::before,
+  .dashboard-topbar::after {
+    content: none !important;
+    display: none !important;
+  }
+  .dashboard-balance {
+    background: var(--ds-accent) !important;
+    border-color: color-mix(in srgb, var(--ds-accent-contrast) 22%, transparent);
+  }
+  .mobile-bottom-nav {
+    min-height: 76px;
+    padding-top: 8px;
+  }
+  .mobile-nav-item {
+    gap: 4px;
+  }
+  .mobile-nav-item svg {
+    width: 22px;
+    height: 22px;
+  }
+  .mobile-nav-item span {
+    font-size: 10px;
+  }
+  .module-top-header {
+    background: var(--ds-accent) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
