@@ -258,7 +258,8 @@ table th, table td { border-color: var(--r23-border); }
     padding: 5px 2px;
     border: 0;
     border-radius: 14px;
-    color: #fff;
+    color: rgb(255 255 255 / 60%);
+    opacity: 1;
     background: transparent;
     font: inherit;
     cursor: pointer;
@@ -267,7 +268,8 @@ table th, table td { border-color: var(--r23-border); }
   .mobile-nav-item span { font-size: 10px; line-height: 1.15; font-weight: 650; white-space: nowrap; }
   .mobile-nav-item.active {
     color: #fff;
-    background: rgb(255 255 255 / 14%);
+    opacity: 1;
+    background: transparent;
   }
   .mobile-nav-item.active span { font-weight: 800; }
   .mobile-nav-item.active svg { filter: none; }
@@ -285,9 +287,8 @@ table th, table td { border-color: var(--r23-border); }
 :root[data-theme="dark"] .family-row:nth-child(even) { background: #142139; }
 :root[data-theme="dark"] .family-summary > div { background: #111c30; border-color: #334155; }
 :root[data-theme="dark"] .mobile-bottom-nav { background: var(--r23-gradient); border-color: rgb(255 255 255 / 22%); }
-:root[data-theme="dark"] .mobile-nav-item,
-:root[data-theme="dark"] .mobile-nav-item.active { color: #fff; }
-:root[data-theme="dark"] .mobile-nav-item.active { background: rgb(255 255 255 / 14%); }
+:root[data-theme="dark"] .mobile-nav-item { color: rgb(255 255 255 / 60%); }
+:root[data-theme="dark"] .mobile-nav-item.active { color: #fff; background: transparent; }
 
 
 /* Dashboard header controls — compact Lucide-style outline icons. */
