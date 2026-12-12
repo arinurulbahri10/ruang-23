@@ -193,7 +193,7 @@ table thead th, .settings-table th, .report-table th {
 table tbody tr:nth-child(even) { background: #f8fbff; }
 table th, table td { border-color: var(--r23-border); }
 
-/* iOS-inspired bottom navigation: white bar, blue selected tile, no heavy glass. */
+/* Mobile bottom navigation follows the exact dashboard header gradient. */
 .app-with-mobile-nav,
 .app-shell-with-mobile-nav {
   padding-bottom: calc(104px + env(safe-area-inset-bottom));
@@ -239,11 +239,11 @@ table th, table td { border-color: var(--r23-border); }
     grid-template-columns: repeat(5, minmax(0, 1fr));
     min-height: 76px;
     padding: 7px 9px calc(7px + env(safe-area-inset-bottom));
-    border: 1px solid #e6ebf2;
+    border: 1px solid rgb(255 255 255 / 22%);
     border-bottom: 0;
     border-radius: 20px 20px 0 0;
-    background: rgb(255 255 255 / 97%);
-    box-shadow: 0 -4px 18px rgb(15 31 77 / 8%);
+    background: var(--r23-gradient);
+    box-shadow: 0 -4px 18px rgb(15 31 77 / 18%);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -258,7 +258,7 @@ table th, table td { border-color: var(--r23-border); }
     padding: 5px 2px;
     border: 0;
     border-radius: 14px;
-    color: #64748b;
+    color: #fff;
     background: transparent;
     font: inherit;
     cursor: pointer;
@@ -266,8 +266,8 @@ table th, table td { border-color: var(--r23-border); }
   .mobile-nav-item svg { width: 23px; height: 23px; stroke-width: 1.85; }
   .mobile-nav-item span { font-size: 10px; line-height: 1.15; font-weight: 650; white-space: nowrap; }
   .mobile-nav-item.active {
-    color: var(--r23-royal);
-    background: var(--r23-soft-blue);
+    color: #fff;
+    background: rgb(255 255 255 / 14%);
   }
   .mobile-nav-item.active span { font-weight: 800; }
   .mobile-nav-item.active svg { filter: none; }
@@ -284,9 +284,10 @@ table th, table td { border-color: var(--r23-border); }
 :root[data-theme="dark"] .family-row { background: #111c30; }
 :root[data-theme="dark"] .family-row:nth-child(even) { background: #142139; }
 :root[data-theme="dark"] .family-summary > div { background: #111c30; border-color: #334155; }
-:root[data-theme="dark"] .mobile-bottom-nav { background: rgb(15 23 42 / 98%); border-color: #334155; }
-:root[data-theme="dark"] .mobile-nav-item { color: #a8b5c8; }
-:root[data-theme="dark"] .mobile-nav-item.active { color: #bfdbfe; background: #1e3a5f; }
+:root[data-theme="dark"] .mobile-bottom-nav { background: var(--r23-gradient); border-color: rgb(255 255 255 / 22%); }
+:root[data-theme="dark"] .mobile-nav-item,
+:root[data-theme="dark"] .mobile-nav-item.active { color: #fff; }
+:root[data-theme="dark"] .mobile-nav-item.active { background: rgb(255 255 255 / 14%); }
 
 
 /* Dashboard header controls — compact Lucide-style outline icons. */
