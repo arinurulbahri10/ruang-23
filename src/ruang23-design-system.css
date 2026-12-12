@@ -616,8 +616,9 @@ table th, table td { border-color: var(--r23-border); }
   min-width: 0;
   min-height: 88px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 28px auto;
+  grid-template-rows: max-content max-content;
   align-content: center !important;
+  justify-content: center !important;
   justify-items: center !important;
   row-gap: 7px;
   padding: 9px 2px;
@@ -663,7 +664,7 @@ table th, table td { border-color: var(--r23-border); }
   color: #fff;
   background: transparent !important;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0;
   text-align: center !important;
