@@ -12,9 +12,9 @@ const roleLabel = (role: string | null) => ({ super_admin: "Super Admin", ketua_
 
 const cards = [
   { title: "Data Keluarga", module: "Keluarga", icon: "users" as const },
-  { title: "Buku Kas", module: "Buku Kas", icon: "wallet" as const },
+  { title: "Iuran", module: "Iuran", icon: "receipt" as const },
   { title: "Pembayaran", module: "Pembayaran", icon: "credit-card" as const },
-  { title: "Laporan", module: "Laporan", icon: "chart" as const },
+  { title: "Buku Kas", module: "Buku Kas", icon: "wallet" as const },
 ];
 
 export default function DashboardPage({ displayName, avatarUrl, role, userId, notice, onOpenModule, onSignOut }: Props) {
@@ -188,7 +188,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
       <section className="dashboard-modules" aria-label="Menu utama">
         <div className="dashboard-module-grid">
-          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : card.module === "Buku Kas" ? kasPermission.can_view : laporanPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)} aria-label={card.title}><span className="dashboard-module-icon"><ModuleIcon name={card.icon} /></span><span className="dashboard-module-label">{card.title}</span></button>)}
+          {cards.filter((card) => card.module === "Keluarga" ? keluargaPermission.can_view : card.module === "Iuran" ? iuranPermission.can_view : card.module === "Pembayaran" ? pembayaranPermission.can_view : kasPermission.can_view).map((card) => <button type="button" className="dashboard-module-card" key={card.module} onClick={() => onOpenModule(card.module)} aria-label={card.title}><span className="dashboard-module-icon"><ModuleIcon name={card.icon} /></span><span className="dashboard-module-label">{card.title}</span></button>)}
         </div>
         <div className="dashboard-secondary-nav">
           {iuranPermission.can_view && <button type="button" onClick={() => onOpenModule("Iuran")}>Iuran <span>Kelola periode dan tagihan</span></button>}
@@ -204,12 +204,13 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
 
 
-function ModuleIcon({ name }: { name: "users" | "wallet" | "credit-card" | "chart" }) {
+function ModuleIcon({ name }: { name: "users" | "wallet" | "credit-card" | "chart" | "receipt" }) {
   const common = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "users") return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
   if (name === "wallet") return <svg {...common}><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V7a3 3 0 0 1 3-3h11"/><path d="M21 12h-5a2 2 0 0 0 0 4h5"/><path d="M16 14h.01"/></svg>;
   if (name === "credit-card") return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg>;
-  return <svg {...common}><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>;
+  if (name === "receipt") return <svg {...common}><path d="M5 3 7 4.5 9 3l3 1.5L15 3l2 1.5L19 3v18l-2-1.5L15 21l-3-1.5L9 21l-2-1.5L5 21z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>;
+  return <svg {...common}><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V7a3 3 0 0 1 3-3h11"/><path d="M21 12h-5a2 2 0 0 0 0 4h5"/><path d="M16 14h.01"/></svg>;
 }
 
 function HeaderIcon({ name }: { name: "bell" | "logout" | "shield-check" | "wallet" | "eye" | "eye-off" | "arrow-up" | "arrow-down" | "calendar" }) {
