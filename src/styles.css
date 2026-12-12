@@ -3280,3 +3280,38 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
     border-radius:18px 18px 0 0;
   }
 }
+
+
+/* Header color must use the selected design token exactly — no gradient or extra hues. */
+@media(max-width:760px) {
+  .app-shell-with-mobile-nav > .module-top-header {
+    background:var(--ds-accent);
+    color:var(--ds-accent-contrast);
+    box-shadow:none;
+  }
+  .app-shell-with-mobile-nav > .module-top-header::before,
+  .app-shell-with-mobile-nav > .module-top-header::after {
+    content:none;
+    display:none;
+  }
+  .module-top-mark {
+    border-color:color-mix(in srgb,var(--ds-accent-contrast) 48%,transparent);
+    color:var(--ds-accent-contrast);
+    background:color-mix(in srgb,var(--ds-accent-contrast) 12%,var(--ds-accent));
+  }
+  .module-top-identity small,
+  .module-top-identity em {
+    color:color-mix(in srgb,var(--ds-accent-contrast) 82%,transparent);
+  }
+  .module-top-identity strong { color:var(--ds-accent-contrast); }
+  .module-header-exit {
+    color:var(--ds-accent);
+    background:var(--ds-surface);
+    border-color:color-mix(in srgb,var(--ds-accent-contrast) 40%,transparent);
+  }
+}
+@media(min-width:761px) {
+  .app-shell-with-mobile-nav > .module-top-header {
+    background:var(--ds-accent);
+  }
+}
