@@ -212,3 +212,57 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* RUANG 23 shared shell v2: one brand header and navy mobile navigation. */
+.app-global-header {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100vw;
+  min-height: calc(92px + env(safe-area-inset-top, 0px));
+  margin: calc(-1 * env(safe-area-inset-top, 0px)) 0 16px calc(50% - 50vw);
+  padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+  border: 0;
+  border-radius: 0 0 30px 30px;
+  color: #fff;
+  background: #172554;
+  box-shadow: none;
+}
+.app-global-brand { display:flex; align-items:center; min-width:0; gap:10px; }
+.app-global-mark {
+  display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px;
+  border:1px solid rgb(255 255 255 / 48%); border-radius:14px;
+  color:#fff; background:rgb(255 255 255 / 9%); font-size:21px; font-weight:800; letter-spacing:-1px;
+}
+.app-global-identity { display:grid; min-width:0; gap:1px; padding-left:10px; border-left:1px solid rgb(255 255 255 / 42%); }
+.app-global-identity small { color:rgb(255 255 255 / 82%); font-size:9px; line-height:1.2; font-weight:700; letter-spacing:.12em; }
+.app-global-identity strong { color:#fff; font-size:20px; line-height:1.12; letter-spacing:-.035em; }
+.app-global-identity em { color:rgb(255 255 255 / 86%); font-size:10px; line-height:1.2; font-style:normal; }
+.app-global-actions { display:flex; align-items:center; flex:0 0 auto; gap:7px; }
+.app-global-exit {
+  display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; min-height:44px;
+  padding:0; border:1px solid rgb(255 255 255 / 48%); border-radius:13px;
+  color:#fff; background:rgb(255 255 255 / 9%); cursor:pointer;
+}
+.app-global-header .dashboard-header-icon {
+  border-color:rgb(255 255 255 / 38%); color:#fff; background:rgb(255 255 255 / 10%);
+}
+.app-global-header .dashboard-role-indicator { display:none; }
+.mobile-bottom-nav {
+  background:#172554 !important;
+  border-color:#172554 !important;
+  box-shadow:0 -5px 22px rgb(15 23 42 / 14%) !important;
+}
+.mobile-nav-item { color:rgb(255 255 255 / 78%) !important; }
+.mobile-nav-item.active { color:#fff !important; background:rgb(255 255 255 / 17%) !important; }
+.mobile-nav-item.active svg { color:#fff !important; }
+@media (max-width:760px) {
+  .app-global-header { min-height:calc(92px + env(safe-area-inset-top,0px)); }
+  .app-global-identity strong { font-size:19px; }
+  .app-global-exit { flex-basis:42px; width:42px; height:42px; min-height:42px; }
+  .app-global-header .dashboard-header-icon { flex-basis:36px; width:36px; height:36px; border-radius:11px; }
+}
