@@ -1207,3 +1207,27 @@ input:focus, select:focus, textarea:focus {
     min-height: 40px;
   }
 }
+
+
+/* Dashboard shares the same typography and control baseline as module pages. */
+.dashboard-page {
+  color: var(--ds-text, #0f172a);
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: var(--r23-font-md, 14px);
+  line-height: 1.5;
+}
+.dashboard-page :is(h1, h2, h3, h4) {
+  font-family: inherit;
+  letter-spacing: -.025em;
+}
+.dashboard-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  min-height: var(--r23-control-height, 42px);
+  border-radius: var(--r23-radius-control, 11px);
+  color: var(--ds-text-strong, #0f172a);
+  font: inherit;
+}
+.dashboard-page :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ds-accent, #2563eb);
+  outline-offset: 2px;
+  box-shadow: var(--r23-focus, 0 0 0 3px rgb(37 99 235 / 18%));
+}
