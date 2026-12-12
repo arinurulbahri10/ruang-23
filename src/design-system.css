@@ -1202,11 +1202,23 @@ input:focus, select:focus, textarea:focus {
 }
 
 
-/* SHARED MOBILE HEADER/SHEET — edge-to-edge dashboard canvas with reference curve. */
+/* SHARED MOBILE SHELL — edge-to-edge navy header and continuous dashboard canvas. */
 @media (max-width:760px) {
+  html,
+  body,
+  #root,
+  .dashboard-page,
+  .app-shell-with-mobile-nav {
+    min-height:100%;
+    background:#f5f8fc !important;
+  }
   .app-global-header {
     position:relative;
     z-index:5;
+    box-sizing:border-box;
+    width:100vw !important;
+    max-width:none !important;
+    margin-left:calc(50% - 50vw) !important;
     margin-bottom:0 !important;
     border-radius:0 !important;
     background:#172554 !important;
@@ -1216,7 +1228,6 @@ input:focus, select:focus, textarea:focus {
     position:relative;
     z-index:6;
     margin-top:0 !important;
-    padding-top:60px !important;
     border-radius:40px 40px 0 0 !important;
     background:#f5f8fc !important;
   }
@@ -1226,6 +1237,7 @@ input:focus, select:focus, textarea:focus {
     margin-left:calc(50% - 50vw) !important;
     margin-right:calc(50% - 50vw) !important;
     box-sizing:border-box;
+    padding-top:60px !important;
     padding-left:max(14px, env(safe-area-inset-left, 0px)) !important;
     padding-right:max(14px, env(safe-area-inset-right, 0px)) !important;
   }
