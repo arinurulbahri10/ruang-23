@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
 type Props = { displayName: string; avatarUrl?: string | null; role: string | null; userId: string; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
+type ConnectionStatus = "checking" | "connected" | "disconnected";
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
@@ -31,6 +32,22 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
   const [error, setError] = useState("");
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("checking");
+
+  useEffect(() => {
+    let alive = true;
+    const checkConnection = async () => {
+      if (!navigator.onLine || !supabase) { if (alive) setConnectionStatus("disconnected"); return; }
+      try { const { error: connectionError } = await supabase.auth.getUser(); if (alive) setConnectionStatus(connectionError ? "disconnected" : "connected"); }
+      catch { if (alive) setConnectionStatus("disconnected"); }
+    };
+    const handleOnline = () => { setConnectionStatus("checking"); void checkConnection(); };
+    const handleOffline = () => setConnectionStatus("disconnected");
+    void checkConnection();
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => { alive = false; window.removeEventListener("online", handleOnline); window.removeEventListener("offline", handleOffline); };
+  }, []);
 
   const load = useCallback(async () => {
     if (!supabase) {
@@ -105,8 +122,17 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   return (
     <main className="dashboard-page">
       <header className="dashboard-topbar">
-        <div className="brand"><div className="brand-mark">23</div><div><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div></div>
-        <button className="signout-button" type="button" onClick={onSignOut}>Keluar</button>
+        <div className="brand">
+          <div className="brand-mark">23</div>
+          <div className="brand-copy"><p className="eyebrow">RT 02 · RW 03</p><h1>RUANG 23</h1><p className="subtitle">Administrasi &amp; Keuangan RT</p></div>
+        </div>
+        <div className="dashboard-header-actions" aria-label="Aksi header">
+          <span className={`header-icon-button connection-indicator ${connectionStatus}`} role="status" aria-label={connectionStatus === "connected" ? "Terhubung ke server" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung ke server"} title={connectionStatus === "connected" ? "Terhubung" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung"}>
+            <HeaderIcon name="refresh" /><span className="connection-dot" aria-hidden="true" />
+          </span>
+          <button className="header-icon-button" type="button" onClick={() => onOpenModule("Notifikasi")} aria-label="Notifikasi" title="Notifikasi"><HeaderIcon name="bell" /></button>
+          <button className="header-icon-button" type="button" onClick={onSignOut} aria-label="Keluar" title="Keluar"><HeaderIcon name="logout" /></button>
+        </div>
       </header>
 
       <section className="dashboard-welcome">
@@ -152,4 +178,12 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
     </main>
   );
+}
+
+
+function HeaderIcon({ name }: { name: "refresh" | "bell" | "logout" }) {
+  const common = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (name === "refresh") return <svg {...common}><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.64 9A7 7 0 0 1 17.5 6.5L20 12M4 12l2.5 5.5A7 7 0 0 0 18.36 15"/></svg>;
+  if (name === "bell") return <svg {...common}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>;
+  return <svg {...common}><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>;
 }
