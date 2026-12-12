@@ -277,41 +277,12 @@ textarea {
 }
 
 
-/* Shared reference layout: navy brand bar with a white sheet overlapping its lower edge. */
+/* Shared white page canvas. Header shape is defined once in the final baseline block. */
 :root:not([data-theme="dark"]) html,
-:root:not([data-theme="dark"]) body {
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) .app-shell-with-mobile-nav,
+:root:not([data-theme="dark"]) .dashboard-page {
   background: #ffffff !important;
-}
-
-@media (max-width: 760px) {
-  .app-global-header {
-    z-index: 0;
-    margin-bottom: 0 !important;
-    border-radius: 0 !important;
-  }
-
-  .app-content-surface {
-    position: relative;
-    z-index: 1;
-    box-sizing: border-box;
-    width: 100vw;
-    margin: -22px 0 0 calc(50% - 50vw);
-    padding: 27px max(12px, env(safe-area-inset-right, 0px)) 24px max(12px, env(safe-area-inset-left, 0px));
-    border-radius: 30px 30px 0 0;
-    background: #ffffff;
-  }
-
-  .app-shell-with-mobile-nav {
-    background: #ffffff;
-  }
-
-  .dashboard-page {
-    background: #ffffff;
-  }
-
-  .dashboard-content-surface {
-    margin-top: -22px;
-  }
 }
 
 
@@ -393,7 +364,6 @@ button { -webkit-tap-highlight-color:transparent; }
   background:#f5f8fc;
 }
 @media (max-width:760px) {
-  .app-global-header { z-index:5; margin-bottom:0 !important; border-radius:0 0 25px 25px !important; }
   .app-content-surface {
     width:100%;
     margin:0 !important;
@@ -401,7 +371,6 @@ button { -webkit-tap-highlight-color:transparent; }
     border-radius:0 !important;
     background:#f5f8fc !important;
   }
-  .dashboard-content-surface { margin-top:0 !important; }
 }
 .mobile-bottom-nav {
   background:rgba(255,255,255,.96) !important;
@@ -1233,22 +1202,17 @@ input:focus, select:focus, textarea:focus {
 }
 
 
-/* BASELINE HEADER RUANG 23 — approved reference shape.
-   Keep the existing header height, brand layout, icon sizes and solid navy.
-   The curve belongs to the navy header itself; content starts beneath it. */
-@media (max-width: 760px) {
+/* SINGLE MOBILE HEADER BASELINE — approved navy curve, unchanged header geometry. */
+@media (max-width:760px) {
   .app-global-header {
-    border-radius: 0 0 30px 30px !important;
-    margin-bottom: 0 !important;
-    background: #172554 !important;
+    z-index:5;
+    margin-bottom:0 !important;
+    border-radius:0 0 30px 30px !important;
+    background:#172554 !important;
   }
-
-  .app-content-surface {
-    margin-top: 0 !important;
-    border-radius: 0 !important;
-  }
-
+  .app-content-surface,
   .app-content-surface.dashboard-content-surface {
-    margin-top: 0 !important;
+    margin-top:0 !important;
+    border-radius:0 !important;
   }
 }
