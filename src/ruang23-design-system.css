@@ -611,16 +611,11 @@ table th, table td { border-color: var(--r23-border); }
   gap: 8px;
 }
 .dashboard-modules .dashboard-module-card {
-  display: grid !important;
+  position: relative;
+  display: block !important;
   width: 100%;
   min-width: 0;
   min-height: 88px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: max-content max-content;
-  align-content: center !important;
-  justify-content: center !important;
-  justify-items: center !important;
-  row-gap: 7px;
   padding: 9px 2px;
   border: 1px solid rgb(255 255 255 / 16%);
   border-radius: 16px;
@@ -629,35 +624,47 @@ table th, table td { border-color: var(--r23-border); }
   text-align: center !important;
   box-shadow: 0 7px 18px rgb(15 31 77 / 12%);
 }
-.dashboard-modules .dashboard-module-card > .dashboard-module-icon {
+.dashboard-modules .dashboard-module-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 8px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.dashboard-modules .dashboard-module-card > .dashboard-module-content > .dashboard-module-icon {
   display: flex !important;
-  width: 100%;
+  width: 28px;
   height: 28px;
-  min-width: 0;
-  align-self: center !important;
+  flex: 0 0 28px;
   align-items: center !important;
   justify-content: center !important;
-  align-self: center !important;
-  margin: 0 auto;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   color: #fff;
   background: transparent !important;
-  padding: 0;
 }
 .dashboard-modules .dashboard-module-icon svg {
   display: block;
   width: 26px;
   height: 26px;
   flex: 0 0 26px;
-  margin: 0 auto;
+  margin: 0;
 }
-.dashboard-modules .dashboard-module-card > .dashboard-module-label {
+.dashboard-modules .dashboard-module-card > .dashboard-module-content > .dashboard-module-label {
   display: block;
-  width: 100%;
+  width: auto;
   min-width: 0;
-  align-self: center !important;
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -680,15 +687,15 @@ table th, table td { border-color: var(--r23-border); }
 }
 .dashboard-modules .dashboard-secondary-nav { margin-top: 14px; }
 @media (min-width: 761px) {
-  .dashboard-modules .dashboard-module-card { min-height: 104px; gap: 8px; }
+  .dashboard-modules .dashboard-module-card { min-height: 104px; }
   .dashboard-modules .dashboard-module-icon svg { width: 26px; height: 26px; flex-basis: 26px; }
-  .dashboard-modules .dashboard-module-card > .dashboard-module-label { font-size: 12px; }
+  .dashboard-modules .dashboard-module-card > .dashboard-module-content > .dashboard-module-label { font-size: 12px; }
 }
 @media (max-width: 380px) {
   .dashboard-module-grid { gap: 6px; }
-  .dashboard-modules .dashboard-module-card { min-height: 84px; row-gap: 6px; padding: 8px 1px; border-radius: 14px; }
+  .dashboard-modules .dashboard-module-card { min-height: 84px; padding: 8px 1px; border-radius: 14px; }
   .dashboard-modules .dashboard-module-icon svg { width: 26px; height: 26px; flex-basis: 26px; }
-  .dashboard-modules .dashboard-module-card > .dashboard-module-label { font-size: 11px; }
+  .dashboard-modules .dashboard-module-card > .dashboard-module-content > .dashboard-module-label { font-size: 11px; }
 
 }
 @media (max-width: 760px) {
