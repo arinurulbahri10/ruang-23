@@ -1202,8 +1202,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 
-/* SHARED MOBILE HEADER/SHEET — white content panel overlaps navy header
-   with the wide upper corner curve from the approved Keluarga reference. */
+/* SHARED MOBILE HEADER/SHEET — reference curve starts at the navy header's bottom edge. */
 @media (max-width:760px) {
   .app-global-header {
     position:relative;
@@ -1216,7 +1215,7 @@ input:focus, select:focus, textarea:focus {
   .app-content-surface.dashboard-content-surface {
     position:relative;
     z-index:6;
-    margin-top:-38px !important;
+    margin-top:0 !important;
     padding-top:60px !important;
     border-radius:40px 40px 0 0 !important;
     background:#f5f8fc !important;
