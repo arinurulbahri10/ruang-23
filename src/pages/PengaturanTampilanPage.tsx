@@ -116,13 +116,13 @@ export default function PengaturanTampilanPage({ userId, onBack }: Props) {
       </section>
 
       <section className="settings-card">
-        <div className="settings-card-title"><span className="settings-icon"><AppIcon name="paintbrush" /></span><div><h3>Warna aksen</h3><p>Gunakan gradasi warna terpilih dari terang hingga gelap.</p></div></div>
+        <div className="settings-card-title"><span className="settings-icon"><AppIcon name="paintbrush" /></span><div><h3>Warna aksen</h3><p>Pilih warna aksen solid untuk seluruh aplikasi.</p></div></div>
         <div className="settings-accent-list">
           {([
             ["blue", "Royal Blue", "#2563EB"],
             ["navy", "Midnight Navy", "#172554"],
             ["sky", "Sky Blue", "#0EA5E9"],
-          ] as const).map(([value, label, color]) => <button key={value} type="button" className={preferences.accent === value ? "selected" : ""} onClick={() => update("accent", value)}><i style={{ background: "linear-gradient(135deg, color-mix(in srgb, " + color + " 58%, white), " + color + ", color-mix(in srgb, " + color + " 58%, #0b1220))" }} /><span>{label}</span>{preferences.accent === value && <b>✓</b>}</button>)}
+          ] as const).map(([value, label, color]) => <button key={value} type="button" className={preferences.accent === value ? "selected" : ""} onClick={() => update("accent", value)}><i style={{ background: color }} /><span>{label}</span>{preferences.accent === value && <b>✓</b>}</button>)}
         </div>
       </section>
 
