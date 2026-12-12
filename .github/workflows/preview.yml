@@ -6,6 +6,7 @@ on:
     branches:
       - uiux/mobile-polish
       - feature/design-system-v1
+      - redesign/ruang23-total-ui
     paths:
       - "src/**"
       - "public/**"
