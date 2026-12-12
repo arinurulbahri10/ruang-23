@@ -353,3 +353,168 @@ table th, table td { border-color: var(--r23-border); }
   .header-icon-button { width: 34px; height: 34px; flex-basis: 34px; border-radius: 10px; }
   .header-icon-button svg { width: 18px; height: 18px; }
 }
+
+
+/* Dashboard total balance card — supplied reference layout */
+.dashboard-finance {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.dashboard-balance {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 248px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 18px;
+  overflow: hidden;
+  padding: 25px 28px;
+  border: 0;
+  border-radius: 24px;
+  color: #fff;
+  background: var(--r23-gradient);
+  box-shadow: none;
+}
+.dashboard-balance-heading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dashboard-balance-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+.dashboard-balance-title > svg {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  stroke-width: 1.7;
+}
+.dashboard-balance-title > div {
+  display: grid;
+  gap: 3px;
+}
+.dashboard-balance-title h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+.dashboard-balance-title span {
+  color: rgb(255 255 255 / 82%);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.dashboard-balance .balance-toggle {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(255 255 255 / 9%);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.dashboard-balance .balance-toggle svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+.dashboard-balance > strong {
+  position: relative;
+  z-index: 1;
+  max-width: 70%;
+  margin: 2px 0 0;
+  color: #fff;
+  font-size: clamp(34px, 5vw, 48px);
+  font-weight: 780;
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.dashboard-balance > small {
+  position: relative;
+  z-index: 1;
+  max-width: 68%;
+  color: rgb(255 255 255 / 88%);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dashboard-balance::after {
+  position: absolute;
+  z-index: 0;
+  top: 28%;
+  right: 34%;
+  bottom: 12%;
+  width: 1px;
+  background: rgb(255 255 255 / 58%);
+  content: "";
+}
+.dashboard-balance-art {
+  position: absolute;
+  z-index: 0;
+  right: -12px;
+  bottom: -45px;
+  display: grid;
+  width: 39%;
+  height: 88%;
+  place-items: center;
+  color: rgb(255 255 255 / 13%);
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.dashboard-balance-art svg {
+  width: min(100%, 310px);
+  height: auto;
+  aspect-ratio: 1;
+  stroke-width: .85;
+}
+.dashboard-month {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto;
+}
+@media (max-width: 760px) {
+  .dashboard-finance { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .dashboard-balance {
+    min-height: 225px;
+    padding: 20px 18px;
+    border-radius: 21px;
+  }
+  .dashboard-balance-title { gap: 10px; }
+  .dashboard-balance-title > svg { width: 36px; height: 36px; flex-basis: 36px; }
+  .dashboard-balance-title h2 { font-size: 18px; }
+  .dashboard-balance-title span { font-size: 12px; }
+  .dashboard-balance .balance-toggle { min-height: 36px; gap: 6px; padding: 0 10px; font-size: 11px; }
+  .dashboard-balance .balance-toggle svg { width: 18px; height: 18px; }
+  .dashboard-balance > strong { max-width: 76%; font-size: clamp(30px, 8vw, 40px); }
+  .dashboard-balance > small { max-width: 76%; font-size: 12px; }
+  .dashboard-balance::after { right: 34%; top: 31%; bottom: 13%; }
+  .dashboard-balance-art { right: -20px; bottom: -27px; width: 43%; height: 75%; }
+  .dashboard-month { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  .dashboard-balance { padding: 18px 14px; }
+  .dashboard-balance-heading { gap: 8px; }
+  .dashboard-balance-title { gap: 8px; }
+  .dashboard-balance-title > svg { width: 31px; height: 31px; flex-basis: 31px; }
+  .dashboard-balance-title h2 { font-size: 16px; }
+  .dashboard-balance .balance-toggle { padding: 0 8px; font-size: 10px; }
+  .dashboard-balance-art { width: 40%; }
+}
