@@ -1028,3 +1028,19 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
   .dashboard-trend-tabs button { gap: 3px; font-size: 10px; }
   .dashboard-trend-tabs button svg { width: 13px; height: 13px; flex-basis: 13px; }
 }
+
+
+/* Keep the yearly period dropdown aligned with the month and date-range fields. */
+.dashboard-trend-date-field select {
+  height: 43px;
+  min-height: 43px;
+  line-height: normal;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+@media (max-width: 420px) {
+  .dashboard-trend-date-field select {
+    height: 43px;
+    min-height: 43px;
+  }
+}
