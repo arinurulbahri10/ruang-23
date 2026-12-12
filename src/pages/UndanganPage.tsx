@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import AppIcon from "../components/AppIcon";
 
 type Setting={nama_portal:string|null;tagline:string|null;rt:string|null;rw:string|null;kelurahan:string|null;kecamatan:string|null;kabupaten:string|null;provinsi:string|null;alamat_surat:string|null};
 type Officer={jabatan:string;nama_pengurus:string;is_active:boolean};
@@ -46,7 +47,7 @@ function makePdf(lines:string[]){
 }
 function wrap(text:string,max=82){const words=text.split(/\s+/);const out:string[]=[];let line="";for(const raw of words){let word=raw;while(word.length>max){if(line){out.push(line);line="";}out.push(word.slice(0,max));word=word.slice(max);}if(!word)continue;if((line+" "+word).trim().length>max&&line){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;}
 
-export default function UndanganPage({userId,role,onBack,onSignOut}:{userId:string;role:string|null;onBack:()=>void;onSignOut:()=>void}){
+export default function UndanganPage({userId,role,onBack}:{userId:string;role:string|null;onBack:()=>void}){
  const {can_view:canViewInvitation,can_add:canAddInvitation,permissionLoading:invitationPermissionLoading}=useModulePermission("undangan",userId,role==="super_admin");
  const {can_view:canViewArchive,can_add:canAddArchive,permissionLoading:archivePermissionLoading}=useModulePermission("arsip",userId,role==="super_admin");
  const {can_view:canViewSettings,permissionLoading:settingsPermissionLoading}=useModulePermission("pengaturan",userId,role==="super_admin");
@@ -67,7 +68,7 @@ export default function UndanganPage({userId,role,onBack,onSignOut}:{userId:stri
  }
  function download(){const blob=makePdf(lines),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Pratinjau-Undangan-"+date+".pdf";document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
  return <section className="page-section invitation-page">
-  <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">ADMINISTRASI RT</p><h2>Generator Undangan</h2><p className="muted">Buat surat undangan kegiatan warga dan simpan PDF langsung ke Arsip RUANG 23.</p></div>
+  <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}><AppIcon name="arrow-left" size={16} /> Beranda</button></div><div className="page-title-row"><span className="page-title-icon" aria-hidden="true"><AppIcon name="mail" size={23} /></span><div><p className="eyebrow">ADMINISTRASI RT</p><h2>Generator Undangan</h2><p className="muted">Buat undangan kegiatan warga dan simpan PDF ke Arsip.</p></div></div></div>
   {error&&<p className="alert error" role="alert">{error}</p>}{notice&&<p className="alert success" role="status">{notice}</p>}
   {invitationPermissionLoading||archivePermissionLoading||settingsPermissionLoading?<p className="small-note">Memeriksa izin pembuatan undangan dan penyimpanan arsip…</p>:!allowed?<p className="archive-readonly">Akses pembuatan undangan belum diizinkan. Pastikan peran dan izin modul Undangan serta Arsip sudah diberikan oleh Super Admin.</p>:<div className="invitation-layout">
    <form className="family-form invitation-form" onSubmit={save}><div className="section-heading"><h3>Detail undangan</h3></div>
@@ -76,7 +77,7 @@ export default function UndanganPage({userId,role,onBack,onSignOut}:{userId:stri
     <label>Tempat kegiatan<input value={place} onChange={e=>setPlace(e.target.value)} placeholder="Contoh: Balai warga / rumah Ketua RT" required/></label>
     <label>Ditujukan kepada<input value={recipient} onChange={e=>setRecipient(e.target.value)} required/></label>
     <label>Isi / keterangan<textarea rows={5} value={body} onChange={e=>setBody(e.target.value)}/></label>
-    <div className="form-actions"><button className="secondary-button" type="button" onClick={download} disabled={!date}>Unduh pratinjau PDF</button><button className="primary-button" type="submit" disabled={saving||loading}>{saving?"Menyimpan…":"Buat & Simpan ke Arsip"}</button></div>
+    <div className="form-actions"><button className="secondary-button" type="button" onClick={download} disabled={!date}><AppIcon name="file-down" size={17} /> Unduh pratinjau PDF</button><button className="primary-button" type="submit" disabled={saving||loading}>{saving?"Menyimpan…":"Buat & Simpan ke Arsip"}</button></div>
     <p className="small-note">PDF dibuat dari data formulir. Tidak ada tabel atau kebijakan database yang diubah.</p>
    </form>
    <article className="invitation-preview"><div className="invitation-paper"><header><strong>RUKUN TETANGGA {rt} · RUKUN WARGA {rw}</strong><h3>{portal}</h3><small>{setting?.alamat_surat??location}</small></header><hr/><h4>SURAT UNDANGAN</h4><p>{recipient}</p><p>Dengan hormat,</p><p>Sehubungan dengan akan diselenggarakannya kegiatan:</p><dl><div><dt>Acara</dt><dd>{title||"—"}</dd></div><div><dt>Hari/Tanggal</dt><dd>{date?dateLabel(date):"—"}</dd></div><div><dt>Waktu</dt><dd>{time} WIB</dd></div><div><dt>Tempat</dt><dd>{place||"—"}</dd></div></dl><p className="invitation-body">{body}</p><p>Demikian undangan ini kami sampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.</p><div className="invitation-sign"><span>Hormat kami,</span><strong>Ketua RT {rt} / RW {rw}</strong><b>{chair?.nama_pengurus??"Pengurus RT"}</b></div></div></article>

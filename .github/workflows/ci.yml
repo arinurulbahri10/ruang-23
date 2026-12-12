@@ -2,9 +2,9 @@ name: Validate RUANG 23
 
 on:
   push:
-    branches: ["main", "chore/**", "feature/**", "fix/**"]
+    branches: ["main", "chore/**", "feature/**", "fix/**", "uiux/**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "fix/security-module-rls"]
 
 jobs:
   build:

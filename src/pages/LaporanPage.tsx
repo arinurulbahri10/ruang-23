@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { downloadXlsx } from "../lib/xlsx";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import AppIcon from "../components/AppIcon";
 
 type Direction = "income" | "expense";
 type Transaction = { id:string; tanggal_transaksi:string; arah:Direction; nominal:number; deskripsi:string; kategori:string|null; nama_pencatat:string|null };
@@ -12,7 +13,7 @@ const todayMonth=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.get
 const dateLabel=(s:string)=>new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(new Date(s+"T00:00:00"));
 const monthName=(v:string)=>{const [y,m]=v.split("-").map(Number);return new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(new Date(y,m-1,1));};
 
-export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:string;role:string|null;onBack:()=>void;onSignOut:()=>void}) {
+export default function LaporanPage({userId,role,onBack}:{userId:string;role:string|null;onBack:()=>void}) {
  const { can_view: canView, can_export: canExport, permissionLoading } = useModulePermission("laporan", userId, role === "super_admin");
  const [month,setMonth]=useState(todayMonth()),[rows,setRows]=useState<Transaction[]>([]),[setting,setSetting]=useState<Setting|null>(null),[officers,setOfficers]=useState<Officer[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const load=useCallback(async()=>{
@@ -66,10 +67,10 @@ export default function LaporanPage({userId,role,onBack,onSignOut}:{userId:strin
  const rt=setting?.rt??"02",rw=setting?.rw??"03",location=[setting?.kelurahan,setting?.kecamatan,setting?.kabupaten,setting?.provinsi].filter(Boolean).join(" · ")||"Kelurahan Pabuaran · Cibinong · Bogor";
  const chair=officers.find(x=>/ketua/i.test(x.jabatan)),treasurer=officers.find(x=>/bendahara/i.test(x.jabatan));
  if(permissionLoading) return <section className="page-section report-page"><p className="empty-state">Memeriksa izin akses laporan…</p></section>;
- if(!canView) return <section className="page-section report-page"><p className="alert error" role="alert">Anda belum memiliki izin melihat modul Laporan.</p><button className="back-button" type="button" onClick={onBack}>← Beranda</button></section>;
+ if(!canView) return <section className="page-section report-page"><p className="alert error" role="alert">Anda belum memiliki izin melihat modul Laporan.</p><button className="back-button" type="button" onClick={onBack}><AppIcon name="arrow-left" size={16} /> Beranda</button></section>;
  return <section className="page-section report-page">
-  <div className="page-heading report-toolbar no-print"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">DOKUMEN KEUANGAN</p><h2>Laporan Keuangan</h2><p className="muted">Rekap pemasukan dan pengeluaran berdasarkan transaksi Buku Kas.</p></div>
-  <div className="report-controls no-print"><label>Periode laporan<input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><div><button className="secondary-button" type="button" onClick={()=>void load()} disabled={loading}>↻ Perbarui</button><button className="secondary-button" type="button" onClick={exportExcel} disabled={loading||permissionLoading||!canView||!canExport}>Ekspor Excel (.xlsx)</button><button className="primary-button" type="button" onClick={()=>window.print()} disabled={loading||permissionLoading||!canView||!canExport}>Cetak / Simpan PDF</button></div></div>
+  <div className="page-heading report-toolbar no-print"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div><div className="page-title-row"><span className="page-title-icon" aria-hidden="true"><AppIcon name="chart-no-axes-column" size={23} /></span><div><p className="eyebrow">DOKUMEN KEUANGAN</p><h2>Laporan Keuangan</h2><p className="muted">Rekap pemasukan dan pengeluaran berdasarkan transaksi Buku Kas.</p></div></div></div>
+  <div className="report-controls no-print"><label>Periode laporan<input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><div><button className="secondary-button" type="button" onClick={()=>void load()} disabled={loading}><AppIcon name="refresh-cw" size={16} /> Perbarui</button><button className="secondary-button" type="button" onClick={exportExcel} disabled={loading||permissionLoading||!canView||!canExport}><AppIcon name="file-spreadsheet" size={17} /> Ekspor Excel (.xlsx)</button><button className="primary-button" type="button" onClick={()=>window.print()} disabled={loading||permissionLoading||!canView||!canExport}><AppIcon name="file-down" size={17} /> Cetak / Simpan PDF</button></div></div>
   {!permissionLoading&&!canView&&<p className="alert error no-print" role="alert">Anda belum memiliki izin melihat modul Laporan.</p>}{!permissionLoading&&canView&&!canExport&&<p className="small-note no-print">Ekspor dan cetak PDF hanya tersedia jika izin Ekspor diaktifkan oleh Super Admin.</p>}{error&&<p className="alert error no-print" role="alert">{error}</p>}
   <article className="report-paper">
    <header className="report-letterhead"><div className="report-logo">23</div><div><p className="report-kicker">RUKUN TETANGGA {rt} · RUKUN WARGA {rw}</p><h1>{setting?.nama_portal||"RUANG 23"}</h1><p>{setting?.tagline||"Administrasi & Keuangan RT"}</p><small>{setting?.alamat_surat||location}</small></div></header>

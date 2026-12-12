@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
+import AppIcon from "./components/AppIcon";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import KeluargaPage from "./pages/KeluargaPage";
 import IuranPage from "./pages/IuranPage";
@@ -228,7 +229,8 @@ export default function App() {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
     if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
     return <main className="app-shell app-shell-with-mobile-nav">
-      {activeModule === "Keluarga" ? <KeluargaPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pembayaran" ? <PembayaranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Buku Kas" ? <BukuKasPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Laporan" ? <LaporanPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Arsip" ? <ArsipPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Undangan" ? <UndanganPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pengaturan" ? <PengaturanPage role={profile.role} userId={session.user.id} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} onOpenAppearance={() => setActiveModule("Pengaturan Tampilan")} /> : activeModule === "Pengaturan Tampilan" ? <PengaturanTampilanPage userId={session.user.id} onBack={() => setActiveModule("Pengaturan")} onSignOut={handleSignOut} /> : <MoreMenu onOpenModule={setActiveModule} />}
+      <ModuleTopHeader onSignOut={handleSignOut} />
+      {activeModule === "Keluarga" ? <KeluargaPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Iuran" ? <IuranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Pembayaran" ? <PembayaranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Buku Kas" ? <BukuKasPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Laporan" ? <LaporanPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Arsip" ? <ArsipPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Undangan" ? <UndanganPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} /> : activeModule === "Pengaturan" ? <PengaturanPage role={profile.role} userId={session.user.id} onBack={() => setActiveModule("Beranda")} onOpenAppearance={() => setActiveModule("Pengaturan Tampilan")} /> : activeModule === "Pengaturan Tampilan" ? <PengaturanTampilanPage userId={session.user.id} onBack={() => setActiveModule("Pengaturan")} /> : <MoreMenu onOpenModule={setActiveModule} />}
       <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
     </main>;
   }
@@ -243,6 +245,22 @@ export default function App() {
     }} />
     <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
   </div>;
+}
+
+function ModuleTopHeader({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <header className="module-top-header">
+      <div className="module-top-brand">
+        <span className="module-top-mark">23</span>
+        <span className="module-top-identity">
+          <small>RT 02 · RW 03</small>
+          <strong>RUANG 23</strong>
+          <em>Administrasi &amp; Keuangan RT</em>
+        </span>
+      </div>
+      <button className="module-header-exit" type="button" onClick={onSignOut} aria-label="Keluar dari RUANG 23" title="Keluar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+    </header>
+  );
 }
 
 function Brand() {
@@ -260,7 +278,7 @@ function Footer() {
 
 
 const mobileNavItems = [
-  { id: "Beranda", label: "Beranda", icon: "home" },
+  { id: "Beranda", label: "Beranda", icon: "house" },
   { id: "Keluarga", label: "Keluarga", icon: "users" },
   { id: "Iuran", label: "Iuran", icon: "receipt" },
   { id: "Pembayaran", label: "Bayar", icon: "wallet" },
@@ -278,28 +296,23 @@ function MobileBottomNav({ activeModule, onNavigate }: { activeModule: string; o
 }
 
 function NavIcon({ name }: { name: string }) {
-  const common = { width: 25, height: 25, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
-  if (name === "home") return <svg {...common}><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>;
-  if (name === "users") return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
-  if (name === "receipt") return <svg {...common}><path d="M4 3h13l3 3v15l-3-1.5L14 21l-3-1.5L8 21l-4-1.5z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>;
-  if (name === "wallet") return <svg {...common}><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H5a2 2 0 0 1-2-2V6.5A2.5 2.5 0 0 1 5.5 4"/><path d="M3 8h17v4h-5a2 2 0 0 0 0 4h5"/><path d="M15 14h.01"/></svg>;
-  return <svg {...common}><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>;
+  return <AppIcon name={name} size={24} strokeWidth={1.9} />;
 }
 
 function MoreMenu({ onOpenModule }: { onOpenModule: (module: string) => void }) {
   const items = [
-    { title: "Buku Kas", description: "Catatan pemasukan dan pengeluaran" },
-    { title: "Laporan", description: "Rekap dan ekspor laporan keuangan" },
-    { title: "Arsip", description: "Dokumen penting RT" },
-    { title: "Undangan", description: "Buat surat dan undangan" },
-    { title: "Pengaturan", description: "Pengguna, identitas, dan tampilan" },
+    { title: "Buku Kas", description: "Catatan pemasukan dan pengeluaran", icon: "wallet" },
+    { title: "Laporan", description: "Rekap dan ekspor laporan keuangan", icon: "chart-no-axes-column" },
+    { title: "Arsip", description: "Dokumen penting RT", icon: "archive" },
+    { title: "Undangan", description: "Buat surat dan undangan", icon: "mail" },
+    { title: "Pengaturan", description: "Pengguna, identitas, dan tampilan", icon: "settings" },
   ];
   return <section className="more-menu-page">
     <p className="eyebrow">MENU LAINNYA</p>
     <h2>Fitur RUANG 23</h2>
     <p className="muted">Pilih modul yang ingin dibuka.</p>
     <div className="more-menu-list">{items.map((item) => <button type="button" key={item.title} onClick={() => onOpenModule(item.title)}>
-      <span><strong>{item.title}</strong><small>{item.description}</small></span><b aria-hidden="true">›</b>
+      <span className="more-menu-icon"><AppIcon name={item.icon} size={21} /></span><span className="more-menu-copy"><strong>{item.title}</strong><small>{item.description}</small></span><AppIcon name="move-right" size={17} className="more-menu-arrow" />
     </button>)}</div>
   </section>;
 }

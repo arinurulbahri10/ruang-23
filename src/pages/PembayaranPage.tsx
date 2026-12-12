@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import AppIcon from "../components/AppIcon";
 
 type BillSummary = { tagihan_iuran_id: string; periode_iuran_id: string; keluarga_id: string; nominal_awal: number; total_dibayar: number; sisa_tagihan: number; jatuh_tempo: string; status_tagihan: string };
 type Family = { id: string; kepala_keluarga: string; blok: string; nomor_rumah: number };
@@ -13,7 +14,7 @@ const today = () => { const d = new Date(); return [d.getFullYear(), String(d.ge
 const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
 
 
-export default function PembayaranPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
+export default function PembayaranPage({ userId, role, onBack }: { userId: string; role: string | null; onBack: () => void }) {
   const { can_view: canView, can_add: canAdd, permissionLoading } = useModulePermission("pembayaran", userId, role === "super_admin");
   const [bills, setBills] = useState<BillSummary[]>([]);
   const [families, setFamilies] = useState<Family[]>([]);
@@ -142,13 +143,13 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
     }
   }
 
-  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Pembayaran</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Pembayaran."}</p></section>;
+  if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}><AppIcon name="arrow-left" size={16} /> Beranda</button><h2>Pembayaran</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Pembayaran."}</p></section>;
 
   return (
     <section className="page-section">
       <div className="page-heading">
-        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
-        <p className="eyebrow">TRANSAKSI KEUANGAN</p><h2>Pembayaran</h2>
+        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button></div>
+        <div className="page-title-row"><span className="page-title-icon" aria-hidden="true"><AppIcon name="credit-card" size={23} /></span><div><p className="eyebrow">TRANSAKSI KEUANGAN</p><h2>Pembayaran</h2><p className="muted">Catat pembayaran dan pantau status tagihan warga.</p></div></div>
         <p className="muted">Catat pembayaran tunai, termasuk pembayaran sebagian, dan pantau sisa tagihan.</p>
       </div>
       <div className="family-summary payment-summary">

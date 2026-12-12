@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import AppIcon from "../components/AppIcon";
 
 type ThemeMode = "light" | "dark" | "system";
 type TextSize = "small" | "normal" | "large";
 type Accent = "blue" | "navy" | "sky";
 type Preferences = { theme: ThemeMode; textSize: TextSize; accent: Accent };
 
-type Props = { userId: string; onBack: () => void; onSignOut: () => void };
+type Props = { userId: string; onBack: () => void };
 
 const defaults: Preferences = { theme: "light", textSize: "normal", accent: "blue" };
 const storageKey = (userId: string) => `ruang23:appearance:${userId}`;
@@ -29,7 +30,7 @@ function applyPreferences(value: Preferences) {
   root.dataset.accent = value.accent;
 }
 
-export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Props) {
+export default function PengaturanTampilanPage({ userId, onBack }: Props) {
   const [preferences, setPreferences] = useState<Preferences>(() => {
     try { return parsePreferences(localStorage.getItem(storageKey(userId))); }
     catch { return defaults; }
@@ -83,17 +84,17 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
   return (
     <section className="settings-page">
       <header className="module-header">
-        <button className="back-button" type="button" onClick={onBack}>← Kembali</button>
-        <div className="module-header-actions"><button className="signout-button" type="button" onClick={onSignOut}>Keluar</button></div>
+        <button className="back-button" type="button" onClick={onBack}><AppIcon name="arrow-left" size={16} /> Kembali</button>
+        
       </header>
       <div className="settings-heading">
         <p className="eyebrow">PREFERENSI PENGGUNA</p>
-        <h2>Pengaturan Tampilan</h2>
+        <div className="page-title-row"><span className="page-title-icon" aria-hidden="true"><AppIcon name="palette" size={23} /></span><div><h2>Pengaturan Tampilan</h2><p className="muted">Atur tema, ukuran teks, dan warna aksen aplikasi.</p></div></div>
         <p className="muted">Atur kenyamanan tampilan ruang kerja RUANG 23.</p>
       </div>
 
       <section className="settings-card">
-        <div className="settings-card-title"><span className="settings-icon">◐</span><div><h3>Mode tampilan</h3><p>Pilih tampilan yang nyaman digunakan.</p></div></div>
+        <div className="settings-card-title"><span className="settings-icon"><AppIcon name="palette" /></span><div><h3>Mode tampilan</h3><p>Pilih tampilan yang nyaman digunakan.</p></div></div>
         <div className="settings-choice-grid">
           {([
             ["light", "Terang", "☀", "Tampilan cerah"],
@@ -108,24 +109,24 @@ export default function PengaturanTampilanPage({ userId, onBack, onSignOut }: Pr
       </section>
 
       <section className="settings-card">
-        <div className="settings-card-title"><span className="settings-icon">Aa</span><div><h3>Ukuran tampilan</h3><p>Sesuaikan keterbacaan teks dan elemen.</p></div></div>
+        <div className="settings-card-title"><span className="settings-icon"><AppIcon name="type" /></span><div><h3>Ukuran tampilan</h3><p>Sesuaikan keterbacaan teks dan elemen.</p></div></div>
         <div className="settings-segment">
           {(["small", "normal", "large"] as const).map((value) => <button key={value} type="button" className={preferences.textSize === value ? "active" : ""} onClick={() => update("textSize", value)}>{value === "small" ? "Kecil" : value === "normal" ? "Normal" : "Besar"}</button>)}
         </div>
       </section>
 
       <section className="settings-card">
-        <div className="settings-card-title"><span className="settings-icon">◉</span><div><h3>Warna aksen</h3><p>Identitas utama RUANG 23 tetap menggunakan navy.</p></div></div>
+        <div className="settings-card-title"><span className="settings-icon"><AppIcon name="paintbrush" /></span><div><h3>Warna aksen</h3><p>Gunakan gradasi warna terpilih dari terang hingga gelap.</p></div></div>
         <div className="settings-accent-list">
           {([
             ["blue", "Royal Blue", "#2563EB"],
             ["navy", "Midnight Navy", "#172554"],
             ["sky", "Sky Blue", "#0EA5E9"],
-          ] as const).map(([value, label, color]) => <button key={value} type="button" className={preferences.accent === value ? "selected" : ""} onClick={() => update("accent", value)}><i style={{ background: color }} /><span>{label}</span>{preferences.accent === value && <b>✓</b>}</button>)}
+          ] as const).map(([value, label, color]) => <button key={value} type="button" className={preferences.accent === value ? "selected" : ""} onClick={() => update("accent", value)}><i style={{ background: "linear-gradient(135deg, color-mix(in srgb, " + color + " 58%, white), " + color + ", color-mix(in srgb, " + color + " 58%, #0b1220))" }} /><span>{label}</span>{preferences.accent === value && <b>✓</b>}</button>)}
         </div>
       </section>
 
-      <div className="settings-actions"><button className="secondary-button" type="button" onClick={reset}>Pulihkan bawaan</button><button className="primary-button" type="button" onClick={save}>Simpan pengaturan</button></div>
+      <div className="settings-actions"><button className="secondary-button" type="button" onClick={reset}><AppIcon name="rotate-ccw" size={16} /> Pulihkan bawaan</button><button className="primary-button" type="button" onClick={save}><AppIcon name="save" size={17} /> Simpan pengaturan</button></div>
       {saved && <p className="alert success" role="status">Preferensi tampilan tersimpan pada perangkat ini.</p>}
       {storageError && <p className="alert error" role="alert">{storageError}</p>}
       <p className="settings-note">Preferensi ini disimpan di browser/perangkat untuk akun yang sedang digunakan. Pengaturan ini tidak mengubah data keuangan atau database.</p>

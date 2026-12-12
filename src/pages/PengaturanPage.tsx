@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import AppIcon from "../components/AppIcon";
 import PWASettings from "../components/PWASettings";
 
 type AppRole = "super_admin" | "ketua_rt" | "bendahara" | "sekretaris" | "admin_petugas";
-type Props = { role: string | null; userId: string; onBack: () => void; onSignOut: () => void; onOpenAppearance: () => void };
+type Props = { role: string | null; userId: string; onBack: () => void; onOpenAppearance: () => void };
 type RTSettings = { nama_portal: string; tagline: string; rt: string; rw: string; kelurahan: string; kecamatan: string; kabupaten: string; provinsi: string; alamat_surat: string | null; kontak_rt: string | null };
 type AuditRow = { id: string; event_key: string; entity_table: string; reason: string | null; created_at: string; actor_user_id: string | null; actor_name?: string | null };
 type ModuleKey = "keluarga" | "iuran" | "pembayaran" | "buku_kas" | "laporan" | "arsip" | "undangan" | "pengaturan";
@@ -21,16 +22,16 @@ const permissionActions = [
 ] as const;
 
 const sections = [
-  { id: "rt", title: "Pengaturan RT", desc: "Identitas portal, wilayah, alamat surat, dan kontak RT.", icon: "01" },
-  { id: "officers", title: "Susunan Pengurus", desc: "Kelola nama, jabatan, urutan, dan tanda tangan pengurus RT.", icon: "02" },
-  { id: "users", title: "Pengguna & Hak Akses", desc: "Daftar akun pengurus, peran, dan status akses.", icon: "03" },
-  { id: "audit", title: "Riwayat Aktivitas", desc: "Jejak perubahan administrasi dan aktivitas sistem.", icon: "04" },
-  { id: "profile", title: "Profil & Keamanan", desc: "Informasi akun dan penggantian kata sandi.", icon: "05" },
-  { id: "appearance", title: "Pengaturan Tampilan", desc: "Tema, ukuran teks, dan warna aksen.", icon: "06" },
-  { id: "pwa", title: "Aplikasi & PWA", desc: "Pemasangan RUANG 23, status koneksi, dan pembaruan aplikasi.", icon: "07" },
+  { id: "rt", title: "Pengaturan RT", desc: "Identitas portal, wilayah, alamat surat, dan kontak RT.", icon: "building-2" },
+  { id: "officers", title: "Susunan Pengurus", desc: "Kelola nama, jabatan, urutan, dan tanda tangan pengurus RT.", icon: "users" },
+  { id: "users", title: "Pengguna & Hak Akses", desc: "Daftar akun pengurus, peran, dan status akses.", icon: "shield-check" },
+  { id: "audit", title: "Riwayat Aktivitas", desc: "Jejak perubahan administrasi dan aktivitas sistem.", icon: "history" },
+  { id: "profile", title: "Profil & Keamanan", desc: "Informasi akun dan penggantian kata sandi.", icon: "user-round" },
+  { id: "appearance", title: "Pengaturan Tampilan", desc: "Tema, ukuran teks, dan warna aksen.", icon: "palette" },
+  { id: "pwa", title: "Aplikasi & PWA", desc: "Pemasangan RUANG 23, status koneksi, dan pembaruan aplikasi.", icon: "smartphone" },
 ] as const;
 
-export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpenAppearance }: Props) {
+export default function PengaturanPage({ role, userId, onBack, onOpenAppearance }: Props) {
   const [section, setSection] = useState<string>("home");
   const [settings, setSettings] = useState<RTSettings | null>(null);
   const [audit, setAudit] = useState<AuditRow[]>([]);
@@ -388,16 +389,16 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
   const visibleSections = sections.filter((item) => item.id === "profile" || item.id === "appearance" || item.id === "pwa" || (item.id === "users" && isSuper) || (item.id === "audit" && ["super_admin","ketua_rt","bendahara","sekretaris"].includes(role ?? "")) || ((item.id === "rt" || item.id === "officers") && (isSuper || canViewSettings)));
   const current = sections.find((item) => item.id === section);
   return <main className="module-page">
-    <header className="module-header"><button className="back-button" type="button" onClick={section === "home" ? onBack : () => { setSection("home"); setError(""); setMessage(""); }}>← {section === "home" ? "Kembali" : "Pengaturan"}</button><div className="module-header-actions"><button className="signout-button" type="button" onClick={onSignOut}>Keluar</button></div></header>
-    <div className="module-heading"><p className="eyebrow">KONFIGURASI RUANG KERJA</p><h2>{current?.title ?? "Pengaturan"}</h2><p className="muted">{current?.desc ?? "Kelola identitas RT, akses pengurus, keamanan, dan preferensi aplikasi."}</p></div>
+    <header className="module-header"><button className="back-button" type="button" onClick={section === "home" ? onBack : () => { setSection("home"); setError(""); setMessage(""); }}><AppIcon name="arrow-left" size={16} /> {section === "home" ? "Kembali" : "Pengaturan"}</button></header>
+    <div className="module-heading"><div className="page-title-row"><span className="page-title-icon" aria-hidden="true"><AppIcon name="settings" size={23} /></span><div><p className="eyebrow">KONFIGURASI RUANG KERJA</p><h2>{current?.title ?? "Pengaturan"}</h2><p className="muted">{current?.desc ?? "Kelola identitas RT, akses pengurus, keamanan, dan preferensi aplikasi."}</p></div></div></div>
     {error && <p className="alert error" role="alert">{error}</p>}{message && <p className="alert success" role="status">{message}</p>}
-    {section === "home" && <div className="settings-menu-grid">{visibleSections.map((item) => <button key={item.id} type="button" className="settings-menu-item" onClick={() => { setSection(item.id); setError(""); setMessage(""); }}><span className="settings-menu-number">{item.icon}</span><span><strong>{item.title}</strong><small>{item.desc}</small></span><b>↗</b></button>)}</div>}
+    {section === "home" && <div className="settings-menu-grid">{visibleSections.map((item) => <button key={item.id} type="button" className="settings-menu-item" onClick={() => { setSection(item.id); setError(""); setMessage(""); }}><span className="settings-menu-number" aria-hidden="true"><AppIcon name={item.icon} size={21} /></span><span><strong>{item.title}</strong><small>{item.desc}</small></span><b>↗</b></button>)}</div>}
     {section === "rt" && <section className="settings-card">{settingsPermissionLoading ? <p className="muted">Memeriksa izin…</p> : !canViewSettings ? <p className="small-note">Akun ini belum memiliki izin melihat Pengaturan RT.</p> : sectionLoading ? <p className="muted">Memuat identitas RT…</p> : <>
       {!isSuper && <p className="small-note">Hanya Super Admin yang dapat mengubah identitas RT. Akun lain dapat melihat pengaturan.</p>}
       {settings ? <div className="settings-form-grid">
         {([["nama_portal","Nama portal"],["tagline","Tagline"],["rt","Nomor RT"],["rw","Nomor RW"],["kelurahan","Kelurahan"],["kecamatan","Kecamatan"],["kabupaten","Kabupaten"],["provinsi","Provinsi"],["alamat_surat","Alamat surat"],["kontak_rt","Kontak RT"]] as const).map(([key,label]) => <label key={key} className="settings-field"><span>{label}</span><input disabled={!isSuper} value={settings[key] ?? ""} onChange={(e) => setSettings((v) => v ? { ...v, [key]: e.target.value } : v)} /></label>)}
       </div> : <p className="muted">Memuat pengaturan RT…</p>}
-      {isSuper && <div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !settings} onClick={() => void saveSettings()}>{busy ? "Menyimpan…" : "Simpan Pengaturan RT"}</button></div>}
+      {isSuper && <div className="settings-actions"><button className="primary-button" type="button" disabled={busy || !settings} onClick={() => void saveSettings()}><AppIcon name="save" size={17} /> {busy ? "Menyimpan…" : "Simpan Pengaturan RT"}</button></div>}
       <p className="small-note">Susunan nama dan jabatan pengurus tetap dikelola pada data pengurus yang sudah tersedia; perubahan struktur database tidak dilakukan dari halaman ini.</p>
     </> }</section>}
     {section === "officers" && <section className="settings-card">{settingsPermissionLoading ? <p className="muted">Memeriksa izin…</p> : !canViewSettings ? <p className="small-note">Akun ini belum memiliki izin melihat susunan pengurus.</p> : sectionLoading ? <p className="muted">Memuat susunan pengurus…</p> : <>
@@ -411,9 +412,9 @@ export default function PengaturanPage({ role, userId, onBack, onSignOut, onOpen
           <label className="settings-field settings-check"><span><input type="checkbox" checked={officerDraft.tampil_tanda_tangan} onChange={(e) => setOfficerDraft((v) => ({ ...v, tampil_tanda_tangan: e.target.checked }))} /> Tampilkan area tanda tangan</span></label>
           <label className="settings-field settings-check"><span><input type="checkbox" checked={officerDraft.is_active} onChange={(e) => setOfficerDraft((v) => ({ ...v, is_active: e.target.checked }))} /> Pengurus aktif</span></label>
         </div>
-        <div className="settings-actions"><button className="primary-button" type="button" disabled={busy} onClick={() => void saveOfficer()}>{busy ? "Menyimpan…" : officerDraft.id ? "Simpan Perubahan" : "Tambah Pengurus"}</button>{officerDraft.id && <button className="secondary-button" type="button" onClick={resetOfficerDraft}>Batal</button>}</div>
+        <div className="settings-actions"><button className="primary-button" type="button" disabled={busy} onClick={() => void saveOfficer()}><AppIcon name={officerDraft.id ? "save" : "user-plus"} size={17} /> {busy ? "Menyimpan…" : officerDraft.id ? "Simpan Perubahan" : "Tambah Pengurus"}</button>{officerDraft.id && <button className="secondary-button" type="button" onClick={resetOfficerDraft}><AppIcon name="x" size={16} /> Batal</button>}</div>
       </> : <p className="small-note">Hanya Super Admin dan Sekretaris yang dapat mengubah susunan pengurus.</p>}
-      <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>Urutan</th><th>Jabatan</th><th>Nama</th><th>Status</th><th></th></tr></thead><tbody>{officers.map((o) => <tr key={o.id}><td>{o.urutan}</td><td>{o.jabatan}<small>{o.kode_jabatan}</small></td><td>{o.nama_pengurus}</td><td>{o.is_active ? "Aktif" : "Nonaktif"}</td><td>{(isSuper || (role === "sekretaris" && canEditSettings)) && <button className="text-button" type="button" onClick={() => setOfficerDraft({ ...o })}>Ubah</button>}</td></tr>)}</tbody></table></div>
+      <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>Urutan</th><th>Jabatan</th><th>Nama</th><th>Status</th><th></th></tr></thead><tbody>{officers.map((o) => <tr key={o.id}><td>{o.urutan}</td><td>{o.jabatan}<small>{o.kode_jabatan}</small></td><td>{o.nama_pengurus}</td><td>{o.is_active ? "Aktif" : "Nonaktif"}</td><td>{(isSuper || (role === "sekretaris" && canEditSettings)) && <button className="text-button" type="button" onClick={() => setOfficerDraft({ ...o })}><AppIcon name="pencil" size={15} /> Ubah</button>}</td></tr>)}</tbody></table></div>
       {!officers.length && <p className="muted">Belum ada susunan pengurus yang tercatat.</p>}
       <p className="small-note">Data ini digunakan sebagai referensi nama dan jabatan pada dokumen resmi. Penghapusan tidak disediakan agar riwayat dokumen tetap aman; nonaktifkan pengurus yang sudah tidak menjabat.</p>
     </> }</section>}
