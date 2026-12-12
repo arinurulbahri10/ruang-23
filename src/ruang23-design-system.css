@@ -1,0 +1,236 @@
+/* RUANG 23 — Navy Gradient Minimalist design tokens and mobile polish */
+:root {
+  --r23-navy: #0f1f4d;
+  --r23-navy-2: #172f68;
+  --r23-royal: #2563eb;
+  --r23-blue: #3b82f6;
+  --r23-soft-blue: #e8f1ff;
+  --r23-surface: #ffffff;
+  --r23-canvas: #f8fafc;
+  --r23-border: #e2e8f0;
+  --r23-text: #0f172a;
+  --r23-muted: #64748b;
+  --r23-gradient: linear-gradient(115deg, #172f68 0%, #174aa7 56%, #0f1f4d 100%);
+  --navy: var(--r23-navy);
+  --blue: var(--r23-royal);
+  --muted: var(--r23-muted);
+  --line: var(--r23-border);
+}
+body { background: var(--r23-canvas); color: var(--r23-text); }
+button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgb(59 130 246 / 28%);
+  outline-offset: 2px;
+}
+
+/* Brand and page headers: gradient only, no decorative waves or 3D effects. */
+.brand-mark, .report-logo { background: var(--r23-gradient); }
+.dashboard-topbar {
+  padding: 15px 18px;
+  border-radius: 0 0 22px 22px;
+  color: #fff;
+  background: var(--r23-gradient);
+  box-shadow: none;
+}
+.dashboard-topbar .brand-mark {
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 15px;
+  color: #fff;
+  background: rgb(255 255 255 / 10%);
+}
+.dashboard-topbar .brand h1,
+.dashboard-topbar .brand .eyebrow,
+.dashboard-topbar .brand .subtitle { color: #fff; }
+.dashboard-topbar .brand .subtitle { opacity: .82; }
+.dashboard-topbar .signout-button {
+  border: 1px solid rgb(255 255 255 / 30%);
+  color: #fff;
+  background: rgb(255 255 255 / 10%);
+}
+.page-heading {
+  margin: 0 -12px 20px;
+  padding: 18px 16px 20px;
+  border-radius: 0 0 20px 20px;
+  color: #fff;
+  background: var(--r23-gradient);
+}
+.page-heading h2 { color: #fff; font-size: 23px; letter-spacing: -.035em; }
+.page-heading .eyebrow,
+.page-heading .muted { color: #dbeafe; }
+.page-heading .back-button,
+.page-heading .text-button { color: #fff; }
+.page-heading .family-page-actions { margin-bottom: 12px; }
+.dashboard-welcome {
+  margin-top: 22px;
+  padding: 0 2px;
+  border-radius: 0;
+  color: var(--r23-text);
+  background: transparent;
+  box-shadow: none;
+}
+.dashboard-welcome .eyebrow { color: var(--r23-muted); }
+.dashboard-welcome h2 { color: var(--r23-text); }
+.dashboard-welcome p:not(.eyebrow) { color: #475569; }
+
+/* Flat finance surfaces with restrained navy gradient. */
+.dashboard-balance {
+  border: 0;
+  border-radius: 20px;
+  color: #fff;
+  background: var(--r23-gradient);
+  box-shadow: none;
+}
+.balance-toggle {
+  border-color: rgb(255 255 255 / 25%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+}
+.dashboard-month > div,
+.dashboard-metrics > div,
+.dashboard-module-card,
+.family-summary > div,
+.family-form,
+.family-list,
+.period-card,
+.period-detail,
+.payment-history,
+.settings-card {
+  border-color: var(--r23-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgb(15 31 77 / 3%);
+}
+.dashboard-month > div:first-child { background: #ecfdf5; border-color: #d1fae5; }
+.dashboard-month > div:last-child { background: #fff1f2; border-color: #ffe4e6; }
+.dashboard-module-card > span {
+  color: var(--r23-royal);
+  background: var(--r23-soft-blue);
+}
+.dashboard-module-card:hover,
+.dashboard-module-card:focus-visible {
+  border-color: #bfdbfe;
+  box-shadow: 0 4px 14px rgb(15 31 77 / 6%);
+}
+.primary-button, .login-form button { color: #fff; background: var(--r23-gradient); }
+.secondary-button { border: 1px solid var(--r23-border); background: #f1f5f9; }
+
+/* Family list/table headers use navy gradient; data rows remain clean and flat. */
+.family-list { overflow: hidden; }
+.list-heading {
+  color: #fff;
+  border: 0;
+  background: var(--r23-gradient);
+}
+.list-heading h3, .list-heading span { color: #fff; }
+.family-row { background: #fff; }
+.family-row:nth-child(even) { background: #f8fbff; }
+.family-row:active { background: var(--r23-soft-blue); }
+.family-avatar { color: var(--r23-royal); background: var(--r23-soft-blue); }
+.family-form { border-color: #dbeafe; }
+.family-summary > div:nth-child(1) { background: #eff6ff; border-color: #dbeafe; }
+.family-summary > div:nth-child(2) { background: #ecfdf5; border-color: #d1fae5; }
+.family-summary > div:nth-child(3) { background: #fffbeb; border-color: #fef3c7; }
+.family-summary > div:nth-child(4) { background: #f1f5f9; }
+.family-summary > div:nth-child(5) { background: #fff1f2; border-color: #ffe4e6; }
+
+/* Consistent table header treatment across tabular modules and reports. */
+table thead th, .settings-table th, .report-table th {
+  color: #fff;
+  background: var(--r23-gradient);
+}
+table tbody tr:nth-child(even) { background: #f8fbff; }
+table th, table td { border-color: var(--r23-border); }
+
+/* iOS-inspired bottom navigation: white bar, blue selected tile, no heavy glass. */
+.app-with-mobile-nav,
+.app-shell-with-mobile-nav {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+@media (max-width: 760px) {
+  .dashboard-page { width: min(100%, 560px); padding: 0 12px 24px; }
+  .dashboard-topbar {
+    margin: 0 -12px 20px;
+    padding: 15px 14px 17px;
+    border-radius: 0 0 20px 20px;
+    background: var(--r23-gradient);
+    box-shadow: none;
+  }
+  .dashboard-topbar .brand-mark {
+    width: 48px; height: 48px; flex-basis: 48px;
+    border: 1px solid rgb(255 255 255 / 30%);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 10%);
+  }
+  .dashboard-topbar .signout-button { min-height: 38px; padding: 0 11px; }
+  .dashboard-welcome { margin: 0 0 16px; padding: 0 2px; }
+  .dashboard-welcome h2 { font-size: clamp(20px, 5vw, 25px); }
+  .dashboard-finance { gap: 9px; margin-bottom: 20px; }
+  .dashboard-balance { min-height: 150px; padding: 17px; border-radius: 18px; box-shadow: none; }
+  .dashboard-balance > strong { font-size: clamp(25px, 7vw, 32px); }
+  .dashboard-month > div { min-height: 82px; border-radius: 14px; }
+  .dashboard-metrics > div { border-radius: 14px; }
+  .dashboard-module-card { border-radius: 15px; box-shadow: 0 2px 7px rgb(15 31 77 / 4%); }
+  .page-section { padding-top: 0; }
+  .page-heading { margin: 0 -12px 17px; padding: 16px 16px 18px; border-radius: 0 0 20px 20px; }
+  .page-heading h2 { font-size: 23px; }
+  .family-summary { gap: 7px; margin-bottom: 14px; }
+  .family-summary > div { min-height: 74px; padding: 10px 8px; border-radius: 13px; }
+  .family-summary strong { font-size: 19px; }
+  .family-list { margin-top: 16px; border-radius: 15px; }
+  .list-heading { padding: 13px 14px; }
+  .family-row { gap: 10px; padding: 12px; }
+  .mobile-bottom-nav {
+    position: fixed;
+    z-index: 1000;
+    left: 0; right: 0; bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: 76px;
+    padding: 7px 9px calc(7px + env(safe-area-inset-bottom));
+    border: 1px solid #e6ebf2;
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 -4px 18px rgb(15 31 77 / 8%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 5px 2px;
+    border: 0;
+    border-radius: 14px;
+    color: #64748b;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+  .mobile-nav-item svg { width: 23px; height: 23px; stroke-width: 1.85; }
+  .mobile-nav-item span { font-size: 10px; line-height: 1.15; font-weight: 650; white-space: nowrap; }
+  .mobile-nav-item.active {
+    color: var(--r23-royal);
+    background: var(--r23-soft-blue);
+  }
+  .mobile-nav-item.active span { font-weight: 800; }
+  .mobile-nav-item.active svg { filter: none; }
+}
+@media (min-width: 761px) {
+  .mobile-bottom-nav { display: none; }
+  .app-with-mobile-nav, .app-shell-with-mobile-nav { padding-bottom: 0; }
+}
+
+/* Dark appearance keeps the same navy identity and accessible contrast. */
+:root[data-theme="dark"] body { background: #0b1220; }
+:root[data-theme="dark"] .dashboard-month > div:first-child { background: #123323; border-color: #1f5138; }
+:root[data-theme="dark"] .dashboard-month > div:last-child { background: #3a2029; border-color: #5b2938; }
+:root[data-theme="dark"] .family-row { background: #111c30; }
+:root[data-theme="dark"] .family-row:nth-child(even) { background: #142139; }
+:root[data-theme="dark"] .family-summary > div { background: #111c30; border-color: #334155; }
+:root[data-theme="dark"] .mobile-bottom-nav { background: rgb(15 23 42 / 98%); border-color: #334155; }
+:root[data-theme="dark"] .mobile-nav-item { color: #a8b5c8; }
+:root[data-theme="dark"] .mobile-nav-item.active { color: #bfdbfe; background: #1e3a5f; }
