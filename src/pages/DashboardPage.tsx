@@ -304,15 +304,19 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         <div className="dashboard-trend-heading"><div><h2>Tren Keuangan</h2><p>Pemasukan dan pengeluaran</p></div></div>
         <div className="dashboard-trend-filters">
           <div className="dashboard-trend-tabs" role="group" aria-label="Jenis periode">
-            <button type="button" className={chartPeriod === "month" ? "active" : ""} onClick={() => setChartPeriod("month")}>Bulanan</button>
-            <button type="button" className={chartPeriod === "year" ? "active" : ""} onClick={() => setChartPeriod("year")}>Tahunan</button>
-            <button type="button" className={chartPeriod === "range" ? "active" : ""} onClick={() => setChartPeriod("range")}>Rentang</button>
+            <button type="button" className={chartPeriod === "month" ? "active" : ""} aria-pressed={chartPeriod === "month"} onClick={() => setChartPeriod("month")}><TrendFilterIcon type="calendar" />Bulanan</button>
+            <button type="button" className={chartPeriod === "year" ? "active" : ""} aria-pressed={chartPeriod === "year"} onClick={() => setChartPeriod("year")}><TrendFilterIcon type="calendar-days" />Tahunan</button>
+            <button type="button" className={chartPeriod === "range" ? "active" : ""} aria-pressed={chartPeriod === "range"} onClick={() => setChartPeriod("range")}><TrendFilterIcon type="calendar-range" />Rentang</button>
           </div>
-          {chartPeriod === "month" && <label className="dashboard-trend-control">Bulan<input type="month" value={chartMonth} onChange={(e) => setChartMonth(e.target.value)} /></label>}
-          {chartPeriod === "year" && <label className="dashboard-trend-control">Tahun<select value={chartYear} onChange={(e) => setChartYear(e.target.value)}>{availableYears.map((year) => <option key={year} value={year}>{year}</option>)}</select></label>}
-          {chartPeriod === "range" && <div className="dashboard-trend-range"><label className="dashboard-trend-control">Dari<input type="date" value={chartFrom} max={chartTo} onChange={(e) => setChartFrom(e.target.value)} /></label><label className="dashboard-trend-control">Sampai<input type="date" value={chartTo} min={chartFrom} onChange={(e) => setChartTo(e.target.value)} /></label></div>}
+          {chartPeriod === "month" && <label className="dashboard-trend-control">Bulan<span className="dashboard-trend-date-field"><TrendFilterIcon type="calendar" /><input type="month" value={chartMonth} onChange={(e) => setChartMonth(e.target.value)} /></span></label>}
+          {chartPeriod === "year" && <label className="dashboard-trend-control">Tahun<span className="dashboard-trend-date-field"><TrendFilterIcon type="calendar-days" /><select value={chartYear} onChange={(e) => setChartYear(e.target.value)}>{availableYears.map((year) => <option key={year} value={year}>{year}</option>)}</select></span></label>}
+          {chartPeriod === "range" && <div className="dashboard-trend-range"><label className="dashboard-trend-control">Dari<span className="dashboard-trend-date-field"><TrendFilterIcon type="calendar" /><input type="date" value={chartFrom} max={chartTo} onChange={(e) => setChartFrom(e.target.value)} /></span></label><label className="dashboard-trend-control">Sampai<span className="dashboard-trend-date-field"><TrendFilterIcon type="calendar" /><input type="date" value={chartTo} min={chartFrom} onChange={(e) => setChartTo(e.target.value)} /></span></label></div>}
         </div>
-        {loading ? <p className="dashboard-trend-empty">Memuat data transaksi…</p> : chartRows.length === 0 ? <p className="dashboard-trend-empty">Belum ada transaksi Buku Kas untuk ditampilkan.</p> : <div className="dashboard-trend-chart">
+        {loading ? <p className="dashboard-trend-empty">Memuat data transaksi…</p> : chartRows.length === 0 ? <div className="dashboard-trend-chart dashboard-trend-chart-empty">
+          <div className="dashboard-trend-empty-illustration"><TrendFilterIcon type="chart" /></div>
+          <strong>Grafik belum tersedia</strong>
+          <span>Menunggu data transaksi</span>
+        </div> : <div className="dashboard-trend-chart">
           <div className="dashboard-trend-legend"><span><i className="income" />Pemasukan</span><span><i className="expense" />Pengeluaran</span></div>
           <svg viewBox="0 0 320 150" role="img" aria-label="Grafik garis pemasukan dan pengeluaran">
             <g className="dashboard-trend-grid"><path d="M8 20H312M8 76H312M8 132H312" /></g>
@@ -325,7 +329,14 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       </section>}
       {kasPermission.can_view && <section className="dashboard-breakdown-card" aria-label="Komposisi pengeluaran">
         <div className="dashboard-trend-heading"><div><h2>Komposisi Pengeluaran</h2><p>Berdasarkan kategori pada periode terpilih</p></div></div>
-        {loading ? <p className="dashboard-trend-empty">Memuat komposisi…</p> : !totalExpenseScope ? <p className="dashboard-trend-empty">Belum ada pengeluaran pada periode ini.</p> : <div className="dashboard-breakdown-content">
+        {loading ? <p className="dashboard-trend-empty">Memuat komposisi…</p> : !totalExpenseScope ? <div className="dashboard-breakdown-content dashboard-breakdown-empty">
+          <div className="dashboard-donut dashboard-donut-placeholder" role="img" aria-label="Diagram pengeluaran belum tersedia">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle className="dashboard-donut-track" cx="60" cy="60" r="43" /></svg>
+            <div><TrendFilterIcon type="wallet" /><strong>0 data</strong></div>
+          </div>
+          <div className="dashboard-breakdown-empty-copy"><strong>Belum ada pengeluaran</strong><span>Rincian kategori akan tampil setelah transaksi tersedia.</span></div>
+          <div className="dashboard-breakdown-total"><span>Total pengeluaran</span><strong>{money(totalExpenseScope)}</strong></div>
+        </div> : <div className="dashboard-breakdown-content">
           <div className="dashboard-donut" role="img" aria-label={expenseBreakdown.map((item) => `${item.name}: ${money(item.value)}`).join(", ")}>
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle className="dashboard-donut-track" cx="60" cy="60" r="43" />
@@ -350,6 +361,13 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 }
 
 
+
+function TrendFilterIcon({ type }: { type: "calendar" | "calendar-days" | "calendar-range" | "chart" | "wallet" }) {
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (type === "wallet") return <svg {...common}><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V7a3 3 0 0 1 3-3h11"/><path d="M21 12h-5a2 2 0 0 0 0 4h5"/><path d="M16 14h.01"/></svg>;
+  if (type === "chart") return <svg {...common} viewBox="0 0 48 48" width={44} height={44}><path d="M5 40V27h7v13M20 40V18h7v22M35 40V8h7v32" fill="currentColor" opacity=".22" stroke="none"/><path d="m6 19 11-8 10 5 14-11M35 5h6v6" strokeWidth="2.5"/></svg>;
+  return <svg {...common}><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/>{type !== "calendar" && <path d="M7 14h3M14 14h3M7 17h3M14 17h3"/>}</svg>;
+}
 
 function ModuleIcon({ name }: { name: "users" | "wallet" | "credit-card" | "chart" | "receipt" }) {
   const common = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
