@@ -164,9 +164,25 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           <small>Saldo keuangan RT saat ini</small>
           <div className="dashboard-balance-art" aria-hidden="true"><HeaderIcon name="wallet" /></div>
         </div>
-        <div className="dashboard-month">
-          <div><span>Pemasukan bulan ini</span><strong>{loading ? "—" : money(summary.income)}</strong></div>
-          <div><span>Pengeluaran bulan ini</span><strong>{loading ? "—" : money(summary.expense)}</strong></div>
+        <div className="dashboard-month" aria-label="Ringkasan pemasukan dan pengeluaran">
+          <div className="dashboard-month-card dashboard-income-card">
+            <div className="dashboard-month-heading">
+              <div className="dashboard-month-icon"><HeaderIcon name="arrow-up" /></div>
+              <div className="dashboard-month-label"><strong>Pemasukan</strong><span>Total masuk</span></div>
+            </div>
+            <strong className="dashboard-month-amount">{loading ? "—" : money(summary.income)}</strong>
+            <div className="dashboard-month-period"><HeaderIcon name="calendar" /><span>Bulan ini</span></div>
+            <div className="dashboard-month-art" aria-hidden="true"><HeaderIcon name="arrow-up" /></div>
+          </div>
+          <div className="dashboard-month-card dashboard-expense-card">
+            <div className="dashboard-month-heading">
+              <div className="dashboard-month-icon"><HeaderIcon name="arrow-down" /></div>
+              <div className="dashboard-month-label"><strong>Pengeluaran</strong><span>Total keluar</span></div>
+            </div>
+            <strong className="dashboard-month-amount">{loading ? "—" : money(summary.expense)}</strong>
+            <div className="dashboard-month-period"><HeaderIcon name="calendar" /><span>Bulan ini</span></div>
+            <div className="dashboard-month-art" aria-hidden="true"><HeaderIcon name="arrow-down" /></div>
+          </div>
         </div>
       </section>}
 
@@ -197,9 +213,12 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 }
 
 
-function HeaderIcon({ name }: { name: "bell" | "logout" | "shield-check" | "wallet" | "eye" | "eye-off" }) {
+function HeaderIcon({ name }: { name: "bell" | "logout" | "shield-check" | "wallet" | "eye" | "eye-off" | "arrow-up" | "arrow-down" | "calendar" }) {
   const common = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "bell") return <svg {...common}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>;
+  if (name === "arrow-up") return <svg {...common}><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>;
+  if (name === "arrow-down") return <svg {...common}><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>;
+  if (name === "calendar") return <svg {...common}><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>;
   if (name === "wallet") return <svg {...common}><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V7a3 3 0 0 1 3-3h11"/><path d="M21 12h-5a2 2 0 0 0 0 4h5"/><path d="M16 14h.01"/></svg>;
   if (name === "eye") return <svg {...common}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>;
   if (name === "eye-off") return <svg {...common}><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>;
