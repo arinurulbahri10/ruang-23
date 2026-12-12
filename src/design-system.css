@@ -520,3 +520,200 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* =========================================================
+   RUANG 23 — DASHBOARD REFERENCE PASS
+   Compact hierarchy inspired by the approved Modern Fintech mockup.
+   Presentation only: existing React data and interactions remain intact.
+   ========================================================= */
+:root:not([data-theme="dark"]) .dashboard-page,
+:root:not([data-theme="dark"]) .dashboard-content-surface {
+  color: #152238;
+  background: #f7f9fc !important;
+}
+.dashboard-content-surface {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+.dashboard-welcome {
+  display: flex;
+  align-items: center;
+  min-height: 66px;
+  margin: 0 0 14px !important;
+  padding: 4px 2px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.dashboard-welcome-main { gap: 11px; }
+.dashboard-avatar {
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px;
+  border: 1px solid #dce8f8;
+  background: #eaf2ff !important;
+  color: #2458a6 !important;
+  font-size: 17px !important;
+}
+.dashboard-greeting-label {
+  margin: 0 0 3px !important;
+  color: #7b8ba1 !important;
+  font-size: 9px !important;
+  font-weight: 750 !important;
+  letter-spacing: .09em;
+}
+.dashboard-welcome h2 {
+  margin: 0 !important;
+  color: #172554 !important;
+  font-size: 17px !important;
+  line-height: 1.25;
+  font-weight: 800 !important;
+}
+.dashboard-welcome-main > div:last-child > p:last-child {
+  margin: 2px 0 0 !important;
+  color: #7b8798 !important;
+  font-size: 11px !important;
+}
+.dashboard-finance { gap: 10px !important; }
+.dashboard-balance {
+  position: relative;
+  overflow: hidden;
+  min-height: 132px;
+  padding: 17px 18px !important;
+  border-radius: 19px !important;
+  background: #172f68 !important;
+  box-shadow: 0 8px 20px rgb(23 47 104 / 13%) !important;
+}
+.dashboard-balance .balance-label {
+  gap: 7px;
+  color: rgb(255 255 255 / 88%) !important;
+  font-size: 11px !important;
+  font-weight: 650;
+}
+.dashboard-balance .balance-value-row strong {
+  color: #fff !important;
+  font-size: clamp(22px, 5vw, 29px) !important;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+.dashboard-balance > small {
+  color: rgb(255 255 255 / 72%) !important;
+  font-size: 10px !important;
+}
+.dashboard-balance .balance-toggle {
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 9px;
+  color: #fff;
+  background: rgb(255 255 255 / 10%);
+  font-size: 10px;
+}
+.dashboard-month {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px !important;
+}
+.dashboard-month > div {
+  min-width: 0;
+  min-height: 84px;
+  padding: 12px !important;
+  border-radius: 15px !important;
+  box-shadow: 0 3px 12px rgb(28 57 93 / 4%) !important;
+}
+.dashboard-month .income-card { background: #eaf8f0 !important; border-color: #d8efdf !important; }
+.dashboard-month .expense-card { background: #fff0f0 !important; border-color: #f8dddd !important; }
+.dashboard-month .month-icon { width: 27px; height: 27px; }
+.dashboard-month .income-card .month-icon { color: #16834b; background: #d4f1df; }
+.dashboard-month .expense-card .month-icon { color: #d64c4c; background: #ffe0e0; }
+.dashboard-month > div > span:not(.month-icon) { color: #64748b; font-size: 10px !important; }
+.dashboard-month > div strong { color: #172554; font-size: 13px !important; line-height: 1.3; }
+.dashboard-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 9px !important;
+}
+.dashboard-shortcut-card {
+  display: flex;
+  min-width: 0;
+  min-height: 82px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 10px !important;
+  border: 1px solid #e7edf5 !important;
+  border-radius: 15px !important;
+  color: #24344c !important;
+  background: #fff !important;
+  box-shadow: 0 3px 12px rgb(28 57 93 / 4%);
+  font-size: 10px !important;
+  font-weight: 700;
+  text-align: left;
+}
+.dashboard-shortcut-card:nth-child(4n+1) > svg { color: #2563eb; }
+.dashboard-shortcut-card:nth-child(4n+2) > svg { color: #15945a; }
+.dashboard-shortcut-card:nth-child(4n+3) > svg { color: #d97706; }
+.dashboard-shortcut-card:nth-child(4n+4) > svg { color: #7c3aed; }
+.dashboard-shortcut-card > svg { width: 21px; height: 21px; }
+.dashboard-section-title { align-items: center; gap: 10px; }
+.dashboard-section-title h2 { color: #172554 !important; font-size: 16px !important; }
+.dashboard-section-title .eyebrow { color: #8795a8; font-size: 9px; letter-spacing: .09em; }
+.dashboard-chart-grid { gap: 10px !important; }
+.dashboard-chart-card {
+  padding: 14px !important;
+  border: 1px solid #e7edf5 !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 3px 12px rgb(28 57 93 / 4%) !important;
+}
+.dashboard-chart-heading strong { color: #25354d; font-size: 12px !important; }
+.dashboard-chart-heading small { color: #8795a8; font-size: 10px !important; }
+.dashboard-activities {
+  padding: 15px !important;
+  border: 1px solid #e7edf5;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(28 57 93 / 4%);
+}
+.activity-filters { gap: 6px !important; }
+.activity-filters button {
+  min-height: 29px;
+  padding: 5px 10px !important;
+  border: 1px solid #e7edf5 !important;
+  border-radius: 9px !important;
+  color: #64748b;
+  background: #fff;
+  font-size: 10px !important;
+}
+.activity-filters button.active {
+  border-color: #d9e7ff !important;
+  color: #2458a6 !important;
+  background: #edf4ff !important;
+}
+.dashboard-activity-row {
+  gap: 10px !important;
+  padding: 11px 0 !important;
+  border-bottom: 1px solid #eef2f7;
+}
+.activity-direction-icon { width: 32px !important; height: 32px !important; border-radius: 11px !important; }
+.dashboard-activity-copy strong { color: #26364d; font-size: 11px !important; }
+.dashboard-activity-copy small { color: #8795a8; font-size: 9px !important; }
+.dashboard-activity-row > strong { font-size: 11px !important; white-space: nowrap; }
+.dashboard-content-surface > footer {
+  padding: 18px 0 6px;
+  color: #9aa6b5;
+  font-size: 10px;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .dashboard-content-surface { padding: 16px 13px calc(92px + env(safe-area-inset-bottom,0px)) !important; }
+  .dashboard-welcome { min-height: 58px; margin-bottom: 10px !important; }
+  .dashboard-balance { min-height: 122px; padding: 15px !important; }
+  .dashboard-shortcuts-grid { gap: 7px !important; }
+  .dashboard-shortcut-card { min-height: 74px; padding: 10px 8px !important; font-size: 9px !important; }
+  .dashboard-shortcut-card > svg { width: 19px; height: 19px; }
+  .dashboard-activities { padding: 13px !important; }
+  .dashboard-activity-row { align-items: center; }
+}
