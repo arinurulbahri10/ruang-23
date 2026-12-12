@@ -854,3 +854,22 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 :root[data-theme="dark"] .dashboard-donut-track{stroke:#334155}
 @media(min-width:761px){.dashboard-breakdown-card,.dashboard-activity-card{padding:22px}.dashboard-breakdown-content{grid-template-columns:160px minmax(0,1fr)}.dashboard-donut{width:150px}}
 @media(max-width:380px){.dashboard-breakdown-card,.dashboard-activity-card{padding:14px}.dashboard-breakdown-content{gap:10px;grid-template-columns:108px minmax(0,1fr)}.dashboard-donut>div strong{font-size:10px}.dashboard-activity-row{gap:7px}.dashboard-activity-amount{font-size:9px}}
+
+
+/* Mobile navigation: match the dashboard header palette */
+@media (max-width: 760px) {
+  .mobile-bottom-nav {
+    background: linear-gradient(120deg, #2563eb 0%, #1e40af 58%, #172554 100%);
+    border-color: rgba(255,255,255,.22);
+  }
+  .mobile-nav-item,
+  .mobile-nav-item.active {
+    color: #fff;
+  }
+  .mobile-nav-item.active {
+    background: rgba(255,255,255,.14);
+  }
+  .mobile-nav-item svg {
+    color: #fff;
+  }
+}
