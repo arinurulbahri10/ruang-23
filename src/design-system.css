@@ -315,9 +315,27 @@ textarea {
 }
 
 
-/* Header icon polish: reduce glyphs while preserving button hit areas and layout. */
+
+/* Welcome card: keep the greeting and avatar, remove only the navy panel. */
+:root:not([data-theme="dark"]) .dashboard-welcome {
+  background: transparent !important;
+  color: #0f172a !important;
+  border: 0;
+  box-shadow: none;
+}
+:root:not([data-theme="dark"]) .dashboard-welcome .dashboard-greeting-label {
+  color: #64748b !important;
+}
+:root:not([data-theme="dark"]) .dashboard-welcome h2 {
+  color: #0f172a !important;
+}
+:root:not([data-theme="dark"]) .dashboard-welcome-main > div:last-child > p:last-child {
+  color: #64748b !important;
+}
+
+/* Reduce only header glyphs by about 15–20%; preserve button dimensions. */
 .app-global-header .app-global-actions svg,
 .app-global-header .app-global-exit svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
