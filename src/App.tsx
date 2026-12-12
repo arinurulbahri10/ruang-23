@@ -271,21 +271,28 @@ function MobileBottomNav({ activeModule, onNavigate }: { activeModule: string; o
   const active = activeModule === "Buku Kas" || activeModule === "Laporan" || activeModule === "Arsip" || activeModule === "Undangan" || activeModule === "Pengaturan" || activeModule === "Pengaturan Tampilan" ? "Lainnya" : activeModule;
   return <nav className="mobile-bottom-nav" aria-label="Navigasi utama">
     {mobileNavItems.map((item) => <button key={item.id} type="button" className={active === item.id ? "mobile-nav-item active" : "mobile-nav-item"} aria-current={active === item.id ? "page" : undefined} onClick={() => onNavigate(item.id)}>
-      <NavIcon name={item.icon} />
+      <NavIcon name={item.icon} active={active === item.id} />
       <span>{item.label}</span>
     </button>)}
   </nav>;
 }
 
-function NavIcon({ name }: { name: string }) {
-  const common = { width: 25, height: 25, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
-  if (name === "home") return <svg {...common}><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>;
-  if (name === "users") return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
-  if (name === "receipt") return <svg {...common}><path d="M4 3h13l3 3v15l-3-1.5L14 21l-3-1.5L8 21l-4-1.5z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>;
-  if (name === "wallet") return <svg {...common}><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H5a2 2 0 0 1-2-2V6.5A2.5 2.5 0 0 1 5.5 4"/><path d="M3 8h17v4h-5a2 2 0 0 0 0 4h5"/><path d="M15 14h.01"/></svg>;
-  return <svg {...common}><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>;
+function NavIcon({ name, active }: { name: string; active: boolean }) {
+  const common = { width: 25, height: 25, viewBox: "0 0 24 24", "aria-hidden": true as const };
+  if (active) {
+    if (name === "home") return <svg {...common} viewBox="0 0 24 24" fill="currentColor"><path d="M2.8 10.2 11.1 3.4a1.4 1.4 0 0 1 1.8 0l8.3 6.8a1.3 1.3 0 0 1-.8 2.3H19v7a1.5 1.5 0 0 1-1.5 1.5h-3.8v-6h-3.4v6H6.5A1.5 1.5 0 0 1 5 19.5v-7h-1a1.3 1.3 0 0 1-1.2-2.3Z"/></svg>;
+    if (name === "users") return <svg {...common} viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7" r="4"/><path d="M2.5 20v-1.3A5.7 5.7 0 0 1 8.2 13h1.6a5.7 5.7 0 0 1 5.7 5.7V20H2.5Z"/><path d="M16 3.5a3.8 3.8 0 0 1 0 7.2 5.8 5.8 0 0 1 5.5 5.8V20h-3v-1.3a8.6 8.6 0 0 0-3.2-6.7 5.8 5.8 0 0 0 .7-8.5Z"/></svg>;
+    if (name === "receipt") return <svg {...common} viewBox="0 0 24 24" fill="currentColor"><path d="M5 2.5h12.2L21 6.3v15.2l-3-1.7-3 1.7-3-1.7-3 1.7-4-1.7V4a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5" fill="none" stroke="#1e40af" strokeWidth="1.7" strokeLinecap="round"/></svg>;
+    if (name === "wallet") return <svg {...common} viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h15a1.5 1.5 0 0 1 1.5 1.5V19a1.5 1.5 0 0 1-1.5 1.5H5A3.5 3.5 0 0 1 1.5 17V7.5A3.5 3.5 0 0 1 5 4Z"/><path d="M2.5 8h17v3.5h-5a2.5 2.5 0 0 0 0 5h5" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="15.5" cy="14" r="1" fill="#1e40af"/></svg>;
+    return <svg {...common} viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 10 5.4-10 5.4L2 7.9l10-5.4Zm-8 9.2 8 4.3 8-4.3 2 1.1-10 5.4-10-5.4 2-1.1Zm0 5 8 4.3 8-4.3 2 1.1-10 5.4-10-5.4 2-1.1Z"/></svg>;
+  }
+  const outline = { ...common, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (name === "home") return <svg {...outline}><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>;
+  if (name === "users") return <svg {...outline}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+  if (name === "receipt") return <svg {...outline}><path d="M4 3h13l3 3v15l-3-1.5L14 21l-3-1.5L8 21l-4-1.5z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>;
+  if (name === "wallet") return <svg {...outline}><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H5a2 2 0 0 1-2-2V6.5A2.5 2.5 0 0 1 5.5 4"/><path d="M3 8h17v4h-5a2 2 0 0 0 0 4h5"/><path d="M15 14h.01"/></svg>;
+  return <svg {...outline}><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>;
 }
-
 function MoreMenu({ onOpenModule }: { onOpenModule: (module: string) => void }) {
   const items = [
     { title: "Buku Kas", description: "Catatan pemasukan dan pengeluaran" },
