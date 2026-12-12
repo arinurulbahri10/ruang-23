@@ -133,9 +133,15 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         </div>
       </header>
 
-      <section className="dashboard-welcome">
-        <div className="dashboard-welcome-main"><div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div><div><p className="eyebrow">RUANG KERJA PENGURUS</p><h2>Selamat datang, {displayName}.</h2><p>Administrasi RT, lebih tertata.</p></div></div>
-        <span className="role-chip">{roleLabel(role)}</span>
+      <section className="dashboard-welcome" aria-label="Sapaan pengguna">
+        <div className="dashboard-welcome-main">
+          <div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div>
+          <div className="dashboard-welcome-copy">
+            <h2>Hallo, {displayName}!</h2>
+            <p>Administrasi RT, lebih tertata.</p>
+            <span className="role-chip">{roleLabel(role)}</span>
+          </div>
+        </div>
       </section>
 
       {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}

@@ -68,9 +68,41 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: transparent;
   box-shadow: none;
 }
-.dashboard-welcome .eyebrow { color: var(--r23-muted); }
-.dashboard-welcome h2 { color: var(--r23-text); }
-.dashboard-welcome p:not(.eyebrow) { color: #475569; }
+.dashboard-welcome .dashboard-welcome-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.dashboard-welcome-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.dashboard-welcome h2 {
+  margin: 0;
+  color: var(--r23-text);
+  font-size: clamp(21px, 5vw, 25px);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.dashboard-welcome p:not(.eyebrow) {
+  margin: 5px 0 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dashboard-welcome .role-chip {
+  align-self: flex-start;
+  margin-top: 9px;
+}
+@media (max-width: 760px) {
+  .dashboard-welcome { margin: 0 0 16px; padding: 0 2px; }
+  .dashboard-welcome .dashboard-welcome-main { gap: 12px; }
+  .dashboard-welcome h2 { font-size: clamp(20px, 5vw, 24px); }
+}
 
 /* Flat finance surfaces with restrained navy gradient. */
 .dashboard-balance {
