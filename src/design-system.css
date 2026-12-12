@@ -313,3 +313,11 @@ textarea {
     margin-top: -22px;
   }
 }
+
+
+/* Header icon polish: reduce glyphs while preserving button hit areas and layout. */
+.app-global-header .app-global-actions svg,
+.app-global-header .app-global-exit svg {
+  width: 18px;
+  height: 18px;
+}
