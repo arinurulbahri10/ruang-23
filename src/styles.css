@@ -3083,3 +3083,91 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
     height:28px;
   }
 }
+
+
+/* Global curved brand header — shared by all authenticated modules. */
+@media(max-width:760px) {
+  body { background:#eaf2ff; }
+  .app-shell.app-shell-with-mobile-nav {
+    width:100%;
+    max-width:none;
+    min-height:100vh;
+    padding:0 0 calc(94px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(145deg,#2563eb 0%,#1e40af 48%,#172554 100%);
+  }
+  .app-shell-with-mobile-nav > .module-top-header {
+    position:relative;
+    isolation:isolate;
+    display:flex;
+    align-items:flex-end;
+    width:100%;
+    min-height:calc(174px + env(safe-area-inset-top,0px));
+    margin:0;
+    padding:calc(35px + env(safe-area-inset-top,0px)) 20px 43px;
+    overflow:hidden;
+    border:0;
+    border-radius:0;
+    color:#fff;
+    background:linear-gradient(120deg,#2563eb 0%,#1e40af 56%,#172554 100%);
+    box-shadow:none;
+  }
+  .app-shell-with-mobile-nav > .module-top-header::before,
+  .app-shell-with-mobile-nav > .module-top-header::after {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    pointer-events:none;
+  }
+  .app-shell-with-mobile-nav > .module-top-header::before {
+    left:27%; right:-10%; bottom:-54px; height:105px;
+    border-radius:48% 52% 0 0 / 65% 80% 0 0;
+    background:linear-gradient(110deg,rgba(37,99,235,.55),rgba(14,74,180,.8));
+    transform:rotate(-4deg);
+  }
+  .app-shell-with-mobile-nav > .module-top-header::after {
+    left:53%; right:-12%; bottom:-67px; height:105px;
+    border-radius:52% 48% 0 0 / 72% 80% 0 0;
+    background:rgba(59,130,246,.28);
+    transform:rotate(4deg);
+  }
+  .module-top-brand { gap:13px; }
+  .module-top-mark {
+    flex-basis:58px; width:58px; height:58px;
+    border:2px solid rgba(255,255,255,.55);
+    border-radius:16px;
+    background:rgba(255,255,255,.12);
+    font-size:26px;
+  }
+  .module-top-identity small { font-size:10px; letter-spacing:.14em; }
+  .module-top-identity strong { font-size:23px; }
+  .module-top-identity em { font-size:11px; }
+  .module-header-exit {
+    flex:0 0 42px; width:42px; height:42px;
+    border:1px solid rgba(255,255,255,.35);
+    border-radius:13px;
+    color:#fff; background:rgba(255,255,255,.12);
+  }
+  .app-shell-with-mobile-nav > .page-section,
+  .app-shell-with-mobile-nav > .more-menu-page {
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:560px;
+    margin:-22px auto 0;
+    padding:22px 16px 28px;
+    border-radius:30px 30px 0 0;
+    background:var(--ds-surface,#f8fafc);
+    box-shadow:0 -6px 24px rgba(15,23,42,.045);
+  }
+  .app-shell-with-mobile-nav > .page-section .page-heading {
+    margin-top:0;
+  }
+  .app-shell-with-mobile-nav > .more-menu-page {
+    padding-top:24px;
+  }
+}
+@media(min-width:761px) {
+  .app-shell-with-mobile-nav > .module-top-header {
+    background:linear-gradient(120deg,#2563eb 0%,#1e40af 56%,#172554 100%);
+  }
+}
