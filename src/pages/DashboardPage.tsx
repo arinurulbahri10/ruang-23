@@ -102,6 +102,8 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           ? loadAll<{ id: string }>(() => client.from("akun_kas").select("id").eq("is_active", true).order("id", { ascending: true }))
           : Promise.resolve([]),
       ]);
+      setChartRows(txRows as ChartTx[]);
+      const currentTxRows = txRows.filter((row) => row.tanggal_transaksi >= start);
       let balance: number | null = null;
       const accountIds = accountRows.map((a) => a.id);
       if (kasPermission.can_view && accountIds.length) {
@@ -115,12 +117,13 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         bills: billRows.length,
         outstanding: billRows.filter((row) => Number(row.sisa_tagihan ?? 0) > 0).length,
         paid: paymentRows.reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
-        income: txRows.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
-        expense: txRows.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
+        income: currentTxRows.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
+        expense: currentTxRows.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
         balance,
       });
     } catch {
       setSummary(empty);
+      setChartRows([]);
       setError("Ringkasan belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba perbarui.");
     } finally {
       setLoading(false);
