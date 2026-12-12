@@ -932,3 +932,99 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
  .dashboard-donut{width:100px}
  .dashboard-breakdown-empty-copy{padding-left:10px}
 }
+
+
+/* Compact dashboard finance period selector — approved mobile refinement. */
+.dashboard-trend-filters {
+  gap: 9px;
+  margin: 13px 0;
+}
+.dashboard-trend-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+}
+.dashboard-trend-tabs button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dashboard-trend-tabs button svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+.dashboard-trend-control { gap: 5px; }
+.dashboard-trend-date-field { min-width: 0; }
+.dashboard-trend-date-field > svg {
+  left: 10px;
+  width: 16px;
+  height: 16px;
+}
+.dashboard-trend-date-field input,
+.dashboard-trend-date-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 7px 34px 7px 36px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.dashboard-trend-date-field select {
+  appearance: none;
+  -webkit-appearance: none;
+}
+.dashboard-trend-date-field::after {
+  position: absolute;
+  right: 11px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid #64748b;
+  border-bottom: 1.8px solid #64748b;
+  content: "";
+  pointer-events: none;
+  transform: translateY(-2px) rotate(45deg);
+}
+.dashboard-trend-range {
+  gap: 9px;
+}
+@media (max-width: 420px) {
+  .dashboard-trend-tabs { gap: 2px; padding: 3px; }
+  .dashboard-trend-tabs button {
+    min-height: 35px;
+    gap: 4px;
+    padding: 0 3px;
+    font-size: 10.5px;
+  }
+  .dashboard-trend-tabs button svg {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+  }
+  .dashboard-trend-date-field input,
+  .dashboard-trend-date-field select {
+    min-height: 38px;
+    padding-left: 33px;
+    padding-right: 29px;
+    font-size: 11px;
+  }
+  .dashboard-trend-date-field > svg { left: 9px; width: 15px; height: 15px; }
+  .dashboard-trend-date-field::after { right: 10px; }
+  .dashboard-trend-range { gap: 8px; }
+}
+@media (max-width: 360px) {
+  .dashboard-trend-tabs button { gap: 3px; font-size: 10px; }
+  .dashboard-trend-tabs button svg { width: 13px; height: 13px; flex-basis: 13px; }
+}
