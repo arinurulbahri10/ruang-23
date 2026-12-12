@@ -137,9 +137,11 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         <div className="dashboard-welcome-main">
           <div className="dashboard-avatar">{avatarUrl ? <img src={avatarUrl} alt="Foto profil" /> : displayName.trim()[0]?.toUpperCase() ?? "P"}</div>
           <div className="dashboard-welcome-copy">
-            <h2>Hallo, {displayName}!</h2>
+            <div className="dashboard-welcome-heading">
+              <h2>Hallo, {displayName}!</h2>
+              <span className="role-chip"><HeaderIcon name="shield-check" />{roleLabel(role)}</span>
+            </div>
             <p>Administrasi RT, lebih tertata.</p>
-            <span className="role-chip">{roleLabel(role)}</span>
           </div>
         </div>
       </section>
@@ -185,8 +187,9 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 }
 
 
-function HeaderIcon({ name }: { name: "bell" | "logout" }) {
+function HeaderIcon({ name }: { name: "bell" | "logout" | "shield-check" }) {
   const common = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "bell") return <svg {...common}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>;
+  if (name === "shield-check") return <svg {...common}><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>;
   return <svg {...common}><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>;
 }

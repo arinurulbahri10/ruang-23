@@ -94,9 +94,34 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-size: 13px;
   line-height: 1.45;
 }
+.dashboard-welcome-heading {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+}
 .dashboard-welcome .role-chip {
-  align-self: flex-start;
-  margin-top: 9px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--r23-border);
+  border-radius: 999px;
+  color: var(--r23-royal);
+  background: var(--r23-soft-blue);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.dashboard-welcome .role-chip svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
 }
 @media (max-width: 760px) {
   .dashboard-welcome { margin: 0 0 16px; padding: 0 2px; }
