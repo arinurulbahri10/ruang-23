@@ -1231,3 +1231,24 @@ input:focus, select:focus, textarea:focus {
   outline-offset: 2px;
   box-shadow: var(--r23-focus, 0 0 0 3px rgb(37 99 235 / 18%));
 }
+
+
+/* BASELINE HEADER RUANG 23 — approved reference shape.
+   Keep the existing header height, brand layout, icon sizes and solid navy.
+   The curve belongs to the navy header itself; content starts beneath it. */
+@media (max-width: 760px) {
+  .app-global-header {
+    border-radius: 0 0 30px 30px !important;
+    margin-bottom: 0 !important;
+    background: #172554 !important;
+  }
+
+  .app-content-surface {
+    margin-top: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .app-content-surface.dashboard-content-surface {
+    margin-top: 0 !important;
+  }
+}
