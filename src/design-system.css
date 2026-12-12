@@ -1202,17 +1202,23 @@ input:focus, select:focus, textarea:focus {
 }
 
 
-/* SINGLE MOBILE HEADER BASELINE — approved navy curve, unchanged header geometry. */
+/* SHARED MOBILE HEADER/SHEET — white content panel overlaps navy header
+   with the wide upper corner curve from the approved Keluarga reference. */
 @media (max-width:760px) {
   .app-global-header {
+    position:relative;
     z-index:5;
     margin-bottom:0 !important;
-    border-radius:0 0 30px 30px !important;
+    border-radius:0 !important;
     background:#172554 !important;
   }
   .app-content-surface,
   .app-content-surface.dashboard-content-surface {
-    margin-top:0 !important;
-    border-radius:0 !important;
+    position:relative;
+    z-index:6;
+    margin-top:-38px !important;
+    padding-top:60px !important;
+    border-radius:40px 40px 0 0 !important;
+    background:#f5f8fc !important;
   }
 }
