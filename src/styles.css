@@ -3171,3 +3171,36 @@ button > svg, .text-button > svg, .back-button > svg { flex:0 0 auto; }
     background:linear-gradient(120deg,#2563eb 0%,#1e40af 56%,#172554 100%);
   }
 }
+
+
+/* Match the dashboard brand header to the same curved shell treatment. */
+@media(max-width:760px) {
+  .app-with-mobile-nav { background:#eaf2ff; }
+  .dashboard-page {
+    position:relative;
+    isolation:isolate;
+    width:100%;
+    max-width:560px;
+    min-height:100vh;
+    margin:0 auto;
+    padding:0 12px 28px;
+  }
+  .dashboard-page::before {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    top:calc(156px + env(safe-area-inset-top,0px));
+    left:0; right:0; bottom:0;
+    border-radius:30px 30px 0 0;
+    background:var(--ds-surface,#f8fafc);
+    box-shadow:0 -6px 24px rgba(15,23,42,.045);
+  }
+  .dashboard-page > .dashboard-topbar {
+    min-height:calc(174px + env(safe-area-inset-top,0px));
+    margin:0 -12px -22px;
+    padding:calc(35px + env(safe-area-inset-top,0px)) 16px 43px;
+    border-radius:0;
+    display:flex;
+    align-items:flex-end;
+  }
+}
