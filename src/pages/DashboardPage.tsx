@@ -316,6 +316,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           <div className="dashboard-trend-empty-illustration"><TrendFilterIcon type="chart" /></div>
           <strong>Grafik belum tersedia</strong>
           <span>Menunggu data transaksi</span>
+          <div className="dashboard-trend-legend"><span><i className="income" />Pemasukan</span><span><i className="expense" />Pengeluaran</span></div>
         </div> : <div className="dashboard-trend-chart">
           <div className="dashboard-trend-legend"><span><i className="income" />Pemasukan</span><span><i className="expense" />Pengeluaran</span></div>
           <svg viewBox="0 0 320 150" role="img" aria-label="Grafik garis pemasukan dan pengeluaran">
