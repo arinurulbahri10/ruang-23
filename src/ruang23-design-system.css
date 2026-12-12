@@ -605,3 +605,72 @@ table th, table td { border-color: var(--r23-border); }
   .dashboard-month-period { gap: 6px; font-size: 11px; }
   .dashboard-month-period svg { width: 17px; height: 17px; flex-basis: 17px; }
 }
+
+
+/* Dashboard quick-access cards: four compact tiles using the header's solid navy/blue palette. */
+.dashboard-modules { margin-top: 18px; }
+.dashboard-module-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.dashboard-modules .dashboard-module-card {
+  display: flex;
+  min-width: 0;
+  min-height: 94px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 4px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 15px;
+  color: #fff;
+  text-align: center;
+  box-shadow: none;
+}
+.dashboard-modules .dashboard-module-card:nth-child(1) { background: #0f1f4d; }
+.dashboard-modules .dashboard-module-card:nth-child(2) { background: #172f68; }
+.dashboard-modules .dashboard-module-card:nth-child(3) { background: #174aa7; }
+.dashboard-modules .dashboard-module-card:nth-child(4) { background: #2563eb; }
+.dashboard-modules .dashboard-module-card > .dashboard-module-icon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border-radius: 0;
+  color: #fff;
+  background: transparent;
+}
+.dashboard-modules .dashboard-module-icon svg { display: block; width: 26px; height: 26px; }
+.dashboard-modules .dashboard-module-card > .dashboard-module-label {
+  display: block;
+  min-width: 0;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.dashboard-modules .dashboard-module-card:hover,
+.dashboard-modules .dashboard-module-card:focus-visible {
+  border-color: rgb(255 255 255 / 72%);
+  outline: 2px solid rgb(37 99 235 / 30%);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.dashboard-modules .dashboard-secondary-nav { margin-top: 14px; }
+:root[data-theme="dark"] .dashboard-modules .dashboard-module-card,
+:root[data-theme="system"] .dashboard-modules .dashboard-module-card { color: #fff; }
+@media (min-width: 761px) {
+  .dashboard-modules .dashboard-module-card { min-height: 104px; gap: 9px; }
+  .dashboard-modules .dashboard-module-icon svg { width: 28px; height: 28px; }
+  .dashboard-modules .dashboard-module-card > .dashboard-module-label { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .dashboard-module-grid { gap: 6px; }
+  .dashboard-modules .dashboard-module-card { min-height: 80px; gap: 6px; padding: 8px 2px; border-radius: 12px; }
+  .dashboard-modules .dashboard-module-icon svg { width: 23px; height: 23px; }
+  .dashboard-modules .dashboard-module-card > .dashboard-module-label { font-size: 9px; }
+}
