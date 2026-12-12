@@ -992,3 +992,74 @@ input:focus, select:focus, textarea:focus {
   .report-page, .report-paper { margin:0 !important; padding:0 !important; border:0 !important; box-shadow:none !important; }
   .report-paper { width:100%; }
 }
+
+
+/* Pengaturan, Arsip, and Undangan — consistent management surfaces. */
+.settings-page, .archive-page, .invitation-page { color:#152238; }
+.settings-heading h2, .settings-page h2 { color:#172554; }
+.settings-card, .more-menu-list > button, .archive-list, .invitation-preview {
+  border:1px solid #e7edf5 !important; border-radius:16px !important;
+  background:#fff !important; box-shadow:0 3px 12px rgb(28 57 93 / 4%) !important;
+}
+.settings-card { padding:15px !important; }
+.more-menu-list { display:grid; gap:8px; }
+.more-menu-list > button {
+  min-height:64px; padding:11px 12px; gap:10px;
+}
+.more-menu-copy strong { color:#25354d; font-size:11px; }
+.more-menu-copy small { color:#8795a8; font-size:9px; }
+.more-menu-arrow { color:#9aa6b5; }
+.archive-form, .invitation-form { padding:15px !important; }
+.archive-toolbar {
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+  align-items:end; gap:9px; margin:12px 0;
+  padding:13px; border:1px solid #e7edf5; border-radius:15px; background:#fff;
+}
+.archive-toolbar label { display:grid; gap:5px; color:#718096; font-size:10px; font-weight:650; }
+.archive-toolbar label:nth-of-type(2) { grid-column:1 / -1; }
+.archive-toolbar button { min-height:38px; padding:7px 10px; font-size:10px; }
+.archive-list { padding:14px !important; }
+.archive-row {
+  display:flex; align-items:center; gap:10px; padding:11px 0;
+  border-top:1px solid #eef2f7;
+}
+.archive-file-icon {
+  display:grid; place-items:center; flex:0 0 36px; width:36px; height:36px;
+  border-radius:11px; color:#2563eb; background:#edf4ff; font-size:9px; font-weight:800;
+}
+.archive-file-info { display:grid; flex:1; min-width:0; gap:4px; }
+.archive-file-info strong { color:#25354d; font-size:10px; overflow-wrap:anywhere; }
+.archive-file-info small { color:#8795a8; font-size:9px; }
+.archive-row-actions { display:flex; flex-wrap:wrap; gap:5px; }
+.archive-row-actions button { min-height:30px; padding:5px 7px; font-size:9px; }
+.invitation-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:13px; }
+.invitation-form { display:grid; gap:10px; }
+.invitation-preview { padding:14px !important; }
+.invitation-paper {
+  min-height:440px; padding:20px; border:1px solid #edf1f6; border-radius:10px;
+  color:#25354d; background:#fff; box-shadow:0 2px 8px rgb(28 57 93 / 4%);
+  font-size:10px; line-height:1.6;
+}
+.invitation-paper header { text-align:center; }
+.invitation-paper header strong { font-size:9px; letter-spacing:.08em; }
+.invitation-paper header h3 { margin:6px 0 2px; color:#172554; font-size:16px; }
+.invitation-paper header small { color:#718096; font-size:9px; }
+.invitation-paper h4 { margin:18px 0; color:#172554; text-align:center; font-size:13px; text-decoration:underline; }
+.invitation-paper dl { display:grid; gap:5px; margin:12px 0; }
+.invitation-paper dl > div { display:grid; grid-template-columns:90px 1fr; gap:7px; }
+.invitation-paper dt { color:#718096; }
+.invitation-paper dd { margin:0; color:#25354d; font-weight:650; }
+.invitation-body { white-space:pre-wrap; }
+.invitation-sign { display:grid; justify-items:end; gap:4px; margin-top:22px; }
+.invitation-sign strong, .invitation-sign b { color:#25354d; }
+@media (max-width:760px) {
+  .invitation-layout { grid-template-columns:1fr; }
+  .invitation-preview { order:2; }
+  .archive-toolbar { grid-template-columns:1fr 1fr; }
+  .archive-toolbar label:first-child { grid-column:1 / -1; }
+  .archive-toolbar label:nth-of-type(2) { grid-column:auto; }
+  .archive-toolbar button { min-width:0; }
+  .archive-row { align-items:flex-start; flex-wrap:wrap; }
+  .archive-file-info { flex-basis:calc(100% - 48px); }
+  .archive-row-actions { margin-left:46px; }
+}
