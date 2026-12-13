@@ -1404,3 +1404,281 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 :root[data-theme="dark"] .iuran-modal-close,:root[data-theme="dark"] .iuran-type-menu>button,:root[data-theme="dark"] .iuran-modal .type-edit-form{border-color:#475569;background:#17243a;color:#e2e8f0}
 :root[data-theme="dark"] .iuran-type-menu small{color:#94a3b8}
 @media(max-width:600px){.iuran-modal-backdrop{align-items:flex-end;padding:0}.iuran-modal{width:100%;max-height:94dvh;border-radius:20px 20px 0 0;padding:15px 14px calc(18px + env(safe-area-inset-bottom))}.iuran-modal-full{min-height:70dvh}.iuran-modal-sheet{max-height:82dvh}.iuran-modal-header h3{font-size:18px}}
+
+
+/* Draft period form — compact two-column detail card and green recipient selection. */
+.iuran-page-redesign .iuran-period-form {
+  display:grid;
+  gap:12px;
+  margin:12px 0 20px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.iuran-page-redesign .iuran-period-form > .section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0;
+  padding:0 2px 2px;
+}
+.iuran-page-redesign .iuran-period-form > .section-heading h3 {
+  margin:0;
+  color:#172554;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:-.035em;
+}
+.iuran-page-redesign .iuran-period-form > .section-heading .text-button {
+  min-height:34px;
+  padding:0 5px;
+  color:#2563eb;
+  font-size:12px;
+  font-weight:750;
+}
+.iuran-period-details {
+  overflow:hidden;
+  border:1px solid #d5e1f5;
+  border-radius:17px;
+  background:#f4f7ff;
+}
+.iuran-form-section-heading {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:12px 14px;
+  border-bottom:1px solid #e4ebf8;
+  background:#edf3ff;
+}
+.iuran-form-section-heading h4 {
+  margin:0;
+  color:#172554;
+  font-size:14px;
+  font-weight:800;
+}
+.iuran-form-section-icon {
+  display:grid;
+  place-items:center;
+  width:25px;
+  height:25px;
+  border-radius:8px;
+  color:#1e3a8a;
+  background:#dce8ff;
+  font-size:17px;
+}
+.iuran-period-details .form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px 14px;
+  padding:13px;
+}
+.iuran-period-details .form-grid label {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+  color:#243653;
+  font-size:11px;
+  font-weight:700;
+}
+.iuran-field-label {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:17px;
+}
+.iuran-field-label > span {
+  display:inline-grid;
+  place-items:center;
+  width:16px;
+  flex:0 0 16px;
+  color:#172554;
+  font-size:15px;
+  line-height:1;
+}
+.iuran-period-details .form-grid input,
+.iuran-period-details .form-grid select,
+.iuran-period-details .form-grid textarea {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:39px;
+  margin:0;
+  padding:8px 10px;
+  border:1px solid #cbd5e1;
+  border-radius:11px;
+  background:#fff;
+  color:#0f172a;
+  font-size:11px;
+  font-weight:500;
+}
+.iuran-period-details .form-grid input::placeholder,
+.iuran-period-details .form-grid textarea::placeholder { color:#94a3b8; }
+.iuran-period-details .form-grid .iuran-notes-field { grid-column:1 / -1; }
+.iuran-period-details .form-grid textarea {
+  min-height:68px;
+  resize:vertical;
+  font-family:inherit;
+}
+.iuran-recipient-card {
+  overflow:hidden;
+  padding:0 12px 12px;
+  border:1px solid #b9ebd0;
+  border-radius:17px;
+  background:#f7fdf9;
+  box-shadow:0 2px 8px rgb(16 185 129 / 5%);
+  position:relative;
+}
+.iuran-recipient-card::before {
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3px;
+  background:#16a34a;
+}
+.iuran-recipient-heading {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:65px;
+  margin:0 -12px 10px;
+  padding:9px 12px 9px 16px;
+  background:#eafaf1;
+}
+.iuran-recipient-heading-icon {
+  display:grid;
+  place-items:center;
+  width:35px;
+  height:35px;
+  flex:0 0 35px;
+  border-radius:11px;
+  color:#15803d;
+  background:#d9fbe7;
+  font-size:19px;
+}
+.iuran-recipient-heading > div:nth-child(2) { flex:1; min-width:0; }
+.iuran-recipient-heading h3 {
+  margin:0 0 3px;
+  color:#14264f;
+  font-size:13px;
+  font-weight:800;
+}
+.iuran-recipient-heading p {
+  margin:0;
+  color:#64748b;
+  font-size:10px;
+}
+.iuran-select-results {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:32px;
+  padding:0 9px;
+  border:1px solid #bbf7d0;
+  border-radius:10px;
+  color:#15803d;
+  background:#dcfce7;
+  font-size:10px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.iuran-recipient-search {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:39px;
+  margin:0 0 9px;
+  padding:0 10px;
+  border:1px solid #cbd5e1;
+  border-radius:11px;
+  color:#64748b;
+  background:#fff;
+}
+.iuran-recipient-search > span { font-size:20px; line-height:1; }
+.iuran-recipient-search input {
+  width:100%;
+  min-width:0;
+  min-height:37px;
+  margin:0;
+  padding:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:#0f172a;
+  font-size:11px;
+  box-shadow:none;
+}
+.iuran-recipient-search input:focus { outline:0; border:0; box-shadow:none; }
+.iuran-period-recipient-list {
+  display:grid;
+  gap:0;
+  overflow:hidden;
+  border:1px solid #e1e8f0;
+  border-radius:12px;
+  background:#fff;
+}
+.iuran-period-recipient-row {
+  display:grid;
+  grid-template-columns:20px 34px minmax(0,1fr);
+  align-items:center;
+  gap:9px;
+  min-height:51px;
+  padding:6px 9px;
+  border:0;
+  border-bottom:1px solid #edf1f5;
+  border-radius:0;
+  background:#fff;
+}
+.iuran-period-recipient-row:last-child { border-bottom:0; }
+.iuran-period-recipient-row > input { width:17px; height:17px; margin:0; accent-color:#1749c5; }
+.iuran-recipient-person-icon {
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  color:#172554;
+  background:#eef3ff;
+  font-size:17px;
+}
+.iuran-period-recipient-row .iuran-recipient-person { display:grid; gap:2px; min-width:0; }
+.iuran-period-recipient-row .iuran-recipient-person strong { color:#14264f; font-size:11px; line-height:1.2; }
+.iuran-period-recipient-row .iuran-recipient-person small { color:#64748b; font-size:9px; }
+.iuran-period-submit { padding:0 2px; }
+.iuran-period-submit .primary-button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  min-height:48px;
+  border:0;
+  border-radius:13px;
+  color:#fff;
+  background:#1749c5;
+  box-shadow:0 4px 12px rgb(23 73 197 / 16%);
+  font-size:13px;
+  font-weight:800;
+}
+.iuran-page-redesign { padding-bottom:calc(34px + env(safe-area-inset-bottom)); }
+@media(max-width:520px) {
+  .iuran-period-details .form-grid { gap:10px 9px; padding:11px; }
+  .iuran-period-details .form-grid label { font-size:10px; }
+  .iuran-period-details .form-grid input,
+  .iuran-period-details .form-grid select,
+  .iuran-period-details .form-grid textarea { min-height:38px; padding:7px 8px; font-size:10px; }
+  .iuran-recipient-heading { gap:7px; padding-left:14px; }
+  .iuran-recipient-heading h3 { font-size:12px; }
+  .iuran-recipient-heading p { font-size:9px; }
+  .iuran-select-results { min-height:30px; padding:0 7px; font-size:9px; }
+  .iuran-period-recipient-row { min-height:48px; }
+}
+@media(max-width:360px) {
+  .iuran-period-details .form-grid { grid-template-columns:1fr; }
+  .iuran-period-details .form-grid .iuran-notes-field { grid-column:auto; }
+  .iuran-recipient-heading { flex-wrap:wrap; }
+  .iuran-select-results { margin-left:auto; }
+}
