@@ -284,7 +284,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           <span>{periods.filter((p) => p.status === "published").length} Terbit</span>
         </div>
 
-      {activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
+      {!loading && activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
       {loading ? <div className="empty-state">Memuat data iuran…</div> : periods.length === 0 ? <div className="empty-state">Belum ada periode iuran. Buat draf periode pertama untuk memulai.</div> : (
         <div className="period-list">{periods.map((period) => (
           <button key={period.id} className={`period-card ${selectedPeriod === period.id ? "selected" : ""}`} type="button" onClick={() => void openPeriod(period)}>
@@ -352,7 +352,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           </div>
         </div>
 
-      {activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
+      {!loading && activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
       {loading ? <div className="empty-state">Memuat data iuran…</div> : periods.length === 0 ? <div className="empty-state">Belum ada periode iuran. Buat draf periode pertama untuk memulai.</div> : (
         <div className="period-list">{periods.map((period) => (
           <button key={period.id} className={`period-card ${selectedPeriod === period.id ? "selected" : ""}`} type="button" onClick={() => void openPeriod(period)}>
