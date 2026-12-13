@@ -1090,7 +1090,7 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .iuran-page-redesign .iuran-summary>div:nth-child(4) { color:#6d28d9; border-color:#c4b5fd; background:#ede9fe; } /* Keluarga aktif */
 .iuran-page-redesign .iuran-summary strong { color:#14264f; font-size:21px; line-height:1.05; letter-spacing:-.04em; }
 .iuran-page-redesign .iuran-summary span { max-width:100%; color:#334155; font-size:9px; line-height:1.25; overflow-wrap:anywhere; }
-.iuran-page-redesign .dues-type-panel,.iuran-page-redesign .period-detail,.iuran-page-redesign .period-card { border-radius:16px; }
+.iuran-page-redesign .dues-type-panel,.iuran-page-redesign .period-detail { border-radius:16px; }
 .iuran-page-redesign .dues-type-panel { padding:13px; border:1px solid #dbe3ef; background:#fff; }
 .iuran-page-redesign .section-heading h2,.iuran-page-redesign .section-heading h3 { font-size:15px; letter-spacing:-.02em; }
 .iuran-page-redesign .dues-type-panel .section-heading { align-items:center; gap:8px; }
@@ -1115,9 +1115,6 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .iuran-page-redesign .recipient-row { padding:9px 10px; }
 .iuran-page-redesign .form-actions { gap:8px; margin-top:12px; }
 .iuran-page-redesign .form-actions button { min-height:39px; border-radius:11px; font-size:11px; }
-.iuran-page-redesign .period-card { padding:13px; border:1px solid #dbe3ef; box-shadow:0 3px 12px rgb(15 23 42 / 3%); }
-.iuran-page-redesign .period-card strong { font-size:13px; }
-.iuran-page-redesign .period-card>span:not(.period-status),.iuran-page-redesign .period-card small { font-size:10px; }
 @media(max-width:520px) {
  .iuran-page-redesign .iuran-titlebar { gap:10px; margin:6px 0 14px; }
  .iuran-page-redesign .family-title-icon { flex-basis:32px; width:32px; height:32px; }
