@@ -30,6 +30,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
   const [showForm, setShowForm] = useState(false);
   const [activeModal, setActiveModal] = useState<"tagihan" | "jenis" | "periode" | null>(null);
   const [showTypeCreate, setShowTypeCreate] = useState(false);
+  const [showTypeList, setShowTypeList] = useState(false);
   const [newTypeForm, setNewTypeForm] = useState({ kode: "", nama: "", tipe: "monthly" as "monthly" | "incidental", kategori_kas_id: "", kantong_dana_id: "" });
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -266,7 +267,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
         <button type="button" className="iuran-action-button" onClick={() => { setActiveModal("tagihan"); setError(""); }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H5V3z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg><span>Tagihan Iuran</span>
         </button>
-        <button type="button" className="iuran-action-button" onClick={() => { setActiveModal("jenis"); setShowTypeCreate(false); setError(""); }}>
+        <button type="button" className="iuran-action-button" onClick={() => { setActiveModal("jenis"); setShowTypeCreate(false); setShowTypeList(false); setError(""); }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Jenis Iuran</span>
         </button>
         <button type="button" className="iuran-action-button" onClick={startCreate} disabled={!canAdd || !draftRoles.includes(role ?? "") || activeTypes.length === 0}>
@@ -316,12 +317,12 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       </section>
       </div>}
 
-      {activeModal === "jenis" && <div className="iuran-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { setActiveModal(null); setShowTypeCreate(false); } }}>
+      {activeModal === "jenis" && <div className="iuran-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { setActiveModal(null); setShowTypeCreate(false); setShowTypeList(false); } }}>
         <section className="iuran-modal iuran-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="iuran-jenis-title">
-          <div className="iuran-modal-header"><h3 id="iuran-jenis-title">Jenis Iuran</h3><button type="button" className="iuran-modal-close" onClick={() => { setActiveModal(null); setShowTypeCreate(false); }} aria-label="Tutup">×</button></div>
-          {!showTypeCreate && <div className="iuran-type-menu">
+          <div className="iuran-modal-header"><h3 id="iuran-jenis-title">Jenis Iuran</h3><button type="button" className="iuran-modal-close" onClick={() => { setActiveModal(null); setShowTypeCreate(false); setShowTypeList(false); }} aria-label="Tutup">×</button></div>
+          {!showTypeCreate && !showTypeList && <div className="iuran-type-menu">
             <button type="button" onClick={() => { setShowTypeCreate(true); setNewTypeForm({ kode: "", nama: "", tipe: "monthly", kategori_kas_id: categories[0]?.id ?? "", kantong_dana_id: cashAccounts[0]?.kantong_dana_id ?? "" }); }}><span className="iuran-menu-icon">＋</span><span><strong>Buat Jenis Iuran</strong><small>Tambahkan jenis iuran baru</small></span><span>›</span></button>
-            <button type="button" onClick={() => setShowTypeCreate(false)}><span className="iuran-menu-icon">≡</span><span><strong>Daftar &amp; Pengaturan</strong><small>Lihat dan ubah jenis iuran</small></span><span>›</span></button>
+            <button type="button" onClick={() => setShowTypeList(true)}><span className="iuran-menu-icon">≡</span><span><strong>Daftar &amp; Pengaturan</strong><small>Lihat dan ubah jenis iuran</small></span><span>›</span></button>
           </div>}
           {showTypeCreate && <form className="type-edit-form" onSubmit={async (event) => {
             event.preventDefault();
@@ -344,7 +345,8 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
             </div><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowTypeCreate(false)}>Kembali</button><button className="primary-button" type="submit" disabled={saving || !canAdd}>{saving ? "Menyimpan…" : "Simpan jenis iuran"}</button></div>
           </form>}
           {error && <p className="alert error" role="alert">{error}</p>}
-          {showTypeCreate === false && <div className="iuran-type-list-wrap">
+          {showTypeList && <div className="iuran-type-list-wrap">
+            <button type="button" className="text-button" onClick={() => { setShowTypeList(false); setEditingType(null); }}>‹ Kembali ke menu</button>
       <section id="iuran-types" className="period-detail dues-type-panel">
         <div className="dues-type-list">{types.map((item) => <div className="dues-type-row" key={item.id}><div><strong>{item.nama}</strong><small>{item.tipe === "monthly" ? "Bulanan" : "Insidental"} · {categoryName(item.kategori_kas_id)}</small></div><span className={item.is_active ? "type-active" : "type-inactive"}>{item.is_active ? "Aktif" : "Nonaktif"}</span>{canEdit && ["super_admin", "bendahara"].includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEditType(item)}>Ubah</button>}</div>)}</div>
         {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
