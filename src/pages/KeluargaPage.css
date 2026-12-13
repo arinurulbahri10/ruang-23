@@ -428,3 +428,160 @@
     min-width:76px;
   }
 }
+
+
+/* Resident cards: compact two-column layout based on the approved mobile reference */
+.family-redesign .family-list-heading {
+  justify-content:flex-start;
+}
+.family-redesign .family-list-heading-title {
+  gap:10px;
+}
+.family-redesign .family-list-heading-title svg {
+  width:25px;
+  height:25px;
+  stroke-width:2.4;
+}
+.family-redesign .family-list-heading > span { display:none; }
+.family-redesign .family-cards-list {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  padding:0 12px;
+}
+.family-redesign .family-resident-card {
+  position:relative;
+  display:grid;
+  grid-template-columns:78px 1px minmax(0,1fr) 34px;
+  align-items:center;
+  column-gap:12px;
+  min-height:112px;
+  padding:14px 4px;
+  border-bottom:1px solid #e8edf5;
+  background:#fff;
+}
+.family-redesign .family-resident-card:last-child { border-bottom:0; }
+.family-redesign .family-resident-id {
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-height:76px;
+  padding:6px 3px;
+  border-radius:15px;
+  background:#eaf2ff;
+  color:#1d4ed8;
+  font-size:13px;
+  font-weight:800;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.family-redesign .family-resident-divider {
+  width:1px;
+  align-self:stretch;
+  background:#dbe3ef;
+}
+.family-redesign .family-resident-details {
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:8px;
+}
+.family-redesign .family-resident-name {
+  overflow:hidden;
+  color:#0f172a;
+  font-size:16px;
+  font-weight:800;
+  line-height:1.2;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.family-redesign .family-resident-status-row {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.family-redesign .family-resident-status-row .family-status-chip {
+  padding:5px 9px;
+  font-size:11px;
+}
+.family-redesign .family-resident-status-row .family-status-chip svg {
+  width:15px;
+  height:15px;
+}
+.family-redesign .family-resident-status-row .family-active-state,
+.family-redesign .family-resident-status-row .family-other-state {
+  font-size:11px;
+}
+.family-redesign .family-resident-status-row .family-active-state i,
+.family-redesign .family-resident-status-row .family-other-state i {
+  width:8px;
+  height:8px;
+}
+.family-redesign .family-resident-meta {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  color:#334155;
+  font-size:11px;
+}
+.family-redesign .family-resident-meta span {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.family-redesign .family-resident-meta svg {
+  width:16px;
+  height:16px;
+  flex:0 0 16px;
+}
+.family-redesign .family-resident-meta > i {
+  width:1px;
+  height:18px;
+  background:#dbe3ef;
+}
+.family-redesign .family-resident-actions {
+  align-self:start;
+  justify-self:end;
+}
+.family-redesign .family-resident-actions .family-action-button {
+  width:34px;
+  height:34px;
+  padding:0 0 7px;
+  border:1px solid #dbe3ef;
+  border-radius:11px;
+  background:#fff;
+  font-size:17px;
+}
+@media (max-width:520px) {
+  .family-redesign .family-cards-list { padding:0 9px; }
+  .family-redesign .family-resident-card {
+    grid-template-columns:66px 1px minmax(0,1fr) 30px;
+    column-gap:9px;
+    min-height:102px;
+    padding:12px 2px;
+  }
+  .family-redesign .family-resident-id {
+    min-height:66px;
+    border-radius:13px;
+    font-size:11px;
+  }
+  .family-redesign .family-resident-details { gap:7px; }
+  .family-redesign .family-resident-name { font-size:14px; }
+  .family-redesign .family-resident-status-row { gap:9px; }
+  .family-redesign .family-resident-status-row .family-status-chip { padding:4px 7px; font-size:10px; }
+  .family-redesign .family-resident-status-row .family-active-state,
+  .family-redesign .family-resident-status-row .family-other-state { font-size:10px; }
+  .family-redesign .family-resident-meta { gap:7px; font-size:10px; }
+  .family-redesign .family-resident-meta svg { width:14px; height:14px; flex-basis:14px; }
+  .family-redesign .family-resident-actions .family-action-button { width:30px; height:32px; }
+}
+@media (max-width:380px) {
+  .family-redesign .family-resident-card { grid-template-columns:58px 1px minmax(0,1fr) 28px; column-gap:7px; }
+  .family-redesign .family-resident-id { min-height:60px; font-size:10px; }
+  .family-redesign .family-resident-name { font-size:13px; }
+  .family-redesign .family-resident-meta { gap:5px; font-size:9px; }
+  .family-redesign .family-resident-status-row { gap:7px; }
+}
