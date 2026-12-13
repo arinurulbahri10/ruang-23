@@ -394,9 +394,17 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       </section>}
       {contentView === "periode-form" && showForm && (
         <form className="family-form iuran-form iuran-period-form" onSubmit={handleSave}>
-          <div className="section-heading"><h3>{selectedPeriod ? "Ubah draf periode" : "Buat draf periode"}</h3><button className="text-button" type="button" onClick={() => { setShowForm(false); setContentView("tagihan"); }}>Kembali</button></div>
           <section className="iuran-period-details">
-            <div className="iuran-form-section-heading"><span className="iuran-form-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><h4>Detail Periode</h4></div>
+            <div className="iuran-form-section-heading">
+              <div className="iuran-form-section-title">
+                <span className="iuran-form-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+                <h4>{selectedPeriod ? "Ubah Draf Periode" : "Buat Periode Baru"}</h4>
+              </div>
+              <button className="iuran-form-back" type="button" onClick={() => { setShowForm(false); setContentView("tagihan"); }} aria-label="Kembali ke daftar tagihan">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Kembali</span>
+              </button>
+            </div>
             <div className="form-grid">
               <label><span className="iuran-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>Jenis Iuran</span><select value={form.jenis_iuran_id} onChange={(e) => setForm({ ...form, jenis_iuran_id: e.target.value })} required><option value="">Pilih jenis iuran</option>{activeTypes.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.tipe === "monthly" ? "Bulanan" : "Insidental"}</option>)}</select></label>
               <label><span className="iuran-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>Nama Periode</span><input value={form.nama_periode} onChange={(e) => setForm({ ...form, nama_periode: e.target.value })} placeholder="Contoh: Januari 2027" required /></label>

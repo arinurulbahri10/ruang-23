@@ -1447,10 +1447,55 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .iuran-form-section-heading {
   display:flex;
   align-items:center;
-  gap:9px;
+  justify-content:space-between;
+  gap:10px;
   padding:12px 14px;
   border-bottom:1px solid #e4ebf8;
   background:#edf3ff;
+}
+.iuran-form-section-title {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+.iuran-form-section-heading h4 {
+  margin:0;
+  color:#172554;
+  font-size:14px;
+  font-weight:800;
+}
+.iuran-form-back {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  flex:0 0 auto;
+  min-height:32px;
+  padding:0 9px;
+  border:1px solid #c7d8ff;
+  border-radius:10px;
+  color:#2563eb;
+  background:#e5edff;
+  font:700 11px/1 inherit;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.iuran-form-back svg {
+  display:block;
+  width:16px;
+  height:16px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+@media(max-width:380px) {
+  .iuran-form-section-heading { gap:6px; padding:10px 11px; }
+  .iuran-form-section-title { gap:7px; }
+  .iuran-form-section-heading h4 { font-size:13px; }
+  .iuran-form-back { min-height:30px; padding:0 7px; font-size:10px; }
 }
 .iuran-form-section-heading h4 {
   margin:0;
