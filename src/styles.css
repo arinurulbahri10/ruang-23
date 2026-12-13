@@ -1979,3 +1979,72 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
   .iuran-page-redesign .iuran-card-back { min-height:30px; padding:0 7px; font-size:10px; }
   .iuran-page-redesign .iuran-period-picker select { min-height:40px; font-size:11px; }
 }
+
+
+/* Consistent headers and icon treatment for Iuran submenus and period views. */
+.iuran-page-redesign .iuran-submenu-panel,
+.iuran-page-redesign .dues-type-panel {
+  margin:0 0 14px;
+  padding:13px;
+  border:1px solid #dbe3ef;
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 3px 12px rgb(15 23 42 / 3%);
+}
+.iuran-page-redesign .iuran-subpage-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0 0 12px;
+  padding:0 0 10px;
+  border-bottom:1px solid #edf1f6;
+}
+.iuran-page-redesign .iuran-subpage-heading h3 {
+  margin:0;
+  color:#14264f;
+  font-size:15px;
+  line-height:1.25;
+  font-weight:800;
+  letter-spacing:-.03em;
+}
+.iuran-page-redesign .iuran-type-menu {
+  display:grid;
+  gap:8px;
+  margin:0;
+}
+.iuran-page-redesign .iuran-type-menu > button {
+  grid-template-columns:38px minmax(0,1fr) 17px;
+  min-height:62px;
+  padding:9px 10px;
+  border-radius:13px;
+  background:#f8fafc;
+}
+.iuran-page-redesign .iuran-menu-icon {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border-radius:11px;
+  color:#1d4ed8;
+  background:#eaf2ff;
+}
+.iuran-page-redesign .iuran-menu-icon svg,
+.iuran-page-redesign .iuran-menu-chevron {
+  display:block;
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.iuran-page-redesign .iuran-menu-chevron { color:#64748b; }
+.iuran-page-redesign .dues-type-panel .iuran-content-heading { margin-bottom:10px; }
+@media(max-width:520px) {
+  .iuran-page-redesign .iuran-submenu-panel,
+  .iuran-page-redesign .dues-type-panel { padding:12px; border-radius:15px; }
+  .iuran-page-redesign .iuran-subpage-heading h3 { font-size:14px; }
+  .iuran-page-redesign .iuran-type-menu > button { min-height:59px; padding:8px; }
+}
