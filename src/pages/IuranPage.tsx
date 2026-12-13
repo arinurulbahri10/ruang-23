@@ -17,7 +17,7 @@ const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "curren
 const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value + "T00:00:00"));
 const statusLabel: Record<Period["status"], string> = { draft: "Draf", published: "Terbit", closed: "Ditutup", cancelled: "Dibatalkan" };
 
-export default function IuranPage({ userId, role, onBack, onSignOut }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
+export default function IuranPage({ userId, role }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
   const { can_view: canView, can_add: canAdd, can_edit: canEdit, can_approve: canApprove, permissionLoading } = useModulePermission("iuran", userId, role === "super_admin");
   const [types, setTypes] = useState<DuesType[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -243,11 +243,10 @@ export default function IuranPage({ userId, role, onBack, onSignOut }: { userId:
   return (
     <section className="page-section iuran-page-redesign">
       <div className="family-titlebar iuran-titlebar">
-        <div className="family-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 6h13M8 10h8M8 13h6M4 19v-2.5A2.5 2.5 0 0 1 6.5 14H20"/></svg></div>
+        <div className="family-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 6h13M8 10h8M8 13h6M4 19v-2.5A2.5 2.5 0 0 1 6.5 14H20"/></svg></div>
         <div className="family-title-copy"><h2>Iuran</h2><p>Kelola jenis iuran, periode penagihan, dan keluarga penerima.</p></div>
+        <div className="iuran-title-illustration" aria-hidden="true"><svg viewBox="0 0 100 76" fill="none"><path d="M17 19h52a7 7 0 0 1 7 7v38H24a7 7 0 0 1-7-7V19Z" fill="#EAF2FF" stroke="#60A5FA" strokeWidth="3"/><path d="M29 31h34M29 42h24M29 53h29" stroke="#3B82F6" strokeWidth="4" strokeLinecap="round"/><circle cx="79" cy="18" r="10" fill="#A7F3D0"/><circle cx="12" cy="60" r="8" fill="#BFDBFE"/></svg></div>
       </div>
-      <div className="family-page-actions iuran-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
-
       <div className="family-summary iuran-summary">
         <div><strong>{activeTypes.length}</strong><span>Jenis aktif</span></div>
         <div><strong>{periods.filter((p) => p.status === "draft").length}</strong><span>Draf</span></div>
