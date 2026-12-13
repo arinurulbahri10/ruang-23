@@ -313,8 +313,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           </div>
         )}
       </section>
-
-      </section>
             {activePeriod && !showForm && activeModal === "tagihan" && (
         <section className="period-detail">
           <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
