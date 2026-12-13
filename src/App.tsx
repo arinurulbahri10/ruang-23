@@ -7,6 +7,7 @@ import IuranPage from "./pages/IuranPage";
 import PembayaranPage from "./pages/PembayaranPage";
 import BukuKasPage from "./pages/BukuKasPage";
 import DashboardPage from "./pages/DashboardPage";
+import AppHeader from "./components/AppHeader";
 import LaporanPage from "./pages/LaporanPage";
 import ArsipPage from "./pages/ArsipPage";
 import UndanganPage from "./pages/UndanganPage";
@@ -228,6 +229,7 @@ export default function App() {
     if (!profile) return <main className="app-shell"><Brand /><section className="auth-card"><p className="muted">Memeriksa hak akses pengurus…</p></section></main>;
     if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
     return <main className="app-shell app-shell-with-mobile-nav">
+      <AppHeader onSignOut={handleSignOut} onNotifications={() => setNotice("Notifikasi sedang disiapkan.")} />
       {activeModule === "Keluarga" ? <KeluargaPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Iuran" ? <IuranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pembayaran" ? <PembayaranPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Buku Kas" ? <BukuKasPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Laporan" ? <LaporanPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Arsip" ? <ArsipPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Undangan" ? <UndanganPage userId={session.user.id} role={profile.role} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} /> : activeModule === "Pengaturan" ? <PengaturanPage role={profile.role} userId={session.user.id} onBack={() => setActiveModule("Beranda")} onSignOut={handleSignOut} onOpenAppearance={() => setActiveModule("Pengaturan Tampilan")} /> : activeModule === "Pengaturan Tampilan" ? <PengaturanTampilanPage userId={session.user.id} onBack={() => setActiveModule("Pengaturan")} onSignOut={handleSignOut} /> : <MoreMenu onOpenModule={setActiveModule} />}
       <MobileBottomNav activeModule={activeModule} onNavigate={setActiveModule} />
     </main>;
@@ -237,6 +239,7 @@ export default function App() {
   if (!profile.is_active || !profile.role) return <main className="app-shell"><Brand /><section className="auth-card"><p className="eyebrow">AKSES DIBATASI</p><h2>{profile.is_active ? "Peran akun belum tersedia." : "Akun belum aktif."}</h2><p className="muted">Akun ini belum memiliki hak akses aktif ke modul RUANG 23. Hubungi Super Admin.</p><button className="signout-button" type="button" onClick={handleSignOut}>Keluar</button></section></main>;
 
   return <div className="app-with-mobile-nav">
+    <AppHeader onSignOut={handleSignOut} onNotifications={() => setNotice("Notifikasi sedang disiapkan.")} />
     <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} avatarUrl={profile.avatar_url} role={profile.role} userId={session.user.id} notice={notice} onSignOut={handleSignOut} onOpenModule={(module) => {
       if (["Keluarga", "Iuran", "Pembayaran", "Buku Kas", "Laporan", "Arsip", "Undangan", "Pengaturan", "Pengaturan Tampilan", "Lainnya"].includes(module)) setActiveModule(module);
       else setNotice(`${module} sedang disiapkan dan belum dibuka.`);
