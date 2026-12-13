@@ -395,10 +395,10 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           </div>
         </div>
         <div className="iuran-type-menu">
-          <button type="button" className={contentView === "jenis-create" ? "is-active" : ""} aria-pressed={contentView === "jenis-create"} onClick={() => { setNewTypeForm({ kode: "", nama: "", tipe: "monthly", kategori_kas_id: categories[0]?.id ?? "", kantong_dana_id: cashAccounts[0]?.kantong_dana_id ?? "" }); setContentView("jenis-create"); }}>
+          <button type="button" onClick={() => { setNewTypeForm({ kode: "", nama: "", tipe: "monthly", kategori_kas_id: categories[0]?.id ?? "", kantong_dana_id: cashAccounts[0]?.kantong_dana_id ?? "" }); setContentView("jenis-create"); }}>
             <span className="iuran-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>Buat Jenis Iuran</strong><small>Tambahkan jenis iuran baru</small></span><svg className="iuran-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
-          <button type="button" className={contentView === "jenis-list" ? "is-active" : ""} aria-pressed={contentView === "jenis-list"} onClick={() => setContentView("jenis-list")}>
+          <button type="button" onClick={() => setContentView("jenis-list")}>
             <span className="iuran-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><span><strong>Daftar &amp; Pengaturan</strong><small>Lihat dan ubah jenis iuran</small></span><svg className="iuran-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
         </div>
