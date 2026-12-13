@@ -74,3 +74,8 @@
   .family-status-column { flex-basis:64px; }
   .family-edit-button { padding-inline:0; }
 }
+
+@media (max-width:520px) {
+  .family-redesign .family-toolbar-redesign { align-items:center; flex-direction:row; }
+  .family-redesign .family-toolbar-redesign .family-add-button { width:auto; }
+}
