@@ -263,13 +263,13 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       {notice && <p className="alert success" role="status">{notice}</p>}
 
       <div className="iuran-action-grid" aria-label="Aksi iuran">
-        <button type="button" className="iuran-action-button" onClick={() => { setContentView("tagihan"); setShowForm(false); setEditingType(null); }}>
+        <button type="button" className={`iuran-action-button ${contentView === "tagihan" ? "is-active" : ""}`} aria-pressed={contentView === "tagihan"} onClick={() => { setContentView("tagihan"); setShowForm(false); setEditingType(null); }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H5V3z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg><span>Tagihan Iuran</span>
         </button>
-        <button type="button" className="iuran-action-button" onClick={() => { setContentView("jenis-menu"); setShowForm(false); setEditingType(null); }}>
+        <button type="button" className={`iuran-action-button ${contentView.startsWith("jenis-") ? "is-active" : ""}`} aria-pressed={contentView.startsWith("jenis-")} onClick={() => { setContentView("jenis-menu"); setShowForm(false); setEditingType(null); }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Jenis Iuran</span>
         </button>
-        <button type="button" className="iuran-action-button" onClick={() => { startCreate(); setContentView("periode-form"); }} disabled={!canAdd || !draftRoles.includes(role ?? "") || activeTypes.length === 0}>
+        <button type="button" className={`iuran-action-button ${contentView === "periode-form" ? "is-active" : ""}`} aria-pressed={contentView === "periode-form"} onClick={() => { startCreate(); setContentView("periode-form"); }} disabled={!canAdd || !draftRoles.includes(role ?? "") || activeTypes.length === 0}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v5M9.5 16.5h5"/></svg><span>Buat Periode</span>
         </button>
       </div>
@@ -395,10 +395,10 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           </div>
         </div>
         <div className="iuran-type-menu">
-          <button type="button" onClick={() => { setNewTypeForm({ kode: "", nama: "", tipe: "monthly", kategori_kas_id: categories[0]?.id ?? "", kantong_dana_id: cashAccounts[0]?.kantong_dana_id ?? "" }); setContentView("jenis-create"); }}>
+          <button type="button" className={contentView === "jenis-create" ? "is-active" : ""} aria-pressed={contentView === "jenis-create"} onClick={() => { setNewTypeForm({ kode: "", nama: "", tipe: "monthly", kategori_kas_id: categories[0]?.id ?? "", kantong_dana_id: cashAccounts[0]?.kantong_dana_id ?? "" }); setContentView("jenis-create"); }}>
             <span className="iuran-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>Buat Jenis Iuran</strong><small>Tambahkan jenis iuran baru</small></span><svg className="iuran-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
-          <button type="button" onClick={() => setContentView("jenis-list")}>
+          <button type="button" className={contentView === "jenis-list" ? "is-active" : ""} aria-pressed={contentView === "jenis-list"} onClick={() => setContentView("jenis-list")}>
             <span className="iuran-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><span><strong>Daftar &amp; Pengaturan</strong><small>Lihat dan ubah jenis iuran</small></span><svg className="iuran-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
         </div>
