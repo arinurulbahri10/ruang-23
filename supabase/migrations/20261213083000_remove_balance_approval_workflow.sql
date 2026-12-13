@@ -1,0 +1,98 @@
+-- Balance opening and adjustments are posted immediately for authorized finance roles.
+-- No new saldo_awal_kas record is created in pending_approval state.
+begin;
+
+create or replace function private.ajukan_saldo_awal(
+ p_akun_kas_id uuid,
+ p_tanggal_efektif date,
+ p_nominal_delta bigint,
+ p_is_initial boolean,
+ p_alasan text,
+ p_request_id uuid
+) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+ v_actor uuid := auth.uid();
+ v_id uuid;
+ v_account_active boolean;
+ v_current_balance bigint;
+begin
+ if v_actor is null or not private.has_any_role(array['super_admin','bendahara']::public.app_role[]) then
+  raise exception 'Hanya Super Admin atau Bendahara yang dapat mengatur saldo.';
+ end if;
+
+ if p_request_id is null or p_tanggal_efektif is null
+  or length(btrim(coalesce(p_alasan,''))) < 5
+  or (p_is_initial and p_nominal_delta < 0)
+  or (not p_is_initial and p_nominal_delta = 0) then
+  raise exception 'Data saldo tidak valid. Alasan minimal 5 karakter.';
+ end if;
+
+ select id into v_id from public.saldo_awal_kas where request_id=p_request_id;
+ if v_id is not null then return v_id; end if;
+
+ select is_active into v_account_active
+ from public.akun_kas where id=p_akun_kas_id for update;
+ if coalesce(v_account_active,false) is not true then
+  raise exception 'Akun kas tidak aktif atau tidak ditemukan.';
+ end if;
+
+ if p_is_initial and exists (
+  select 1 from public.saldo_awal_kas
+  where akun_kas_id=p_akun_kas_id and is_initial=true
+   and status in ('pending_approval','approved')
+ ) then
+  raise exception 'Saldo awal akun ini sudah tercatat. Periksa riwayat saldo.';
+ end if;
+
+ if not p_is_initial then
+  if not exists (
+   select 1 from public.saldo_awal_kas
+   where akun_kas_id=p_akun_kas_id and is_initial=true and status='approved'
+  ) then
+   raise exception 'Saldo awal pertama harus ditetapkan sebelum penyesuaian.';
+  end if;
+
+  select saldo_akhir into v_current_balance
+  from public.v_saldo_akun_kas where akun_kas_id=p_akun_kas_id;
+
+  if coalesce(v_current_balance,0) + p_nominal_delta < 0 then
+   raise exception 'Penyesuaian ditolak karena membuat saldo akun menjadi negatif.';
+  end if;
+ end if;
+
+ insert into public.saldo_awal_kas(
+  akun_kas_id,tanggal_efektif,nominal_delta,is_initial,status,alasan,
+  dibuat_oleh,disetujui_oleh,request_id
+ )
+ values(
+  p_akun_kas_id,p_tanggal_efektif,p_nominal_delta,p_is_initial,
+  'approved'::public.opening_status,btrim(p_alasan),v_actor,v_actor,p_request_id
+ ) returning id into v_id;
+
+ insert into public.audit_logs(
+  actor_user_id,event_key,entity_table,entity_id,reason,after_data
+ )
+ values(
+  v_actor,
+  case when p_is_initial then 'finance.opening_balance_set_immediately'
+       else 'finance.balance_adjustment_set_immediately' end,
+  'saldo_awal_kas',v_id,btrim(p_alasan),
+  jsonb_build_object(
+   'account_id',p_akun_kas_id,
+   'effective_date',p_tanggal_efektif,
+   'amount_delta',p_nominal_delta,
+   'is_initial',p_is_initial,
+   'status','approved',
+   'posted_immediately',true
+  )
+ );
+
+ return v_id;
+end;
+$function$;
+
+commit;
