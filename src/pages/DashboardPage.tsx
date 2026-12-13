@@ -3,7 +3,6 @@ import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
 
 type Props = { displayName: string; avatarUrl?: string | null; role: string | null; userId: string; notice?: string; onOpenModule: (module: string) => void; onSignOut: () => void };
-type ConnectionStatus = "checking" | "connected" | "disconnected";
 type ChartTx = { id: string; tanggal_transaksi: string; arah: "income" | "expense"; nominal: number; deskripsi?: string; kategori?: string | null; created_at?: string };
 type Summary = { families: number; activeFamilies: number; bills: number; outstanding: number; paid: number; income: number; expense: number; balance: number | null };
 const empty: Summary = { families: 0, activeFamilies: 0, bills: 0, outstanding: 0, paid: 0, income: 0, expense: 0, balance: null };
@@ -42,93 +41,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
   const [error, setError] = useState("");
-  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("checking");
-
-  useEffect(() => {
-    let alive = true;
-    const checkConnection = async () => {
-      if (!navigator.onLine || !supabase) { if (alive) setConnectionStatus("disconnected"); return; }
-      try { const { error: connectionError } = await supabase.auth.getUser(); if (alive) setConnectionStatus(connectionError ? "disconnected" : "connected"); }
-      catch { if (alive) setConnectionStatus("disconnected"); }
-    };
-    const handleOnline = () => { setConnectionStatus("checking"); void checkConnection(); };
-    const handleOffline = () => setConnectionStatus("disconnected");
-    void checkConnection();
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-    return () => { alive = false; window.removeEventListener("online", handleOnline); window.removeEventListener("offline", handleOffline); };
-  }, []);
-
-  const load = useCallback(async () => {
-    if (!supabase) {
-      setSummary(empty);
-      setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi.");
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError("");
-    try {
-      const client = supabase;
-      if (!client) throw new Error("Koneksi Supabase belum tersedia.");
-      const start = monthStart();
-      // PostgREST may cap a response at 1,000 rows. Read each permitted dataset
-      // in stable, bounded pages so dashboard totals do not silently truncate.
-      const loadAll = async <T,>(buildQuery: () => any): Promise<T[]> => {
-        const rows: T[] = [];
-        const pageSize = 1000;
-        for (let offset = 0; ; offset += pageSize) {
-          const { data, error } = await buildQuery().range(offset, offset + pageSize - 1);
-          if (error) throw error;
-          const page = (data ?? []) as T[];
-          rows.push(...page);
-          if (page.length < pageSize) return rows;
-        }
-      };
-      const [familyRows, billRows, paymentRows, txRows, accountRows] = await Promise.all([
-        keluargaPermission.can_view
-          ? loadAll<{ id: string; status_pendataan: string }>(() => client.from("keluarga").select("id,status_pendataan").order("id", { ascending: true }))
-          : Promise.resolve([]),
-        iuranPermission.can_view
-          ? loadAll<{ tagihan_iuran_id: string; sisa_tagihan: number; total_dibayar: number }>(() => client.from("v_ringkasan_tagihan").select("tagihan_iuran_id,sisa_tagihan,total_dibayar").order("tagihan_iuran_id", { ascending: true }))
-          : Promise.resolve([]),
-        pembayaranPermission.can_view
-          ? loadAll<{ id: string; nominal: number }>(() => client.from("pembayaran_iuran").select("id,nominal").eq("status", "posted").order("id", { ascending: true }))
-          : Promise.resolve([]),
-        kasPermission.can_view
-          ? loadAll<ChartTx>(() => client.from("v_buku_kas").select("id,tanggal_transaksi,arah,nominal,deskripsi,kategori,created_at").order("tanggal_transaksi", { ascending: true }).order("id", { ascending: true }))
-          : Promise.resolve([]),
-        kasPermission.can_view
-          ? loadAll<{ id: string }>(() => client.from("akun_kas").select("id").eq("is_active", true).order("id", { ascending: true }))
-          : Promise.resolve([]),
-      ]);
-      setChartRows(txRows as ChartTx[]);
-      const currentTxRows = txRows.filter((row) => row.tanggal_transaksi >= start);
-      let balance: number | null = null;
-      const accountIds = accountRows.map((a) => a.id);
-      if (kasPermission.can_view && accountIds.length) {
-        const balanceResult = await client.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir").in("akun_kas_id", accountIds);
-        if (balanceResult.error) throw balanceResult.error;
-        balance = (balanceResult.data ?? []).reduce((sum, row) => sum + Number(row.saldo_akhir ?? 0), 0);
-      }
-      setSummary({
-        families: familyRows.length,
-        activeFamilies: familyRows.filter((row) => row.status_pendataan === "aktif").length,
-        bills: billRows.length,
-        outstanding: billRows.filter((row) => Number(row.sisa_tagihan ?? 0) > 0).length,
-        paid: paymentRows.reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
-        income: currentTxRows.filter((row) => row.arah === "income").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
-        expense: currentTxRows.filter((row) => row.arah === "expense").reduce((sum, row) => sum + Number(row.nominal ?? 0), 0),
-        balance,
-      });
-    } catch {
-      setSummary(empty);
-      setChartRows([]);
-      setError("Ringkasan belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba perbarui.");
-    } finally {
-      setLoading(false);
-    }
-  }, [keluargaPermission.can_view, iuranPermission.can_view, pembayaranPermission.can_view, kasPermission.can_view]);
 
   useEffect(() => { if (!permissionLoading) void load(); }, [load, permissionLoading]);
   const availableYears = useMemo(() => {
@@ -229,17 +141,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
   return (
     <main className="dashboard-page">
-      <header className="dashboard-topbar">
-        <div className="brand">
-          <div className="brand-mark">23</div>
-          <div className="brand-copy"><h1>RUANG 23</h1><p className="eyebrow">RT 02 · RW 03</p><p className="subtitle">Administrasi &amp; Keuangan RT</p></div>
-        </div>
-        <div className="dashboard-header-actions" aria-label="Aksi header">
-          <span className={`connection-status-dot ${connectionStatus}`} role="status" aria-label={connectionStatus === "connected" ? "Terhubung ke server" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung ke server"} title={connectionStatus === "connected" ? "Terhubung" : connectionStatus === "checking" ? "Memeriksa koneksi" : "Tidak terhubung"} aria-hidden="false" />
-          <button className="header-icon-button" type="button" onClick={() => onOpenModule("Notifikasi")} aria-label="Notifikasi" title="Notifikasi"><HeaderIcon name="bell" /></button>
-          <button className="header-icon-button" type="button" onClick={onSignOut} aria-label="Keluar" title="Keluar"><HeaderIcon name="logout" /></button>
-        </div>
-      </header>
+eader>
 
       <section className="dashboard-welcome" aria-label="Sapaan pengguna">
         <div className="dashboard-welcome-main">
