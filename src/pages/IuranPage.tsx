@@ -111,6 +111,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
     setSelectedPeriod(period.id);
     setForm({ jenis_iuran_id: period.jenis_iuran_id, nama_periode: period.nama_periode, tanggal_mulai: period.tanggal_mulai, tanggal_akhir: period.tanggal_akhir, jatuh_tempo: period.jatuh_tempo, nominal: String(period.nominal), catatan: period.catatan ?? "" });
     setShowForm(true);
+    setContentView("periode-form");
     setError("");
   }
 
@@ -194,6 +195,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
     }
     setNotice("Draf periode dan daftar penerima berhasil disimpan.");
     setShowForm(false);
+    setContentView("tagihan");
     setSelectedPeriod(periodId);
     await load();
     } catch {
@@ -393,7 +395,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       {contentView === "periode-form" && showForm && <>
 {showForm && (
         <form className="family-form iuran-form" onSubmit={handleSave}>
-          <div className="section-heading"><h3>{selectedPeriod ? "Ubah draf periode" : "Buat draf periode"}</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}>Tutup</button></div>
+          <div className="section-heading"><h3>{selectedPeriod ? "Ubah draf periode" : "Buat draf periode"}</h3><button className="text-button" type="button" onClick={() => { setShowForm(false); setContentView("tagihan"); }}>Kembali</button></div>
           <div className="form-grid">
             <label>Jenis iuran<select value={form.jenis_iuran_id} onChange={(e) => setForm({ ...form, jenis_iuran_id: e.target.value })} required><option value="">Pilih jenis iuran</option>{activeTypes.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.tipe === "monthly" ? "Bulanan" : "Insidental"}</option>)}</select></label>
             <label>Nama periode<input value={form.nama_periode} onChange={(e) => setForm({ ...form, nama_periode: e.target.value })} placeholder="Contoh: Januari 2027" required /></label>
@@ -406,11 +408,11 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           <div className="recipient-heading"><div><h3>Pilih keluarga penerima</h3><p className="small-note">{selectedHouseholds.length} dari {households.length} keluarga aktif dipilih.</p></div><button className="text-button" type="button" onClick={() => setSelectedHouseholds(filteredHouseholds.map((item) => item.id))}>Pilih hasil</button></div>
           <input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, blok, nomor rumah…" aria-label="Cari keluarga penerima" />
           <div className="recipient-list">{filteredHouseholds.map((item) => <label key={item.id} className="recipient-row"><input type="checkbox" checked={selectedHouseholds.includes(item.id)} onChange={(e) => toggleHousehold(item.id, e.target.checked)} /><span><strong>{item.kepala_keluarga}</strong><small>Blok {item.blok} · No. {item.nomor_rumah}</small></span></label>)}</div>
-          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan draf"}</button></div>
+          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => { setShowForm(false); setContentView("tagihan"); }}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan draf"}</button></div>
         </form>
       )}
       </>}
-      {activePeriod && !showForm && (
+      {(contentView === "overview" || contentView === "tagihan") && activePeriod && !showForm && (
         <section className="period-detail">
           <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
           <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
