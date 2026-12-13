@@ -724,3 +724,55 @@
   .family-row-action { width: 30px; height: 30px; border-radius: 9px; }
   .family-row-action svg { width: 14px; height: 14px; }
 }
+
+
+/* Approved resident actions: compact vertical icon column and shorter KK tile. */
+.family-redesign .family-resident-card {
+  grid-template-columns:64px 1px minmax(0,1fr) 26px;
+  column-gap:9px;
+}
+.family-redesign .family-resident-id {
+  min-height:44px;
+  height:auto;
+  padding:7px 3px;
+  border-radius:12px;
+  font-size:11px;
+  white-space:nowrap;
+}
+.family-redesign .family-row-actions {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:26px;
+  margin-left:0;
+}
+.family-redesign .family-row-action {
+  width:26px;
+  height:26px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+}
+.family-redesign .family-row-action svg { width:15px; height:15px; stroke-width:1.9; }
+.family-redesign .family-row-action.edit { color:#2563eb; }
+.family-redesign .family-row-action.delete { color:#dc4545; background:transparent; }
+.family-redesign .family-row-action.view { color:#168653; }
+@media (max-width:520px) {
+  .family-redesign .family-resident-card { grid-template-columns:60px 1px minmax(0,1fr) 26px; column-gap:8px; }
+  .family-redesign .family-resident-id { min-height:40px; padding:6px 2px; font-size:10px; }
+  .family-redesign .family-row-action { width:25px; height:25px; }
+  .family-redesign .family-row-action svg { width:14px; height:14px; }
+}
+.family-detail-backdrop { position:fixed; inset:0; z-index:1000; display:flex; align-items:flex-end; justify-content:center; padding:16px; background:rgb(15 23 42 / 42%); }
+.family-detail-sheet { width:min(100%,440px); padding:18px; border:1px solid #e2e8f0; border-radius:20px 20px 16px 16px; background:#fff; box-shadow:0 18px 48px rgb(15 23 42 / 20%); }
+.family-detail-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.family-detail-heading h3 { margin:0; color:#0f172a; font-size:16px; }
+.family-detail-close { width:30px; height:30px; border:0; border-radius:9px; background:#f1f5f9; color:#334155; font-size:22px; }
+.family-detail-name { display:block; margin-bottom:12px; color:#0f172a; font-size:18px; }
+.family-detail-sheet dl { display:grid; gap:0; margin:0; }
+.family-detail-sheet dl div { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #edf1f6; font-size:13px; }
+.family-detail-sheet dt { color:#64748b; }
+.family-detail-sheet dd { margin:0; color:#1e293b; font-weight:600; text-align:right; }
+.family-detail-done { width:100%; margin-top:14px; }
