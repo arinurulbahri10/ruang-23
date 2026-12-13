@@ -732,7 +732,7 @@ table th, table td { border-color: var(--r23-border); }
 .page-heading .eyebrow,
 .page-heading .muted { color: var(--r23-muted); }
 .page-heading .back-button,
-.page-heading .text-button { display: none; }
+.page-heading .family-page-actions .text-button { display: none; }
 @media (max-width: 760px) {
   .app-shared-header {
     margin: 0 calc(50% - 50vw) 20px;
