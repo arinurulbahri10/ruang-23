@@ -1073,16 +1073,14 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 }
 
 
-/* Iuran page follows the Data Keluarga master design. App header and bottom navigation are untouched. */
+/* Iuran page title follows the approved compact Data Warga master header. App header and bottom navigation are untouched. */
 .iuran-page-redesign { padding-bottom:18px; }
-.iuran-page-redesign .iuran-titlebar { display:flex; align-items:center; gap:13px; margin:10px 0 20px; }
-.iuran-page-redesign .family-title-icon { display:grid; place-items:center; flex:0 0 52px; width:52px; height:52px; border-radius:17px; color:#2563eb; background:#eaf2ff; }
-.iuran-page-redesign .family-title-icon svg { width:27px; height:27px; stroke-width:2.2; }
+.iuran-page-redesign .iuran-titlebar { display:flex; align-items:center; gap:10px; margin:6px 0 14px; }
+.iuran-page-redesign .family-title-icon { display:grid; place-items:center; flex:0 0 36px; width:36px; height:36px; border-radius:0; color:#1e3a8a; background:transparent; }
+.iuran-page-redesign .family-title-icon svg { width:25px; height:25px; stroke-width:1.8; }
 .iuran-page-redesign .family-title-copy { min-width:0; flex:1; }
-.iuran-page-redesign .family-title-copy h2 { margin:0 0 4px; color:#0f172a; font-size:27px; line-height:1.12; letter-spacing:-.055em; }
-.iuran-page-redesign .family-title-copy p { margin:0; color:#64748b; font-size:12px; line-height:1.45; }
-.iuran-page-redesign .iuran-title-illustration { flex:0 0 76px; width:76px; height:62px; display:grid; place-items:center; }
-.iuran-page-redesign .iuran-title-illustration svg { display:block; width:76px; height:58px; }
+.iuran-page-redesign .family-title-copy h2 { margin:0 0 2px; color:#0f172a; font-size:22px; line-height:1.12; letter-spacing:-.045em; }
+.iuran-page-redesign .family-title-copy p { margin:0; color:#64748b; font-size:10px; line-height:1.35; }
 .iuran-page-redesign .iuran-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:0 0 16px; }
 .iuran-page-redesign .iuran-summary>div { min-width:0; min-height:88px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 3px; border:1px solid; border-radius:16px; text-align:center; box-shadow:0 3px 12px rgb(15 23 42 / 3%); }
 .iuran-page-redesign .iuran-summary>div:nth-child(1) { color:#2563eb; border-color:#dbeafe; background:#eff6ff; }
@@ -1119,12 +1117,14 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .iuran-page-redesign .period-card { padding:13px; border:1px solid #dbe3ef; box-shadow:0 3px 12px rgb(15 23 42 / 3%); }
 .iuran-page-redesign .period-card strong { font-size:13px; }
 .iuran-page-redesign .period-card>span:not(.period-status),.iuran-page-redesign .period-card small { font-size:10px; }
+@media(max-width:520px) {
+ .iuran-page-redesign .iuran-titlebar { gap:10px; margin:6px 0 14px; }
+ .iuran-page-redesign .family-title-icon { flex-basis:32px; width:32px; height:32px; }
+ .iuran-page-redesign .family-title-icon svg { width:23px; height:23px; }
+ .iuran-page-redesign .family-title-copy h2 { font-size:21px; }
+ .iuran-page-redesign .family-title-copy p { font-size:9px; }
+}
 @media(max-width:420px) {
- .iuran-page-redesign .iuran-titlebar { gap:11px; margin:10px 0 17px; }
- .iuran-page-redesign .family-title-copy h2 { font-size:27px; }
- .iuran-page-redesign .family-title-copy p { font-size:11px; }
- .iuran-page-redesign .iuran-title-illustration { flex-basis:58px; width:58px; }
- .iuran-page-redesign .iuran-title-illustration svg { width:58px; }
  .iuran-page-redesign .iuran-summary { gap:5px; }
  .iuran-page-redesign .iuran-summary>div { min-height:82px; padding:7px 2px; }
  .iuran-page-redesign .iuran-summary span { font-size:9px; }
@@ -1132,6 +1132,5 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
  .iuran-page-redesign .form-grid { gap:8px; }
 }
 @media(max-width:350px) {
- .iuran-page-redesign .iuran-title-illustration { display:none; }
  .iuran-page-redesign .iuran-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
