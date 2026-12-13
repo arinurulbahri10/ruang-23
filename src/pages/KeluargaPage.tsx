@@ -256,3 +256,14 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
     </section>
   );
 }
+
+
+function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" }) {
+  const props = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (name === "users") return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+  if (name === "home" || name === "house") return <svg {...props}><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9" />{name === "home" && <path d="M9 20v-6h6v6" />}</svg>;
+  if (name === "move") return <svg {...props}><path d="M4 12h15" /><path d="m13 5 7 7-7 7" /></svg>;
+  if (name === "minus") return <svg {...props}><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>;
+  if (name === "search") return <svg {...props}><circle cx="10.8" cy="10.8" r="7.2" /><path d="m16.2 16.2 4.3 4.3" /></svg>;
+  return <svg {...props}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r=".8" /><circle cx="3.5" cy="12" r=".8" /><circle cx="3.5" cy="18" r=".8" /></svg>;
+}
