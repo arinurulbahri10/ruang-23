@@ -107,6 +107,11 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
     } catch {
       setSummary(empty);
       setChartRows([]);
+      setError("Ringkasan belum dapat dimuat. Periksa koneksi dan hak akses, lalu coba perbarui.");
+    } finally {
+      setLoading(false);
+    }
+  }, [keluargaPermission.can_view, iuranPermission.can_view, pembayaranPermission.can_view, kasPermission.can_view]);
 
   useEffect(() => { if (!permissionLoading) void load(); }, [load, permissionLoading]);
   const availableYears = useMemo(() => {
