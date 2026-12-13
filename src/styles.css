@@ -1079,14 +1079,21 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
     position: relative;
     overflow: hidden;
   }
+  .dashboard-balance-heading,
+  .dashboard-balance > strong,
+  .dashboard-balance > small {
+    position: relative;
+    z-index: 1;
+  }
   .dashboard-balance-art {
-    right: 10px;
-    bottom: -8px;
-    width: 85%;
-    max-width: 184px;
+    position: absolute;
+    right: 8px;
+    bottom: -10px;
+    width: min(85%, 184px);
+    height: 184px;
     transform: translate(-7px, -5px) rotate(-12deg);
-    opacity: .82;
     pointer-events: none;
+    z-index: 0;
   }
   .dashboard-balance-art svg {
     width: 100%;
