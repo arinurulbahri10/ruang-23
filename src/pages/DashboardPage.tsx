@@ -141,7 +141,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
 
   return (
     <main className="dashboard-page">
-eader>
 
       <section className="dashboard-welcome" aria-label="Sapaan pengguna">
         <div className="dashboard-welcome-main">
