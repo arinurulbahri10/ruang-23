@@ -264,13 +264,13 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
 
       <div className="iuran-action-grid" aria-label="Aksi iuran">
         <button type="button" className={`iuran-action-button ${contentView === "tagihan" ? "is-active" : ""}`} aria-pressed={contentView === "tagihan"} onClick={() => { setContentView("tagihan"); setShowForm(false); setEditingType(null); }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H5V3z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg><span>Tagihan Iuran</span>
+          <IuranActionIcon name="receipt" active={contentView === "tagihan"} /><span>Tagihan Iuran</span>
         </button>
         <button type="button" className={`iuran-action-button ${contentView.startsWith("jenis-") ? "is-active" : ""}`} aria-pressed={contentView.startsWith("jenis-")} onClick={() => { setContentView("jenis-menu"); setShowForm(false); setEditingType(null); }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Jenis Iuran</span>
+          <IuranActionIcon name="layers" active={contentView.startsWith("jenis-")} /><span>Jenis Iuran</span>
         </button>
         <button type="button" className={`iuran-action-button ${contentView === "periode-form" ? "is-active" : ""}`} aria-pressed={contentView === "periode-form"} onClick={() => { startCreate(); setContentView("periode-form"); }} disabled={!canAdd || !draftRoles.includes(role ?? "") || activeTypes.length === 0}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v5M9.5 16.5h5"/></svg><span>Buat Periode</span>
+          <IuranActionIcon name="calendar" active={contentView === "periode-form"} /><span>Buat Periode</span>
         </button>
       </div>
 
@@ -475,4 +475,15 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>
     </section>
   );
+}
+
+
+function IuranActionIcon({ name, active }: { name: "receipt" | "layers" | "calendar"; active: boolean }) {
+  if (active && name === "receipt") return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 2.5h12.2L21 6.3v15.2l-3-1.7-3 1.7-3-1.7-3 1.7-4-1.7V4a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round"/></svg>;
+  if (active && name === "layers") return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.5 10 5.4-10 5.4L2 7.9l10-5.4Zm-8 9.2 8 4.3 8-4.3 2 1.1-10 5.4-10-5.4 2-1.1Zm0 5 8 4.3 8-4.3 2 1.1-10 5.4-10-5.4 2-1.1Z"/></svg>;
+  if (active && name === "calendar") return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" fill="currentColor"/><path d="M8 2v5M16 2v5M3 10h18M8 14h3M8 17h8" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round"/></svg>;
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (name === "receipt") return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="M7 3h8l4 4v14H5V3z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>;
+  if (name === "layers") return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v5M9.5 16.5h5"/></svg>;
 }
