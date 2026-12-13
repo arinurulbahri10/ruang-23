@@ -585,3 +585,84 @@
   .family-redesign .family-resident-meta { gap:5px; font-size:9px; }
   .family-redesign .family-resident-status-row { gap:7px; }
 }
+
+
+/* Final Data Warga toolbar: search, icon-only filter, and add stay on one line. */
+.family-redesign .family-toolbar-redesign {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 38px 100px;
+  grid-template-rows:42px;
+  align-items:stretch;
+  gap:7px;
+  width:100%;
+  min-width:0;
+  margin-bottom:12px;
+}
+.family-redesign .family-toolbar-redesign > .family-search {
+  grid-column:1;
+  grid-row:1;
+  display:flex;
+  width:100%;
+  min-width:0;
+  height:42px;
+  min-height:42px;
+  margin:0;
+  box-sizing:border-box;
+}
+.family-redesign .family-toolbar-redesign > .family-search input {
+  width:0;
+  min-width:0;
+  flex:1 1 auto;
+  font-size:11px;
+}
+.family-redesign .family-toolbar-redesign > .family-filter-button {
+  grid-column:2;
+  grid-row:1;
+  display:grid;
+  place-items:center;
+  width:38px;
+  min-width:38px;
+  height:42px;
+  min-height:42px;
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+.family-redesign .family-toolbar-redesign > .family-filter-button svg {
+  width:19px;
+  height:19px;
+}
+.family-redesign .family-toolbar-redesign > .family-add-button {
+  grid-column:3;
+  grid-row:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100px;
+  min-width:100px;
+  height:42px;
+  min-height:42px;
+  margin:0;
+  padding:0 8px;
+  box-sizing:border-box;
+  white-space:nowrap;
+  font-size:11px;
+}
+.family-redesign .family-filter-panel {
+  margin-top:0;
+}
+@media (max-width:390px) {
+  .family-redesign .family-toolbar-redesign {
+    grid-template-columns:minmax(0,1fr) 36px 92px;
+    gap:6px;
+  }
+  .family-redesign .family-toolbar-redesign > .family-filter-button {
+    width:36px;
+    min-width:36px;
+  }
+  .family-redesign .family-toolbar-redesign > .family-add-button {
+    width:92px;
+    min-width:92px;
+    font-size:10px;
+  }
+}
