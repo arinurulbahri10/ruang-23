@@ -368,3 +368,63 @@
     padding-inline:6px;
   }
 }
+
+
+/* Definitive mobile toolbar layout: search gets its own full-width row */
+@media (max-width: 600px) {
+  .family-redesign .family-toolbar-redesign {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) 40px 82px;
+    grid-template-rows:42px 42px;
+    align-items:stretch;
+    gap:8px;
+    width:100%;
+    min-width:0;
+  }
+  .family-redesign .family-toolbar-redesign > .family-search {
+    grid-column:1 / -1;
+    grid-row:1;
+    display:flex;
+    width:100%;
+    min-width:0;
+    height:42px;
+    min-height:42px;
+    margin:0;
+    box-sizing:border-box;
+  }
+  .family-redesign .family-toolbar-redesign > .family-filter-button {
+    grid-column:2;
+    grid-row:2;
+    justify-self:end;
+    align-self:stretch;
+    width:40px;
+    min-width:40px;
+    height:42px;
+    margin:0;
+  }
+  .family-redesign .family-toolbar-redesign > .family-add-button {
+    grid-column:3;
+    grid-row:2;
+    justify-self:end;
+    align-self:stretch;
+    width:82px;
+    min-width:82px;
+    height:42px;
+    min-height:42px;
+    margin:0;
+  }
+}
+@media (max-width:390px) {
+  .family-redesign .family-toolbar-redesign {
+    grid-template-columns:minmax(0,1fr) 36px 76px;
+    gap:6px;
+  }
+  .family-redesign .family-toolbar-redesign > .family-filter-button {
+    width:36px;
+    min-width:36px;
+  }
+  .family-redesign .family-toolbar-redesign > .family-add-button {
+    width:76px;
+    min-width:76px;
+  }
+}
