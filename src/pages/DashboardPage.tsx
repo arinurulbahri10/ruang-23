@@ -270,7 +270,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
           </div>
           <strong>{loading ? "Memuat…" : summary.balance === null ? "Belum tersedia" : showBalance ? money(summary.balance) : "••••••••"}</strong>
           <small>Saldo keuangan RT saat ini</small>
-          <div className="dashboard-balance-art" aria-hidden="true"><HeaderIcon name="wallet" /></div>
         </div>
         <div className="dashboard-month" aria-label="Ringkasan pemasukan dan pengeluaran">
           <div className="dashboard-month-card dashboard-income-card">
