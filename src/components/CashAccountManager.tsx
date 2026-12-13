@@ -3,16 +3,13 @@ import { supabase } from "../lib/supabase";
 
 type Account = { id: string; nama_tampilan: string; kanal: "tunai" | "bank"; kantong_dana_id: string; is_active: boolean; pocket?: string; saldo_akhir?: number; is_initialized?: boolean };
 type Pocket = { id: string; nama: string };
-type Opening = { id: string; akun_kas_id: string; tanggal_efektif: string; nominal_delta: number; is_initial: boolean; status: string; alasan: string; account?: string };
 type Transfer = { id: string; tanggal_transfer: string; akun_asal_id: string; akun_tujuan_id: string; nominal: number; deskripsi: string; status: string };
 const canRequest = (role: string | null) => role === "super_admin" || role === "bendahara";
-const canReview = (role: string | null) => role === "super_admin";
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
 export default function CashAccountManager({ role, onChanged }: { role: string | null; onChanged: () => void }) {
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [pending, setPending] = useState<Opening[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [source, setSource] = useState("");
   const [target, setTarget] = useState("");
@@ -34,10 +31,9 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
       supabase.from("akun_kas").select("id,nama_tampilan,kanal,kantong_dana_id,is_active").order("nama_tampilan"),
       supabase.from("kantong_dana").select("id,nama").eq("is_active", true).order("kode"),
       supabase.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir,is_initialized"),
-      role === "super_admin" ? supabase.from("saldo_awal_kas").select("id,akun_kas_id,tanggal_efektif,nominal_delta,is_initial,status,alasan").eq("status", "pending_approval").order("created_at", { ascending: true }) : Promise.resolve({ data: [], error: null } as any),
       supabase.from("transfer_kas").select("id,tanggal_transfer,akun_asal_id,akun_tujuan_id,nominal,deskripsi,status").order("tanggal_transfer", { ascending: false }).limit(30),
     ]);
-    if (accountResult.error || pocketResult.error || balanceResult.error || openingResult.error || transferResult.error) {
+    if (accountResult.error || pocketResult.error || balanceResult.error || transferResult.error) {
       setError("Rekening atau saldo belum dapat dimuat. Periksa izin akses akun.");
       return;
     }
@@ -48,7 +44,6 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
       return { ...a, pocket: pockets.get(a.kantong_dana_id) ?? "Kantong tidak aktif", saldo_akhir: Number(b?.saldo_akhir ?? 0), is_initialized: Boolean(b?.is_initialized) } as Account;
     });
     setAccounts(merged);
-    setPending((openingResult.data ?? []).map((o: any) => ({ ...o, account: merged.find(a => a.id === o.akun_kas_id)?.nama_tampilan })));
     setTransfers((transferResult.data ?? []) as Transfer[]);
     const preferredSource = merged.find(a => a.id === source && a.is_active) ?? merged.find(a => a.is_active);
     if (!source && preferredSource) setSource(preferredSource.id);
@@ -81,23 +76,9 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
         p_alasan: openingReason.trim(), p_request_id: crypto.randomUUID(),
       });
       if (rpcError) throw rpcError;
-      setNotice(role === "super_admin" ? (isInitial ? "Saldo awal berhasil ditetapkan dan langsung disahkan." : "Penyesuaian saldo berhasil dicatat dan langsung disahkan.") : "Pengajuan saldo berhasil dikirim dan menunggu persetujuan Super Admin.");
+      setNotice(isInitial ? "Saldo awal berhasil disimpan dan langsung berlaku." : "Penyesuaian saldo berhasil disimpan dan langsung berlaku.");
       setOpeningAmount(""); setOpeningReason(""); await load(); onChanged();
     } catch (e) { setError(e instanceof Error ? e.message : "Pengajuan saldo gagal."); }
-    finally { setBusy(false); }
-  }
-
-  async function reviewOpening(id: string, approve: boolean) {
-    if (!supabase || !canReview(role)) return;
-    const note = approve ? "" : (window.prompt("Alasan penolakan (minimal 5 karakter):") ?? "");
-    if (!approve && note.trim().length < 5) return;
-    setBusy(true); setError(""); setNotice("");
-    try {
-      const { error: rpcError } = await supabase.rpc("review_saldo_awal", { p_saldo_awal_id: id, p_approve: approve, p_catatan: note });
-      if (rpcError) throw rpcError;
-      setNotice(approve ? "Saldo awal disetujui." : "Pengajuan saldo ditolak.");
-      await load(); onChanged();
-    } catch (e) { setError(e instanceof Error ? e.message : "Persetujuan saldo gagal."); }
     finally { setBusy(false); }
   }
 
@@ -124,15 +105,15 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
   return <section className="payment-history cash-ledger">
     <div className="section-heading"><div><p className="eyebrow">REKENING & SALDO</p><h3>Rekening kas</h3></div><button className="text-button" type="button" onClick={() => void load()}>↻ Perbarui</button></div>
     {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
-    <div className="dashboard-metrics">{accounts.map(a => <div key={a.id}><span>{a.pocket} · {a.kanal === "bank" ? "Bank" : "Tunai"}</span><strong>{money(Number(a.saldo_akhir ?? 0))}</strong><small>{a.is_active ? (a.is_initialized ? "Saldo awal disahkan" : "Saldo awal belum disahkan") : "Tidak aktif"}</small></div>)}</div>
+    <div className="dashboard-metrics">{accounts.map(a => <div key={a.id}><span>{a.pocket} · {a.kanal === "bank" ? "Bank" : "Tunai"}</span><strong>{money(Number(a.saldo_akhir ?? 0))}</strong><small>{a.is_active ? (a.is_initialized ? "Saldo aktif" : "Saldo belum diatur") : "Tidak aktif"}</small></div>)}</div>
     {canRequest(role) && <div className="form-grid">
       <form className="family-form cash-form" onSubmit={submitOpening}>
-        <h3>{isInitial ? "Ajukan saldo awal" : "Ajukan penyesuaian saldo"}</h3>
+        <h3>{isInitial ? "Atur saldo awal" : "Penyesuaian saldo"}</h3>
         <label>Rekening<select value={openingAccount} onChange={e => setOpeningAccount(e.target.value)} required>{active.map(a => <option key={a.id} value={a.id}>{a.pocket} · {a.kanal.toUpperCase()}</option>)}</select></label>
         <label>Tanggal efektif<input type="date" value={openingDate} onChange={e => setOpeningDate(e.target.value)} required /></label>
         <label>{isInitial ? "Saldo awal (Rp)" : "Penyesuaian (+ tambah / − kurangi)"}<input type="number" min={isInitial ? "0" : undefined} step="1" value={openingAmount} onChange={e => setOpeningAmount(e.target.value)} required /></label>
         <label>Alasan<input value={openingReason} onChange={e => setOpeningReason(e.target.value)} minLength={5} required placeholder="Jelaskan sumber atau alasan saldo" /></label>
-        <button className="primary-button" type="submit" disabled={busy || !active.length}>{busy ? "Memproses…" : "Kirim pengajuan"}</button>
+        <button className="primary-button" type="submit" disabled={busy || !active.length}>{busy ? "Menyimpan…" : "Simpan saldo"}</button>
       </form>
       <form className="family-form cash-form" onSubmit={submitTransfer}>
         <h3>Transfer antar-rekening</h3>
@@ -146,6 +127,6 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
       </form>
     </div>}
     {<><h3>Riwayat transfer antar-rekening</h3>{transfers.length ? transfers.map(t => <div className="cash-row" key={t.id}><div><strong>{money(Number(t.nominal))} · {t.status === "reversed" ? "Dibalik" : "Tercatat"}</strong><small>{t.tanggal_transfer} · {accounts.find(a => a.id === t.akun_asal_id)?.pocket ?? "Kantong asal"} ({accounts.find(a => a.id === t.akun_asal_id)?.kanal ?? "—"}) → {accounts.find(a => a.id === t.akun_tujuan_id)?.pocket ?? "Kantong tujuan"} ({accounts.find(a => a.id === t.akun_tujuan_id)?.kanal ?? "—"}) · {t.deskripsi}</small></div></div>) : <p className="empty-state">Belum ada transfer antar-rekening.</p>}</>}
-    {canReview(role) && <><h3>Persetujuan saldo awal</h3>{pending.length ? pending.map(p => <div className="cash-row" key={p.id}><div><strong>{p.account ?? "Rekening kas"} · {money(Number(p.nominal_delta))}</strong><small>{p.is_initial ? "Saldo awal" : "Penyesuaian"} · {p.tanggal_efektif} · {p.alasan}</small></div><div className="form-actions"><button className="primary-button" type="button" disabled={busy} onClick={() => void reviewOpening(p.id, true)}>Setujui</button><button className="secondary-button" type="button" disabled={busy} onClick={() => void reviewOpening(p.id, false)}>Tolak</button></div></div>) : <p className="empty-state">Tidak ada pengajuan saldo yang menunggu persetujuan.</p>}</>}
+
   </section>;
 }
