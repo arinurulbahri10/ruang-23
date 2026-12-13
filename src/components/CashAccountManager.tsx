@@ -6,7 +6,7 @@ type Pocket = { id: string; nama: string };
 type Opening = { id: string; akun_kas_id: string; tanggal_efektif: string; nominal_delta: number; is_initial: boolean; status: string; alasan: string; account?: string };
 type Transfer = { id: string; tanggal_transfer: string; akun_asal_id: string; akun_tujuan_id: string; nominal: number; deskripsi: string; status: string };
 const canRequest = (role: string | null) => role === "super_admin" || role === "bendahara";
-const canReview = (role: string | null) => role === "super_admin" || role === "ketua_rt";
+const canReview = (role: string | null) => role === "super_admin";
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
@@ -34,7 +34,7 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
       supabase.from("akun_kas").select("id,nama_tampilan,kanal,kantong_dana_id,is_active").order("nama_tampilan"),
       supabase.from("kantong_dana").select("id,nama").eq("is_active", true).order("kode"),
       supabase.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir,is_initialized"),
-      canReview(role) ? supabase.from("saldo_awal_kas").select("id,akun_kas_id,tanggal_efektif,nominal_delta,is_initial,status,alasan").eq("status", "pending_approval").order("created_at", { ascending: true }) : Promise.resolve({ data: [], error: null } as any),
+      role === "super_admin" ? supabase.from("saldo_awal_kas").select("id,akun_kas_id,tanggal_efektif,nominal_delta,is_initial,status,alasan").eq("status", "pending_approval").order("created_at", { ascending: true }) : Promise.resolve({ data: [], error: null } as any),
       supabase.from("transfer_kas").select("id,tanggal_transfer,akun_asal_id,akun_tujuan_id,nominal,deskripsi,status").order("tanggal_transfer", { ascending: false }).limit(30),
     ]);
     if (accountResult.error || pocketResult.error || balanceResult.error || openingResult.error || transferResult.error) {
@@ -81,7 +81,7 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
         p_alasan: openingReason.trim(), p_request_id: crypto.randomUUID(),
       });
       if (rpcError) throw rpcError;
-      setNotice("Pengajuan saldo berhasil dikirim untuk persetujuan Ketua RT atau Super Admin.");
+      setNotice(role === "super_admin" ? (isInitial ? "Saldo awal berhasil ditetapkan dan langsung disahkan." : "Penyesuaian saldo berhasil dicatat dan langsung disahkan.") : "Pengajuan saldo berhasil dikirim dan menunggu persetujuan Super Admin.");
       setOpeningAmount(""); setOpeningReason(""); await load(); onChanged();
     } catch (e) { setError(e instanceof Error ? e.message : "Pengajuan saldo gagal."); }
     finally { setBusy(false); }
