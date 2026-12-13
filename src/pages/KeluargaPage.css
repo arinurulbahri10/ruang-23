@@ -686,3 +686,41 @@
   outline: 0;
   box-shadow: none;
 }
+
+
+/* Resident row actions: compact, aligned icon controls for mobile and desktop. */
+.family-row-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-left: auto;
+}
+.family-row-action {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #dbe5f2;
+  border-radius: 10px;
+  background: #fff;
+  color: #31527f;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.family-row-action svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+.family-row-action.edit { color: #2563eb; background: #f5f9ff; }
+.family-row-action.delete { color: #dc2626; background: #fff7f7; border-color: #fee2e2; }
+.family-row-action:active { transform: scale(.96); }
+.family-row-action:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+@media (max-width: 390px) {
+  .family-row-actions { gap: 4px; }
+  .family-row-action { width: 30px; height: 30px; border-radius: 9px; }
+  .family-row-action svg { width: 14px; height: 14px; }
+}
