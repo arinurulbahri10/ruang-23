@@ -315,6 +315,16 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       </section>
 
       </section>
+            {activePeriod && !showForm && activeModal === "tagihan" && (
+        <section className="period-detail">
+          <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
+          <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
+          {activePeriod.status === "draft" && canApprove && publishRoles.includes(role ?? "") && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
+          {activePeriod.status === "published" && canApprove && publishRoles.includes(role ?? "") && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
+        </section>
+      )}
+      <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>
+      </section>
       </div>}
 
       {activeModal === "jenis" && <div className="iuran-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { setActiveModal(null); setShowTypeCreate(false); setShowTypeList(false); } }}>
@@ -379,15 +389,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
         </div>
       )}
 
-      {activePeriod && !showForm && activeModal === "tagihan" && (
-        <section className="period-detail">
-          <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
-          <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
-          {activePeriod.status === "draft" && canApprove && publishRoles.includes(role ?? "") && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
-          {activePeriod.status === "published" && canApprove && publishRoles.includes(role ?? "") && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
-        </section>
-      )}
-      {activeModal === "tagihan" && <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>}
+
     </section>
   );
 }
