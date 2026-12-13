@@ -27,7 +27,7 @@ export default function CashAccountManager({ role, onChanged }: { role: string |
   const load = useCallback(async () => {
     if (!supabase) return;
     setError("");
-    const [accountResult, pocketResult, balanceResult, openingResult, transferResult] = await Promise.all([
+    const [accountResult, pocketResult, balanceResult, transferResult] = await Promise.all([
       supabase.from("akun_kas").select("id,nama_tampilan,kanal,kantong_dana_id,is_active").order("nama_tampilan"),
       supabase.from("kantong_dana").select("id,nama").eq("is_active", true).order("kode"),
       supabase.from("v_saldo_akun_kas").select("akun_kas_id,saldo_akhir,is_initialized"),
