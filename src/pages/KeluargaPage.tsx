@@ -225,17 +225,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
           <h2>Data Warga</h2>
           <p>Data warga RT 02 RW 03.</p>
         </div>
-        <div className="family-title-illustration" aria-hidden="true">
-          <svg viewBox="0 0 120 76" fill="none">
-            <path d="M17 36 59 7l42 29v32H17V36Z" fill="#DBEAFE"/>
-            <path d="m10 37 49-34 49 34" stroke="#3B82F6" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M39 68V43h19v25M72 43h17v15H72z" fill="#fff" stroke="#60A5FA" strokeWidth="3" strokeLinejoin="round"/>
-            <path d="M52 68V49h13v19" fill="#93C5FD"/>
-            <path d="M8 68h104" stroke="#64748B" strokeWidth="3" strokeLinecap="round"/>
-            <circle cx="15" cy="52" r="9" fill="#A7F3D0"/><path d="M15 61v7" stroke="#059669" strokeWidth="2"/>
-            <circle cx="105" cy="51" r="10" fill="#A7F3D0"/><path d="M105 61v7" stroke="#059669" strokeWidth="2"/>
-          </svg>
-        </div>
+
       </div>
 
       <div className="family-summary family-summary-redesign" aria-label="Ringkasan data warga">
