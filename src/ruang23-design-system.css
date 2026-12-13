@@ -455,35 +455,6 @@ table th, table td { border-color: var(--r23-border); }
   font-size: 13px;
   line-height: 1.45;
 }
-.dashboard-balance::after {
-  position: absolute;
-  z-index: 0;
-  top: 28%;
-  right: 34%;
-  bottom: 12%;
-  width: 1px;
-  background: rgb(255 255 255 / 58%);
-  content: "";
-}
-.dashboard-balance-art {
-  position: absolute;
-  z-index: 0;
-  right: 2%;
-  bottom: -30px;
-  display: grid;
-  width: 30%;
-  height: 82%;
-  place-items: center;
-  color: rgb(255 255 255 / 13%);
-  transform: rotate(-12deg);
-  pointer-events: none;
-}
-.dashboard-balance-art svg {
-  width: 110%;
-  height: auto;
-  aspect-ratio: 1;
-  stroke-width: .85;
-}
 .dashboard-month {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: auto;
@@ -503,8 +474,6 @@ table th, table td { border-color: var(--r23-border); }
   .dashboard-balance .balance-toggle svg { width: 18px; height: 18px; }
   .dashboard-balance > strong { max-width: 76%; font-size: clamp(30px, 8vw, 40px); }
   .dashboard-balance > small { max-width: 76%; font-size: 12px; }
-  .dashboard-balance::after { right: 34%; top: 31%; bottom: 13%; }
-  .dashboard-balance-art { right: 2%; bottom: -20px; width: 30%; height: 72%; }
   .dashboard-month { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 380px) {
@@ -514,7 +483,6 @@ table th, table td { border-color: var(--r23-border); }
   .dashboard-balance-title > svg { width: 31px; height: 31px; flex-basis: 31px; }
   .dashboard-balance-title h2 { font-size: 16px; }
   .dashboard-balance .balance-toggle { padding: 0 8px; font-size: 10px; }
-  .dashboard-balance-art { right: 2%; width: 29%; }
 }
 
 
