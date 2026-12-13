@@ -2044,11 +2044,7 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
   background:transparent;
   stroke-width:initial;
 }
-.iuran-page-redesign .iuran-action-button.is-active svg path,
-.iuran-page-redesign .iuran-action-button.is-active svg rect,
-.iuran-page-redesign .iuran-action-button.is-active svg circle {
-  fill:currentColor;
-}
+/* SVG aktif mengatur fill tiap elemen secara eksplisit agar detail outline tetap terbaca. */
 .iuran-page-redesign .iuran-type-menu>button.is-active {
   border-color:#2563eb;
   background:#eff5ff;
