@@ -140,8 +140,6 @@
 
 
 /* Mobile-first compact layout: keep every resident field visible without horizontal scrolling. */
-.family-title-illustration { display:flex; flex:0 0 76px; align-items:center; justify-content:center; margin-left:auto; }
-.family-title-illustration svg { display:block; width:76px; height:49px; }
 .family-redesign .family-titlebar { gap:10px; }
 .family-summary-redesign { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .family-summary-redesign > div { min-width:0; }
@@ -176,8 +174,6 @@
   .family-redesign .family-summary-redesign > div svg { width:17px; height:17px; }
   .family-redesign .family-summary-redesign > div strong { font-size:18px; }
   .family-redesign .family-summary-redesign > div span { font-size:8px; line-height:1.15; }
-  .family-title-illustration { flex-basis:60px; }
-  .family-title-illustration svg { width:60px; height:42px; }
   .family-redesign .family-title-copy h2 { font-size:24px; }
   .family-redesign .family-title-copy p { font-size:10px; }
   .family-redesign .family-data-table th { padding:7px 3px; font-size:8px; }
@@ -190,8 +186,6 @@
   .family-redesign .family-data-table .family-other-state { font-size:7.5px; }
 }
 @media (max-width:360px) {
-  .family-title-illustration { flex-basis:48px; }
-  .family-title-illustration svg { width:48px; }
   .family-redesign .family-titlebar { gap:7px; }
   .family-redesign .family-summary-redesign > div span { font-size:7px; }
   .family-redesign .family-data-table th { font-size:7.5px; }
