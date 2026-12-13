@@ -240,7 +240,7 @@ export default function App() {
 
   return <div className="app-with-mobile-nav">
     <AppHeader onSignOut={handleSignOut} onNotifications={() => setNotice("Notifikasi sedang disiapkan.")} />
-    <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} avatarUrl={profile.avatar_url} role={profile.role} userId={session.user.id} notice={notice} onSignOut={handleSignOut} onOpenModule={(module) => {
+    <DashboardPage displayName={profile.display_name ?? session.user.email ?? "Pengurus"} avatarUrl={profile.avatar_url} role={profile.role} userId={session.user.id} notice={notice} onOpenModule={(module) => {
       if (["Keluarga", "Iuran", "Pembayaran", "Buku Kas", "Laporan", "Arsip", "Undangan", "Pengaturan", "Pengaturan Tampilan", "Lainnya"].includes(module)) setActiveModule(module);
       else setNotice(`${module} sedang disiapkan dan belum dibuka.`);
     }} />
