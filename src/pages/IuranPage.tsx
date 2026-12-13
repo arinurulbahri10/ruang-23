@@ -392,26 +392,33 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
         {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
       
       </section>}
-      {contentView === "periode-form" && showForm && <>
-{showForm && (
-        <form className="family-form iuran-form" onSubmit={handleSave}>
+      {contentView === "periode-form" && showForm && (
+        <form className="family-form iuran-form iuran-period-form" onSubmit={handleSave}>
           <div className="section-heading"><h3>{selectedPeriod ? "Ubah draf periode" : "Buat draf periode"}</h3><button className="text-button" type="button" onClick={() => { setShowForm(false); setContentView("tagihan"); }}>Kembali</button></div>
-          <div className="form-grid">
-            <label>Jenis iuran<select value={form.jenis_iuran_id} onChange={(e) => setForm({ ...form, jenis_iuran_id: e.target.value })} required><option value="">Pilih jenis iuran</option>{activeTypes.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.tipe === "monthly" ? "Bulanan" : "Insidental"}</option>)}</select></label>
-            <label>Nama periode<input value={form.nama_periode} onChange={(e) => setForm({ ...form, nama_periode: e.target.value })} placeholder="Contoh: Januari 2027" required /></label>
-            <label>Tanggal mulai<input type="date" value={form.tanggal_mulai} onChange={(e) => setForm({ ...form, tanggal_mulai: e.target.value })} required /></label>
-            <label>Tanggal akhir<input type="date" value={form.tanggal_akhir} onChange={(e) => setForm({ ...form, tanggal_akhir: e.target.value })} required /></label>
-            <label>Jatuh tempo<input type="date" value={form.jatuh_tempo} onChange={(e) => setForm({ ...form, jatuh_tempo: e.target.value })} required /></label>
-            <label>Nominal per keluarga (Rp)<input type="number" min="1" step="1" value={form.nominal} onChange={(e) => setForm({ ...form, nominal: e.target.value })} placeholder="Contoh: 50000" required /></label>
-            <label className="full-field">Catatan (opsional)<input value={form.catatan} onChange={(e) => setForm({ ...form, catatan: e.target.value })} /></label>
-          </div>
-          <div className="recipient-heading"><div><h3>Pilih keluarga penerima</h3><p className="small-note">{selectedHouseholds.length} dari {households.length} keluarga aktif dipilih.</p></div><button className="text-button" type="button" onClick={() => setSelectedHouseholds(filteredHouseholds.map((item) => item.id))}>Pilih hasil</button></div>
-          <input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, blok, nomor rumah…" aria-label="Cari keluarga penerima" />
-          <div className="recipient-list">{filteredHouseholds.map((item) => <label key={item.id} className="recipient-row"><input type="checkbox" checked={selectedHouseholds.includes(item.id)} onChange={(e) => toggleHousehold(item.id, e.target.checked)} /><span><strong>{item.kepala_keluarga}</strong><small>Blok {item.blok} · No. {item.nomor_rumah}</small></span></label>)}</div>
-          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => { setShowForm(false); setContentView("tagihan"); }}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan draf"}</button></div>
+          <section className="iuran-period-details">
+            <div className="iuran-form-section-heading"><span className="iuran-form-section-icon" aria-hidden="true">▦</span><h4>Detail Periode</h4></div>
+            <div className="form-grid">
+              <label><span className="iuran-field-label"><span aria-hidden="true">▱</span>Jenis Iuran</span><select value={form.jenis_iuran_id} onChange={(e) => setForm({ ...form, jenis_iuran_id: e.target.value })} required><option value="">Pilih jenis iuran</option>{activeTypes.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.tipe === "monthly" ? "Bulanan" : "Insidental"}</option>)}</select></label>
+              <label><span className="iuran-field-label"><span aria-hidden="true">▣</span>Nama Periode</span><input value={form.nama_periode} onChange={(e) => setForm({ ...form, nama_periode: e.target.value })} placeholder="Contoh: Januari 2027" required /></label>
+              <label><span className="iuran-field-label"><span aria-hidden="true">▦</span>Tanggal Mulai</span><input type="date" value={form.tanggal_mulai} onChange={(e) => setForm({ ...form, tanggal_mulai: e.target.value })} required /></label>
+              <label><span className="iuran-field-label"><span aria-hidden="true">▦</span>Tanggal Akhir</span><input type="date" value={form.tanggal_akhir} onChange={(e) => setForm({ ...form, tanggal_akhir: e.target.value })} required /></label>
+              <label><span className="iuran-field-label"><span aria-hidden="true">◷</span>Jatuh Tempo</span><input type="date" value={form.jatuh_tempo} onChange={(e) => setForm({ ...form, jatuh_tempo: e.target.value })} required /></label>
+              <label><span className="iuran-field-label"><span aria-hidden="true">▤</span>Nominal/Keluarga (Rp)</span><input type="number" min="1" step="1" value={form.nominal} onChange={(e) => setForm({ ...form, nominal: e.target.value })} placeholder="Contoh: 50.000" required /></label>
+              <label className="full-field iuran-notes-field"><span className="iuran-field-label"><span aria-hidden="true">▤</span>Catatan (Opsional)</span><textarea value={form.catatan} onChange={(e) => setForm({ ...form, catatan: e.target.value })} placeholder="Tulis catatan bila diperlukan..." rows={3} /></label>
+            </div>
+          </section>
+          <section className="iuran-recipient-card">
+            <div className="iuran-recipient-heading">
+              <div className="iuran-recipient-heading-icon" aria-hidden="true">♟</div>
+              <div><h3>Pilih Keluarga Penerima</h3><p>{selectedHouseholds.length} dari {households.length} keluarga aktif dipilih.</p></div>
+              <button className="iuran-select-results" type="button" onClick={() => setSelectedHouseholds(filteredHouseholds.map((item) => item.id))}><span aria-hidden="true">✓</span>Pilih Hasil</button>
+            </div>
+            <label className="iuran-recipient-search"><span aria-hidden="true">⌕</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, blok, nomor rumah..." aria-label="Cari keluarga penerima" /></label>
+            <div className="recipient-list iuran-period-recipient-list">{filteredHouseholds.map((item) => <label key={item.id} className="recipient-row iuran-period-recipient-row"><input type="checkbox" checked={selectedHouseholds.includes(item.id)} onChange={(e) => toggleHousehold(item.id, e.target.checked)} /><span className="iuran-recipient-person-icon" aria-hidden="true">♙</span><span className="iuran-recipient-person"><strong>{item.kepala_keluarga}</strong><small>Blok {item.blok} · No. {item.nomor_rumah}</small></span></label>)}</div>
+          </section>
+          <div className="iuran-period-submit"><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "▣  Simpan Draf Periode"}</button></div>
         </form>
       )}
-      </>}
       {(contentView === "overview" || contentView === "tagihan") && activePeriod && !showForm && (
         <section className="period-detail">
           <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
