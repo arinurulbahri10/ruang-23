@@ -231,3 +231,84 @@
   .family-redesign .family-title-copy h2 { font-size:21px; }
   .family-redesign .family-title-copy p { font-size:9px; }
 }
+
+
+/* Summary cards: clearer category colors and perfectly aligned icon rhythm */
+.family-redesign .family-summary-redesign > div {
+  min-height:78px;
+  display:grid;
+  grid-template-rows:20px 22px 13px;
+  align-content:center;
+  justify-items:center;
+  gap:3px;
+  padding:7px 2px;
+  border-width:1px;
+  border-style:solid;
+  box-shadow:0 2px 8px rgb(15 23 42 / 4%);
+}
+.family-redesign .family-summary-redesign > div svg {
+  display:block;
+  width:19px;
+  height:19px;
+  margin:0;
+  stroke-width:2;
+}
+.family-redesign .family-summary-redesign > div strong {
+  display:block;
+  margin:0;
+  color:currentColor;
+  font-size:19px;
+  line-height:22px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.family-redesign .family-summary-redesign > div span {
+  display:block;
+  margin:0;
+  color:#334155;
+  font-size:8.5px;
+  line-height:13px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.family-redesign .family-summary-redesign .summary-total {
+  color:#1d4ed8;
+  border-color:#bfdbfe;
+  background:#eaf2ff;
+}
+.family-redesign .family-summary-redesign .summary-fixed {
+  color:#047857;
+  border-color:#a7f3d0;
+  background:#e4f8ef;
+}
+.family-redesign .family-summary-redesign .summary-rent {
+  color:#b45309;
+  border-color:#fcd58b;
+  background:#fff4dc;
+}
+.family-redesign .family-summary-redesign .summary-moved {
+  color:#be185d;
+  border-color:#f9a8d4;
+  background:#fce7f3;
+}
+.family-redesign .family-summary-redesign .summary-inactive {
+  color:#6d28d9;
+  border-color:#c4b5fd;
+  background:#ede9fe;
+}
+@media (max-width:520px) {
+  .family-redesign .family-summary-redesign { gap:5px; }
+  .family-redesign .family-summary-redesign > div {
+    min-height:75px;
+    grid-template-rows:19px 21px 12px;
+    gap:2px;
+    padding:6px 1px;
+    border-radius:11px;
+  }
+  .family-redesign .family-summary-redesign > div svg { width:18px; height:18px; }
+  .family-redesign .family-summary-redesign > div strong { font-size:18px; line-height:21px; }
+  .family-redesign .family-summary-redesign > div span { font-size:8px; line-height:12px; }
+}
+@media (max-width:360px) {
+  .family-redesign .family-summary-redesign > div span { font-size:7px; }
+}
