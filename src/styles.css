@@ -1073,6 +1073,23 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 }
 
 
+/* Compact refresh action aligned with the Iuran title; does not affect page spacing. */
+.iuran-page-redesign .iuran-refresh-button {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  color: #1e3a8a;
+  background: #fff;
+  cursor: pointer;
+}
+.iuran-page-redesign .iuran-refresh-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.iuran-page-redesign .iuran-refresh-button:disabled { opacity: .55; cursor: wait; }
+
 /* Iuran page title follows the approved compact Data Warga master header. App header and bottom navigation are untouched. */
 .iuran-page-redesign { padding-bottom:18px; }
 .iuran-page-redesign .iuran-titlebar { display:flex; align-items:center; gap:10px; margin:6px 0 14px; }
