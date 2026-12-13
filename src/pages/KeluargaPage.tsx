@@ -252,23 +252,30 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
       )}
 
       <div className="family-list family-list-redesign">
-        <div className="list-heading family-list-heading"><div className="family-list-heading-title"><FamilyIcon name="list" /><h3>Daftar Warga</h3></div><span>{visibleFamilies.length} data</span></div>
+        <div className="list-heading family-list-heading">
+          <div className="family-list-heading-title"><FamilyIcon name="users" /><h3>Daftar Warga</h3></div>
+        </div>
         {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga. Tambahkan data pertama untuk memulai.</p> : (
-          <div className="family-table-scroll">
-            <table className="family-data-table">
-              <thead><tr><th>ID KK</th><th>Nama Kepala</th><th>Hunian</th><th title="Jumlah anggota">Org.</th><th>Lokasi</th><th>Status</th><th aria-label="Aksi">•••</th></tr></thead>
-              <tbody>{visibleFamilies.map((family) => (
-                <tr key={family.id}>
-                  <td><span className="family-id-chip" title={family.id}>{family.id.slice(0, 8).toUpperCase()}</span></td>
-                  <td><strong className="family-table-name">{family.kepala_keluarga}</strong></td>
-                  <td><span className={family.status_hunian === "tetap" ? "family-status-chip status-fixed" : "family-status-chip status-rent"}><FamilyIcon name="house" />{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</span></td>
-                  <td><span className="family-table-members"><FamilyIcon name="users" />{family.jumlah_anggota}</span></td>
-                  <td className="family-table-location">{family.blok}-{family.nomor_rumah}</td>
-                  <td><span className={family.status_pendataan === "aktif" ? "family-active-state" : "family-other-state"}><i />{family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span></td>
-                  <td className="family-table-action">{canEdit && canManageRole(role) ? <div className="family-action-wrap"><button className="family-action-button" type="button" aria-label={`Aksi ${family.kepala_keluarga}`} aria-expanded={openActionId === family.id} onClick={() => setOpenActionId((current) => current === family.id ? null : family.id)}>•••</button>{openActionId === family.id && <div className="family-action-menu"><button type="button" onClick={() => { setOpenActionId(null); startEdit(family); }}>Ubah data</button></div>}</div> : <span>—</span>}</td>
-                </tr>
-              ))}</tbody>
-            </table>
+          <div className="family-cards-list">
+            {visibleFamilies.map((family) => (
+              <article className="family-resident-card" key={family.id}>
+                <div className="family-resident-id" title={family.id}>{family.id.slice(0, 8).toUpperCase()}</div>
+                <div className="family-resident-divider" aria-hidden="true" />
+                <div className="family-resident-details">
+                  <strong className="family-resident-name">{family.kepala_keluarga}</strong>
+                  <div className="family-resident-status-row">
+                    <span className={family.status_hunian === "tetap" ? "family-status-chip status-fixed" : "family-status-chip status-rent"}><FamilyIcon name="house" />{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</span>
+                    <span className={family.status_pendataan === "aktif" ? "family-active-state" : "family-other-state"}><i />{family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span>
+                  </div>
+                  <div className="family-resident-meta">
+                    <span><FamilyIcon name="users" />{family.jumlah_anggota} anggota</span>
+                    <i aria-hidden="true" />
+                    <span><FamilyIcon name="pin" />Blok {family.blok} · No. {family.nomor_rumah}</span>
+                  </div>
+                </div>
+                {canEdit && canManageRole(role) && <div className="family-action-wrap family-resident-actions"><button className="family-action-button" type="button" aria-label={`Aksi ${family.kepala_keluarga}`} aria-expanded={openActionId === family.id} onClick={() => setOpenActionId((current) => current === family.id ? null : family.id)}>•••</button>{openActionId === family.id && <div className="family-action-menu"><button type="button" onClick={() => { setOpenActionId(null); startEdit(family); }}>Ubah data</button></div>}</div>}
+              </article>
+            ))}
           </div>
         )}
       </div>
@@ -277,7 +284,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 }
 
 
-function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" }) {
+function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" | "pin" }) {
   const props = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "users") return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
   if (name === "home" || name === "house") return <svg {...props}><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9" />{name === "home" && <path d="M9 20v-6h6v6" />}</svg>;
@@ -285,5 +292,6 @@ function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "min
   if (name === "minus") return <svg {...props}><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>;
   if (name === "search") return <svg {...props}><circle cx="10.8" cy="10.8" r="7.2" /><path d="m16.2 16.2 4.3 4.3" /></svg>;
   if (name === "filter") return <svg {...props}><path d="M4 7h16M7 12h10M10 17h4" /><circle cx="8" cy="7" r="2" fill="white" /><circle cx="15" cy="12" r="2" fill="white" /></svg>;
+  if (name === "pin") return <svg {...props}><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>;
   return <svg {...props}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r=".8" /><circle cx="3.5" cy="12" r=".8" /><circle cx="3.5" cy="18" r=".8" /></svg>;
 }
