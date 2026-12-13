@@ -44,6 +44,9 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
   const { can_view: canView, can_add: canAdd, can_edit: canEdit, permissionLoading } = useModulePermission("keluarga", userId, role === "super_admin");
   const [families, setFamilies] = useState<FamilyRow[]>([]);
   const [search, setSearch] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("semua");
+  const [openActionId, setOpenActionId] = useState<string | null>(null);
   const [form, setForm] = useState<FamilyForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -81,9 +84,10 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 
   const visibleFamilies = families.filter((family) => {
     const needle = search.trim().toLocaleLowerCase("id");
-    if (!needle) return true;
-    return [family.kepala_keluarga, family.blok, String(family.nomor_rumah)]
+    const matchesSearch = !needle || [family.id, family.kepala_keluarga, family.blok, String(family.nomor_rumah)]
       .some((value) => value.toLocaleLowerCase("id").includes(needle));
+    const matchesStatus = statusFilter === "semua" || family.status_pendataan === statusFilter;
+    return matchesSearch && matchesStatus;
   });
 
   function startCreate() {
@@ -194,7 +198,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         <div className="family-title-icon" aria-hidden="true"><FamilyIcon name="users" /></div>
         <div className="family-title-copy">
           <h2>Data Warga</h2>
-          <p>Kelola kepala keluarga dan data hunian RT 02 RW 03.</p>
+          <p>Kelola data kepala keluarga dan status hunian RT 02 RW 03.</p>
         </div>
       </div>
 
@@ -214,6 +218,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         {canAdd && canManageRole(role) && <button className="primary-button family-add-button" type="button" onClick={startCreate}><span aria-hidden="true">+</span> Tambah</button>}
       </div>
 
+      {showFilters && <div className="family-filter-panel"><label htmlFor="family-status-filter">Status pendataan</label><select id="family-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="pindah">Pindah</option><option value="nonaktif">Nonaktif</option></select></div>}
       {error && <p className="alert error" role="alert">{error}</p>}
       {notice && <p className="alert success" role="status">{notice}</p>}
 
@@ -236,34 +241,37 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 
       <div className="family-list family-list-redesign">
         <div className="list-heading family-list-heading"><div className="family-list-heading-title"><FamilyIcon name="list" /><h3>Daftar Warga</h3></div><span>{visibleFamilies.length} data</span></div>
-        {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga. Tambahkan data pertama untuk memulai.</p> : visibleFamilies.map((family) => (
-          <article className="family-row family-row-redesign" key={family.id}>
-            <div className="family-avatar family-avatar-redesign">{family.kepala_keluarga.trim().slice(0,1).toUpperCase()}</div>
-            <div className="family-main family-main-redesign">
-              <strong>{family.kepala_keluarga}</strong>
-              <span className="family-location"><FamilyIcon name="home" /> Blok {family.blok} <i>·</i> No. {family.nomor_rumah}</span>
-              <span className="family-members"><FamilyIcon name="users" /> {family.jumlah_anggota} anggota keluarga</span>
-              {family.no_hp && <span className="family-phone">WhatsApp: {family.no_hp}</span>}
-            </div>
-            <div className="family-status-column">
-              <span className={family.status_hunian === "tetap" ? "family-status-chip status-fixed" : "family-status-chip status-rent"}><FamilyIcon name="house" /> {family.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</span>
-              <span className={family.status_pendataan === "aktif" ? "family-active-state" : "family-other-state"}><i />{family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span>
-            </div>
-            {canEdit && canManageRole(role) && <button className="text-button family-edit-button" type="button" onClick={() => startEdit(family)} aria-label={`Ubah data ${family.kepala_keluarga}`}>Ubah</button>}
-          </article>
-        ))}
+        {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga. Tambahkan data pertama untuk memulai.</p> : (
+          <div className="family-table-scroll">
+            <table className="family-data-table">
+              <thead><tr><th>ID KK</th><th>Nama Kepala KK</th><th>Hunian</th><th>Anggota</th><th>Lokasi</th><th>Status</th><th aria-label="Aksi"></th></tr></thead>
+              <tbody>{visibleFamilies.map((family) => (
+                <tr key={family.id}>
+                  <td><span className="family-id-chip" title={family.id}>{family.id.slice(0, 8).toUpperCase()}</span></td>
+                  <td><strong className="family-table-name">{family.kepala_keluarga}</strong></td>
+                  <td><span className={family.status_hunian === "tetap" ? "family-status-chip status-fixed" : "family-status-chip status-rent"}><FamilyIcon name="house" />{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</span></td>
+                  <td><span className="family-table-members"><FamilyIcon name="users" />{family.jumlah_anggota}</span></td>
+                  <td className="family-table-location">{family.blok}-{family.nomor_rumah}</td>
+                  <td><span className={family.status_pendataan === "aktif" ? "family-active-state" : "family-other-state"}><i />{family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span></td>
+                  <td className="family-table-action">{canEdit && canManageRole(role) ? <div className="family-action-wrap"><button className="family-action-button" type="button" aria-label={`Aksi ${family.kepala_keluarga}`} aria-expanded={openActionId === family.id} onClick={() => setOpenActionId((current) => current === family.id ? null : family.id)}>•••</button>{openActionId === family.id && <div className="family-action-menu"><button type="button" onClick={() => { setOpenActionId(null); startEdit(family); }}>Ubah data</button></div>}</div> : <span>—</span>}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
 
-function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" }) {
+function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" }) {
   const props = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "users") return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
   if (name === "home" || name === "house") return <svg {...props}><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9" />{name === "home" && <path d="M9 20v-6h6v6" />}</svg>;
   if (name === "move") return <svg {...props}><path d="M4 12h15" /><path d="m13 5 7 7-7 7" /></svg>;
   if (name === "minus") return <svg {...props}><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>;
   if (name === "search") return <svg {...props}><circle cx="10.8" cy="10.8" r="7.2" /><path d="m16.2 16.2 4.3 4.3" /></svg>;
+  if (name === "filter") return <svg {...props}><path d="M4 7h16M7 12h10M10 17h4" /><circle cx="8" cy="7" r="2" fill="white" /><circle cx="15" cy="12" r="2" fill="white" /></svg>;
   return <svg {...props}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r=".8" /><circle cx="3.5" cy="12" r=".8" /><circle cx="3.5" cy="18" r=".8" /></svg>;
 }
