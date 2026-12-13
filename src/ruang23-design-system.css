@@ -710,3 +710,35 @@ table th, table td { border-color: var(--r23-border); }
     height: 16px;
   }
 }
+
+
+/* Shared authenticated header: identical dashboard identity across every module. */
+.app-shared-header {
+  width: 100vw;
+  margin: 0 calc(50% - 50vw) 20px;
+}
+.app-shell-with-mobile-nav > .app-shared-header {
+  margin-top: -28px;
+  margin-bottom: 20px;
+}
+.page-heading {
+  margin: 8px 0 20px;
+  padding: 0;
+  border-radius: 0;
+  color: var(--r23-text);
+  background: transparent;
+}
+.page-heading h2 { color: var(--r23-text); }
+.page-heading .eyebrow,
+.page-heading .muted { color: var(--r23-muted); }
+.page-heading .back-button,
+.page-heading .text-button { display: none; }
+@media (max-width: 760px) {
+  .app-shared-header {
+    margin: 0 calc(50% - 50vw) 20px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .app-shell-with-mobile-nav > .app-shared-header { margin-top: -20px; }
+  .app-shell-with-mobile-nav { padding-top: 20px; }
+}
