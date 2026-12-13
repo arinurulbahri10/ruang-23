@@ -257,13 +257,25 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       {!permissionLoading && !canView && <p className="alert error" role="alert">Anda belum memiliki izin melihat modul Iuran.</p>}{error && <p className="alert error" role="alert">{error}</p>}
       {notice && <p className="alert success" role="status">{notice}</p>}
 
-      <section className="period-detail dues-type-panel">
-        <div className="section-heading"><div><p className="eyebrow">PENGATURAN</p><h3>Jenis iuran</h3></div><span className="small-note">Edit: Super Admin / Bendahara</span></div>
+      <div className="iuran-action-grid" aria-label="Aksi iuran">
+        <button type="button" className="iuran-action-button" onClick={() => document.getElementById("iuran-periods")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H5V3z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg><span>Tagihan Iuran</span>
+        </button>
+        <button type="button" className="iuran-action-button" onClick={() => document.getElementById("iuran-types")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Jenis Iuran</span>
+        </button>
+        <button type="button" className="iuran-action-button" onClick={startCreate} disabled={!canAdd || !draftRoles.includes(role ?? "") || activeTypes.length === 0}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v5M9.5 16.5h5"/></svg><span>Buat Periode</span>
+        </button>
+      </div>
+
+      <section id="iuran-types" className="period-detail dues-type-panel">
         <div className="dues-type-list">{types.map((item) => <div className="dues-type-row" key={item.id}><div><strong>{item.nama}</strong><small>{item.tipe === "monthly" ? "Bulanan" : "Insidental"} · {categoryName(item.kategori_kas_id)}</small></div><span className={item.is_active ? "type-active" : "type-inactive"}>{item.is_active ? "Aktif" : "Nonaktif"}</span>{canEdit && ["super_admin", "bendahara"].includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEditType(item)}>Ubah</button>}</div>)}</div>
         {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
       </section>
 
-      <div className="section-heading iuran-list-heading"><div><p className="eyebrow">PENGELOLAAN</p><h2>Periode iuran</h2></div>{canAdd && draftRoles.includes(role ?? "") && <button className="primary-button" type="button" onClick={startCreate} disabled={activeTypes.length === 0}>+ Buat periode</button>}</div>
+      <section id="iuran-periods" className="iuran-content-panel iuran-periods-panel">
+        <div className="iuran-content-heading"><h3>Periode / Jenis Iuran Terbit</h3><span>{periods.filter((p) => p.status === "published").length} Terbit</span></div>
 
       {activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
       {loading ? <div className="empty-state">Memuat data iuran…</div> : periods.length === 0 ? <div className="empty-state">Belum ada periode iuran. Buat draf periode pertama untuk memulai.</div> : (
@@ -275,6 +287,28 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           </button>
         ))}</div>
       )}
+      </section>
+
+      <section className="iuran-content-panel iuran-residents-panel">
+        <div className="iuran-content-heading"><h3>Daftar Warga Tertagih</h3><span>{activePeriod ? selectedHouseholds.length + " KK" : "Pilih periode"}</span></div>
+        <label className="iuran-resident-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, blok, atau no. rumah..." aria-label="Cari warga tertagih" />
+        </label>
+        {!activePeriod ? <div className="iuran-resident-empty">Pilih periode iuran untuk melihat keluarga penerima tagihan.</div> : (
+          <div className="iuran-resident-list">
+            {households.filter((item) => selectedHouseholds.includes(item.id) && [item.kepala_keluarga, item.blok, String(item.nomor_rumah)].some((v) => v.toLocaleLowerCase("id").includes(search.trim().toLocaleLowerCase("id")))).map((item) => (
+              <div className="iuran-resident-row" key={item.id}>
+                <span className="iuran-resident-id">{item.id.slice(0, 8).toUpperCase()}</span>
+                <span className="iuran-resident-person"><strong>{item.kepala_keluarga}</strong><small>Blok {item.blok} / {item.nomor_rumah}</small></span>
+                <strong className="iuran-resident-amount">{money(activePeriod.nominal)}</strong>
+                <span className={activePeriod.status === "published" ? "iuran-resident-status published" : "iuran-resident-status draft"}>{activePeriod.status === "published" ? "Tagihan Terbit" : "Masih Draf"}</span>
+              </div>
+            ))}
+            {households.filter((item) => selectedHouseholds.includes(item.id) && [item.kepala_keluarga, item.blok, String(item.nomor_rumah)].some((v) => v.toLocaleLowerCase("id").includes(search.trim().toLocaleLowerCase("id")))).length === 0 && <div className="iuran-resident-empty">Tidak ada keluarga yang cocok dengan pencarian.</div>}
+          </div>
+        )}
+      </section>
 
       {showForm && (
         <form className="family-form iuran-form" onSubmit={handleSave}>
