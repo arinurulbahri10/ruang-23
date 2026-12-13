@@ -267,7 +267,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
               <h3>{editingId ? "Ubah Data Keluarga" : "Tambah Data Keluarga"}</h3>
               <p>{editingId ? "Perbarui informasi keluarga dengan benar." : "Lengkapi informasi keluarga dengan benar."}</p>
             </div>
-            <button className="family-form-close" type="button" onClick={() => setShowForm(false)}>Tutup</button>
+            <button className="family-form-close" type="button" onClick={() => setShowForm(false)}><FamilyIcon name="close" /> <span>Tutup</span></button>
           </div>
 
           <div className="family-form-section family-form-section-compact">
