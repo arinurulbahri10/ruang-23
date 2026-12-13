@@ -2231,3 +2231,82 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
     font-size:14px;
   }
 }
+
+
+/* RUANG 23 — soft blue table accents for all Iuran submenus. */
+.iuran-page-redesign .iuran-periods-panel .period-card {
+  border-color:#e2e8f0;
+  background:#fff;
+  box-shadow:0 1px 3px rgb(15 23 42 / 3%);
+}
+.iuran-page-redesign .iuran-periods-panel .period-card:nth-child(even) {
+  background:#f8fafc;
+}
+.iuran-page-redesign .iuran-periods-panel .period-card.selected {
+  border-color:#60a5fa;
+  border-left:3px solid #2563eb;
+  background:#eff6ff;
+  box-shadow:0 0 0 1px rgb(37 99 235 / 6%);
+}
+.iuran-page-redesign .iuran-resident-row {
+  border-color:#e2e8f0;
+  background:#fff;
+}
+.iuran-page-redesign .iuran-resident-row:nth-child(even) {
+  background:#f8fafc;
+}
+.iuran-page-redesign .dues-type-panel .dues-type-row {
+  padding:11px 9px;
+  border-top:1px solid #e2e8f0;
+  border-left:2px solid transparent;
+  border-radius:8px;
+  background:#fff;
+}
+.iuran-page-redesign .dues-type-panel .dues-type-row:nth-child(even) {
+  background:#f8fafc;
+}
+.iuran-page-redesign .dues-type-panel .dues-type-row .text-button {
+  color:#2563eb;
+}
+.iuran-page-redesign .dues-type-panel .type-active {
+  color:#166534;
+  background:#e4f8ef;
+}
+.iuran-page-redesign .dues-type-panel .type-inactive {
+  color:#64748b;
+  background:#f1f5f9;
+}
+.iuran-page-redesign .iuran-period-details {
+  border-color:#dbeafe;
+  background:#fff;
+}
+.iuran-page-redesign .iuran-period-form .iuran-form-section-heading {
+  border:1px solid #dbeafe;
+  border-radius:12px 12px 0 0;
+  background:#eff6ff;
+}
+.iuran-page-redesign .iuran-period-recipient-list {
+  border-color:#dbe3ef;
+  background:#fff;
+}
+.iuran-page-redesign .iuran-period-recipient-row:nth-child(even) {
+  background:#f8fafc;
+}
+.iuran-page-redesign .iuran-period-recipient-row:has(input:checked) {
+  border-left:3px solid #2563eb;
+  background:#eff6ff;
+}
+.iuran-page-redesign .iuran-period-recipient-row > input {
+  accent-color:#2563eb;
+}
+.iuran-page-redesign .iuran-recipient-person-icon {
+  color:#1d4ed8;
+  background:#dbeafe;
+}
+.iuran-page-redesign .iuran-period-details .form-grid input:focus,
+.iuran-page-redesign .iuran-period-details .form-grid select:focus,
+.iuran-page-redesign .iuran-period-details .form-grid textarea:focus {
+  border-color:#60a5fa;
+  outline:0;
+  box-shadow:0 0 0 3px rgb(37 99 235 / 10%);
+}
