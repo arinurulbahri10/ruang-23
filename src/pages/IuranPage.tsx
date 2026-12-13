@@ -291,7 +291,31 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       </section>
 
       <section className="iuran-content-panel iuran-residents-panel">
-        <div className="iuran-content-heading"><h3>Daftar Warga Tertagih</h3><span>{activePeriod ? selectedHouseholds.length + " KK" : "Pilih periode"}</span></div>
+        <div className="iuran-content-heading">
+          <div className="iuran-heading-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>
+            <h3>Daftar Warga Tertagih</h3>
+          </div>
+          <span>{activePeriod ? selectedHouseholds.length + " KK" : "Belum dipilih"}</span>
+        </div>
+        <label className="iuran-period-picker">
+          <span>Pilih Periode</span>
+          <select value={selectedPeriod ?? ""} onChange={(event) => {
+            const nextPeriod = periods.find((period) => period.id === event.target.value);
+            if (nextPeriod) void openPeriod(nextPeriod);
+            else {
+              recipientRequest.current += 1;
+              setSelectedPeriod(null);
+              setSelectedHouseholds([]);
+              setError("");
+              setNotice("");
+            }
+          }}>
+            <option value="">Pilih periode iuran</option>
+            {periods.map((period) => <option key={period.id} value={period.id}>{period.nama_periode} · {typeName(period.jenis_iuran_id)} · {statusLabel[period.status]}</option>)}
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </label>
         <label className="iuran-resident-search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, blok, atau no. rumah..." aria-label="Cari warga tertagih" />
@@ -314,9 +338,14 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
 
       </>}
       {contentView === "tagihan" && <>
-        <div className="iuran-content-heading"><h3>Tagihan Iuran</h3><button className="text-button" type="button" onClick={() => setContentView("overview")}>Kembali</button></div>
       <section id="iuran-periods" className="iuran-content-panel iuran-periods-panel">
-        <div className="iuran-content-heading"><h3>Periode / Jenis Iuran Terbit</h3><span>{periods.filter((p) => p.status === "published").length} Terbit</span></div>
+        <div className="iuran-content-heading">
+          <div className="iuran-heading-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/></svg>
+            <h3>Periode / Jenis Iuran Terbit</h3>
+          </div>
+          <button className="iuran-card-back" type="button" onClick={() => setContentView("overview")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Kembali</span></button>
+        </div>
 
       {activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
       {loading ? <div className="empty-state">Memuat data iuran…</div> : periods.length === 0 ? <div className="empty-state">Belum ada periode iuran. Buat draf periode pertama untuk memulai.</div> : (
