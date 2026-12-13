@@ -266,11 +266,8 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       <div className="family-titlebar iuran-titlebar master-page-heading">
         <div className="family-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 6h13M8 10h8M8 13h6M4 19v-2.5A2.5 2.5 0 0 1 6.5 14H20"/></svg></div>
         <div className="family-title-copy"><h2>Iuran</h2><p>Kelola jenis iuran, periode penagihan, dan keluarga penerima.</p></div>
-        
-      </div>
-      <div className="iuran-refresh-row">
-        <button className="secondary-button" type="button" onClick={() => void load()} disabled={loading}>
-          {loading ? "Memperbarui…" : "Perbarui data"}
+        <button className="iuran-refresh-button" type="button" onClick={() => void load()} disabled={loading} aria-label={loading ? "Sedang memperbarui data" : "Perbarui data"} title={loading ? "Sedang memperbarui data" : "Perbarui data"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
         </button>
       </div>
       <div className="family-summary iuran-summary">
