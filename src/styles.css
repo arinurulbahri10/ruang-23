@@ -2058,3 +2058,176 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
   fill:currentColor;
   stroke-width:2.5;
 }
+
+
+/* Iuran submenu visual standard — Tagihan, Jenis Iuran, and Periode. */
+.iuran-page-redesign .iuran-content-heading,
+.iuran-page-redesign .iuran-subpage-heading,
+.iuran-page-redesign .iuran-form-section-heading {
+  display:flex;
+  align-items:center;
+  min-height:34px;
+}
+.iuran-page-redesign .iuran-heading-title,
+.iuran-page-redesign .iuran-form-section-title {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.iuran-page-redesign .iuran-heading-title > svg,
+.iuran-page-redesign .iuran-form-section-title > svg,
+.iuran-page-redesign .iuran-form-section-icon svg {
+  display:block;
+  width:18px;
+  height:18px;
+  flex:0 0 18px;
+  fill:none;
+  stroke:#2563eb;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.iuran-page-redesign .iuran-content-heading h3,
+.iuran-page-redesign .iuran-heading-title h3,
+.iuran-page-redesign .iuran-subpage-heading h3,
+.iuran-page-redesign .iuran-form-section-heading h4 {
+  margin:0;
+  color:#14264f;
+  font-size:15px;
+  font-weight:750;
+  line-height:1.3;
+  letter-spacing:-.025em;
+}
+.iuran-page-redesign .iuran-content-heading > span {
+  font-size:11px;
+  line-height:1.35;
+}
+.iuran-page-redesign .iuran-period-form .iuran-form-section-heading {
+  padding:11px 13px;
+}
+.iuran-page-redesign .iuran-form-section-icon {
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  border-radius:9px;
+  color:#2563eb;
+  background:#e3edff;
+}
+.iuran-page-redesign .iuran-form-section-icon svg {
+  width:17px;
+  height:17px;
+  flex-basis:17px;
+}
+.iuran-page-redesign .iuran-field-label {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:18px;
+  color:#243653;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.35;
+}
+.iuran-page-redesign .iuran-field-label > svg {
+  display:block;
+  width:15px;
+  height:15px;
+  flex:0 0 15px;
+  fill:none;
+  stroke:#526783;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.iuran-page-redesign .iuran-period-details .form-grid > label {
+  gap:6px;
+  font-size:11px;
+  line-height:1.35;
+}
+.iuran-page-redesign .iuran-period-details .form-grid input,
+.iuran-page-redesign .iuran-period-details .form-grid select,
+.iuran-page-redesign .iuran-period-details .form-grid textarea {
+  font-size:12px;
+}
+.iuran-page-redesign .iuran-type-menu > button {
+  grid-template-columns:36px minmax(0,1fr) 17px;
+  align-items:center;
+  gap:9px;
+  min-height:60px;
+  padding:9px 10px;
+}
+.iuran-page-redesign .iuran-menu-icon {
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+}
+.iuran-page-redesign .iuran-menu-icon svg,
+.iuran-page-redesign .iuran-menu-chevron {
+  width:18px;
+  height:18px;
+}
+.iuran-page-redesign .iuran-type-menu strong,
+.iuran-page-redesign .dues-type-row strong {
+  color:#14264f;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.35;
+}
+.iuran-page-redesign .iuran-type-menu small,
+.iuran-page-redesign .dues-type-row small {
+  color:#64748b;
+  font-size:10px;
+  line-height:1.4;
+}
+.iuran-page-redesign .dues-type-row {
+  align-items:center;
+  gap:9px;
+  padding:11px 0;
+}
+.iuran-page-redesign .dues-type-row > div {
+  gap:3px;
+}
+.iuran-page-redesign .dues-type-row .text-button {
+  font-size:11px;
+  line-height:1.3;
+}
+.iuran-page-redesign .period-detail {
+  padding:15px;
+}
+.iuran-page-redesign .period-detail h3 {
+  font-size:15px;
+  line-height:1.3;
+  font-weight:750;
+}
+.iuran-page-redesign .period-facts {
+  gap:10px 12px;
+  margin:13px 0;
+}
+.iuran-page-redesign .period-facts span {
+  font-size:10px;
+  line-height:1.35;
+}
+.iuran-page-redesign .period-facts strong {
+  font-size:12px;
+  line-height:1.4;
+}
+@media (max-width:520px) {
+  .iuran-page-redesign .iuran-content-heading,
+  .iuran-page-redesign .iuran-subpage-heading {
+    gap:8px;
+  }
+  .iuran-page-redesign .iuran-heading-title > svg {
+    width:17px;
+    height:17px;
+    flex-basis:17px;
+  }
+  .iuran-page-redesign .iuran-content-heading h3,
+  .iuran-page-redesign .iuran-heading-title h3,
+  .iuran-page-redesign .iuran-subpage-heading h3,
+  .iuran-page-redesign .iuran-form-section-heading h4 {
+    font-size:14px;
+  }
+}
