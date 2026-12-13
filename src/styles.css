@@ -1071,3 +1071,39 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
   .dashboard-donut { width: 100px; }
   .dashboard-breakdown-empty-copy { padding-left: 10px; }
 }
+
+
+/* Dashboard balance card — approved proportion refinement only. */
+@media (max-width: 760px) {
+  .dashboard-balance {
+    position: relative;
+    overflow: hidden;
+  }
+  .dashboard-balance-art {
+    right: 10px;
+    bottom: -8px;
+    width: 85%;
+    max-width: 184px;
+    transform: translate(-7px, -5px) rotate(-12deg);
+    opacity: .82;
+    pointer-events: none;
+  }
+  .dashboard-balance-art svg {
+    width: 100%;
+    height: auto;
+  }
+  .balance-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 13px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .balance-toggle svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+  }
+}
