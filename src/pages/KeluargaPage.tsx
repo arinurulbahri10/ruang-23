@@ -200,6 +200,17 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
           <h2>Data Warga</h2>
           <p>Kelola data kepala keluarga dan status hunian RT 02 RW 03.</p>
         </div>
+        <div className="family-title-illustration" aria-hidden="true">
+          <svg viewBox="0 0 120 76" fill="none">
+            <path d="M17 36 59 7l42 29v32H17V36Z" fill="#DBEAFE"/>
+            <path d="m10 37 49-34 49 34" stroke="#3B82F6" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M39 68V43h19v25M72 43h17v15H72z" fill="#fff" stroke="#60A5FA" strokeWidth="3" strokeLinejoin="round"/>
+            <path d="M52 68V49h13v19" fill="#93C5FD"/>
+            <path d="M8 68h104" stroke="#64748B" strokeWidth="3" strokeLinecap="round"/>
+            <circle cx="15" cy="52" r="9" fill="#A7F3D0"/><path d="M15 61v7" stroke="#059669" strokeWidth="2"/>
+            <circle cx="105" cy="51" r="10" fill="#A7F3D0"/><path d="M105 61v7" stroke="#059669" strokeWidth="2"/>
+          </svg>
+        </div>
       </div>
 
       <div className="family-summary family-summary-redesign" aria-label="Ringkasan data warga">
@@ -245,7 +256,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga. Tambahkan data pertama untuk memulai.</p> : (
           <div className="family-table-scroll">
             <table className="family-data-table">
-              <thead><tr><th>ID KK</th><th>Nama Kepala KK</th><th>Hunian</th><th>Anggota</th><th>Lokasi</th><th>Status</th><th aria-label="Aksi"></th></tr></thead>
+              <thead><tr><th>ID KK</th><th>Nama Kepala</th><th>Hunian</th><th title="Jumlah anggota">Org.</th><th>Lokasi</th><th>Status</th><th aria-label="Aksi">•••</th></tr></thead>
               <tbody>{visibleFamilies.map((family) => (
                 <tr key={family.id}>
                   <td><span className="family-id-chip" title={family.id}>{family.id.slice(0, 8).toUpperCase()}</span></td>
