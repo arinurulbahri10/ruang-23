@@ -47,7 +47,6 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
   const [search, setSearch] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [statusFilter, setStatusFilter] = useState("semua");
-  const [openActionId, setOpenActionId] = useState<string | null>(null);
   const [form, setForm] = useState<FamilyForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
