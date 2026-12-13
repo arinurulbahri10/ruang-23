@@ -1073,23 +1073,38 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 }
 
 
-/* Master Design alignment: Iuran follows Data Keluarga; dashboard is untouched. */
+/* Iuran page follows the Data Keluarga master design. App header and bottom navigation are untouched. */
 .iuran-page-redesign { padding-bottom:18px; }
-.iuran-page-redesign .iuran-titlebar { align-items:center; gap:13px; margin:8px 0 10px; }
-.iuran-page-redesign .family-title-icon { display:grid; place-items:center; flex:0 0 52px; width:52px; height:52px; border-radius:14px; color:#fff; background:#2563eb; }
-.iuran-page-redesign .family-title-icon svg { width:25px; height:25px; }
-.iuran-page-redesign .family-title-copy h2 { margin:0 0 4px; color:#0f172a; font-size:25px; line-height:1.12; letter-spacing:-.055em; }
-.iuran-page-redesign .family-title-copy p { margin:0; color:#64748b; font-size:11px; line-height:1.45; }
-.iuran-page-redesign .iuran-page-actions { display:flex; justify-content:space-between; align-items:center; margin:0 0 13px; }
-.iuran-page-redesign .iuran-summary { gap:7px; margin:0 0 14px; }
-.iuran-page-redesign .iuran-summary>div { min-height:78px; padding:8px 5px; border:1px solid #dbeafe; border-radius:14px; background:#fff; box-shadow:0 3px 12px rgb(15 23 42 / 3%); }
-.iuran-page-redesign .iuran-summary strong { color:#172554; font-size:20px; }
-.iuran-page-redesign .iuran-summary span { color:#475569; font-size:10px; }
+.iuran-page-redesign .iuran-titlebar { display:flex; align-items:center; gap:13px; margin:10px 0 20px; }
+.iuran-page-redesign .family-title-icon { display:grid; place-items:center; flex:0 0 52px; width:52px; height:52px; border-radius:17px; color:#2563eb; background:#eaf2ff; }
+.iuran-page-redesign .family-title-icon svg { width:27px; height:27px; stroke-width:2.2; }
+.iuran-page-redesign .family-title-copy { min-width:0; flex:1; }
+.iuran-page-redesign .family-title-copy h2 { margin:0 0 4px; color:#0f172a; font-size:27px; line-height:1.12; letter-spacing:-.055em; }
+.iuran-page-redesign .family-title-copy p { margin:0; color:#64748b; font-size:12px; line-height:1.45; }
+.iuran-page-redesign .iuran-title-illustration { flex:0 0 76px; width:76px; height:62px; display:grid; place-items:center; }
+.iuran-page-redesign .iuran-title-illustration svg { display:block; width:76px; height:58px; }
+.iuran-page-redesign .iuran-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:0 0 16px; }
+.iuran-page-redesign .iuran-summary>div { min-width:0; min-height:88px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 3px; border:1px solid; border-radius:16px; text-align:center; box-shadow:0 3px 12px rgb(15 23 42 / 3%); }
+.iuran-page-redesign .iuran-summary>div:nth-child(1) { color:#2563eb; border-color:#dbeafe; background:#eff6ff; }
+.iuran-page-redesign .iuran-summary>div:nth-child(2) { color:#059669; border-color:#d1fae5; background:#ecfdf5; }
+.iuran-page-redesign .iuran-summary>div:nth-child(3) { color:#d97706; border-color:#fde68a; background:#fffbeb; }
+.iuran-page-redesign .iuran-summary>div:nth-child(4) { color:#7c3aed; border-color:#ede9fe; background:#f5f3ff; }
+.iuran-page-redesign .iuran-summary strong { color:#14264f; font-size:21px; line-height:1.05; letter-spacing:-.04em; }
+.iuran-page-redesign .iuran-summary span { max-width:100%; color:#334155; font-size:9px; line-height:1.25; overflow-wrap:anywhere; }
 .iuran-page-redesign .dues-type-panel,.iuran-page-redesign .period-detail,.iuran-page-redesign .period-card { border-radius:16px; }
 .iuran-page-redesign .dues-type-panel { padding:13px; border:1px solid #dbe3ef; background:#fff; }
 .iuran-page-redesign .section-heading h2,.iuran-page-redesign .section-heading h3 { font-size:15px; letter-spacing:-.02em; }
+.iuran-page-redesign .dues-type-panel .section-heading { align-items:center; gap:8px; }
+.iuran-page-redesign .dues-type-panel .eyebrow,.iuran-page-redesign .iuran-list-heading .eyebrow { margin:0 0 5px; color:#64748b; font-size:10px; font-weight:750; letter-spacing:.16em; }
+.iuran-page-redesign .dues-type-panel .section-heading h3,.iuran-page-redesign .iuran-list-heading h2 { margin:0; color:#172554; font-size:17px; line-height:1.25; }
+.iuran-page-redesign .dues-type-panel .small-note { color:#94a3b8; font-size:10px; text-align:right; }
+.iuran-page-redesign .dues-type-row { gap:8px; padding:12px 0; }
+.iuran-page-redesign .dues-type-row>div { min-width:0; }
+.iuran-page-redesign .dues-type-row strong { font-size:13px; }
+.iuran-page-redesign .dues-type-row small { font-size:10px; }
+.iuran-page-redesign .type-active,.iuran-page-redesign .type-inactive { padding:5px 9px; border-radius:999px; font-size:10px; }
 .iuran-page-redesign .iuran-list-heading { margin:16px 0 10px; align-items:center; }
-.iuran-page-redesign .iuran-list-heading h2 { font-size:16px; }
+.iuran-page-redesign .iuran-list-heading button { min-height:39px; padding:0 12px; border-radius:11px; font-size:11px; }
 .iuran-page-redesign .family-form { margin:12px 0 16px; padding:14px; border:1px solid #dbeafe; border-radius:16px; background:#eaf2ff; }
 .iuran-page-redesign .family-form .section-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
 .iuran-page-redesign .family-form .section-heading h3 { margin:0; color:#172554; font-size:15px; }
@@ -1100,8 +1115,23 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .iuran-page-redesign .recipient-list { border-radius:12px; }
 .iuran-page-redesign .recipient-row { padding:9px 10px; }
 .iuran-page-redesign .form-actions { gap:8px; margin-top:12px; }
-.iuran-page-redesign .form-actions button,.iuran-page-redesign .iuran-list-heading button { min-height:39px; border-radius:11px; font-size:11px; }
+.iuran-page-redesign .form-actions button { min-height:39px; border-radius:11px; font-size:11px; }
 .iuran-page-redesign .period-card { padding:13px; border:1px solid #dbe3ef; box-shadow:0 3px 12px rgb(15 23 42 / 3%); }
 .iuran-page-redesign .period-card strong { font-size:13px; }
 .iuran-page-redesign .period-card>span:not(.period-status),.iuran-page-redesign .period-card small { font-size:10px; }
-@media(max-width:390px){.iuran-page-redesign .family-title-icon{flex-basis:45px;width:45px;height:45px}.iuran-page-redesign .family-title-copy h2{font-size:24px}.iuran-page-redesign .iuran-summary{gap:5px}.iuran-page-redesign .iuran-summary>div{min-height:73px;padding:7px 3px}.iuran-page-redesign .iuran-summary span{font-size:9px}.iuran-page-redesign .family-form{padding:11px}.iuran-page-redesign .form-grid{gap:8px}}
+@media(max-width:420px) {
+ .iuran-page-redesign .iuran-titlebar { gap:11px; margin:10px 0 17px; }
+ .iuran-page-redesign .family-title-copy h2 { font-size:27px; }
+ .iuran-page-redesign .family-title-copy p { font-size:11px; }
+ .iuran-page-redesign .iuran-title-illustration { flex-basis:58px; width:58px; }
+ .iuran-page-redesign .iuran-title-illustration svg { width:58px; }
+ .iuran-page-redesign .iuran-summary { gap:5px; }
+ .iuran-page-redesign .iuran-summary>div { min-height:82px; padding:7px 2px; }
+ .iuran-page-redesign .iuran-summary span { font-size:9px; }
+ .iuran-page-redesign .family-form { padding:11px; }
+ .iuran-page-redesign .form-grid { gap:8px; }
+}
+@media(max-width:350px) {
+ .iuran-page-redesign .iuran-title-illustration { display:none; }
+ .iuran-page-redesign .iuran-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
