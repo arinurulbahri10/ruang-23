@@ -77,9 +77,11 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
         ? "Pembaruan data gagal. Data terakhir yang berhasil dimuat tetap ditampilkan."
         : "Data Iuran belum dapat dimuat. Periksa koneksi dan hak akses pengurus, lalu coba perbarui.");
     } finally { setLoading(false); }
-  }, []);
+  }, [userId]);
 
-  useEffect(() => { if (!permissionLoading && canView) void load(); }, [load, permissionLoading, canView]);
+  useEffect(() => {
+    if (!permissionLoading && canView && !iuranDataCache.has(userId)) void load();
+  }, [load, permissionLoading, canView, userId]);
 
   const activePeriod = periods.find((item) => item.id === selectedPeriod) ?? null;
   const activeTypes = types.filter((item) => item.is_active);
