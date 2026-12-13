@@ -1180,3 +1180,35 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
     line-height:12px;
   }
 }
+
+
+/* Shared Master Layout: Data Warga and Iuran use the same heading frame. */
+.master-page-layout { padding-top:4px; padding-bottom:18px; }
+.master-page-layout .master-page-heading {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:49px;
+  margin:6px 0 14px;
+}
+.master-page-layout .master-page-heading .family-title-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  border-radius:0;
+  color:#1e3a8a;
+  background:transparent;
+}
+.master-page-layout .master-page-heading .family-title-icon svg { width:25px; height:25px; stroke-width:1.8; }
+.master-page-layout .master-page-heading .family-title-copy { min-width:0; flex:1; }
+.master-page-layout .master-page-heading .family-title-copy h2 { margin:0 0 2px; color:#0f172a; font-size:22px; line-height:1.12; letter-spacing:-.045em; }
+.master-page-layout .master-page-heading .family-title-copy p { margin:0; color:#64748b; font-size:10px; line-height:1.35; }
+@media(max-width:520px) {
+  .master-page-layout .master-page-heading { min-height:49px; gap:10px; }
+  .master-page-layout .master-page-heading .family-title-icon { flex-basis:32px; width:32px; height:32px; }
+  .master-page-layout .master-page-heading .family-title-icon svg { width:23px; height:23px; }
+  .master-page-layout .master-page-heading .family-title-copy h2 { font-size:21px; }
+  .master-page-layout .master-page-heading .family-title-copy p { font-size:9px; }
+}
