@@ -6,6 +6,7 @@ import "./KeluargaPage.css";
 
 type FamilyRow = {
   id: string;
+  kode_kk: string;
   kepala_keluarga: string;
   blok: string;
   nomor_rumah: number;
@@ -66,7 +67,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
     try {
       const { data, error: queryError } = await supabase
         .from("keluarga")
-        .select("id,kepala_keluarga,blok,nomor_rumah,jumlah_anggota,status_hunian,status_pendataan,no_hp,created_at")
+        .select("id,kode_kk,kepala_keluarga,blok,nomor_rumah,jumlah_anggota,status_hunian,status_pendataan,no_hp,created_at")
         .order("blok", { ascending: true })
         .order("nomor_rumah", { ascending: true });
 
@@ -84,7 +85,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 
   const visibleFamilies = families.filter((family) => {
     const needle = search.trim().toLocaleLowerCase("id");
-    const matchesSearch = !needle || [family.id, family.kepala_keluarga, family.blok, String(family.nomor_rumah)]
+    const matchesSearch = !needle || [family.kode_kk, family.kepala_keluarga, family.blok, String(family.nomor_rumah)]
       .some((value) => value.toLocaleLowerCase("id").includes(needle));
     const matchesStatus = statusFilter === "semua" || family.status_pendataan === statusFilter;
     return matchesSearch && matchesStatus;
@@ -259,7 +260,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
           <div className="family-cards-list">
             {visibleFamilies.map((family) => (
               <article className="family-resident-card" key={family.id}>
-                <div className="family-resident-id" title={family.id}>{family.id.slice(0, 8).toUpperCase()}</div>
+                <div className="family-resident-id" title={family.kode_kk}>{family.kode_kk}</div>
                 <div className="family-resident-divider" aria-hidden="true" />
                 <div className="family-resident-details">
                   <strong className="family-resident-name">{family.kepala_keluarga}</strong>
