@@ -198,7 +198,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         <div className="family-title-icon" aria-hidden="true"><FamilyIcon name="users" /></div>
         <div className="family-title-copy">
           <h2>Data Warga</h2>
-          <p>Kelola data kepala keluarga dan status hunian RT 02 RW 03.</p>
+          <p>Data warga RT 02 RW 03.</p>
         </div>
         <div className="family-title-illustration" aria-hidden="true">
           <svg viewBox="0 0 120 76" fill="none">
