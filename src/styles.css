@@ -2030,14 +2030,19 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 }
 
 
-/* Iuran action selection: keep the blue button system and give the selected icon a flat filled treatment. */
+/* Iuran action icons follow the mobile navigation: active = solid, inactive = outline. */
+.iuran-page-redesign .iuran-action-button svg {
+  display:block;
+  width:23px;
+  height:23px;
+  flex:0 0 23px;
+}
 .iuran-page-redesign .iuran-action-button.is-active svg {
-  padding:3px;
-  box-sizing:content-box;
-  border-radius:8px;
-  color:#1749c5;
-  background:#fff;
-  stroke-width:2.5;
+  padding:0;
+  box-sizing:border-box;
+  color:#fff;
+  background:transparent;
+  stroke-width:initial;
 }
 .iuran-page-redesign .iuran-action-button.is-active svg path,
 .iuran-page-redesign .iuran-action-button.is-active svg rect,
