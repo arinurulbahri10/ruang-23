@@ -11,6 +11,9 @@ type Period = { id: string; jenis_iuran_id: string; nama_periode: string; tangga
 type PeriodForm = { jenis_iuran_id: string; nama_periode: string; tanggal_mulai: string; tanggal_akhir: string; jatuh_tempo: string; nominal: string; catatan: string };
 type ContentView = "overview" | "tagihan" | "jenis-menu" | "jenis-create" | "jenis-list" | "periode-form";
 const emptyForm: PeriodForm = { jenis_iuran_id: "", nama_periode: "", tanggal_mulai: "", tanggal_akhir: "", jatuh_tempo: "", nominal: "", catatan: "" };
+
+type IuranData = { types: DuesType[]; categories: Category[]; cashAccounts: CashAccount[]; households: Household[]; periods: Period[] };
+const iuranDataCache = new Map<string, IuranData>();
 const draftRoles = ["super_admin", "ketua_rt", "bendahara", "admin_petugas"];
 const publishRoles = ["super_admin", "ketua_rt", "bendahara"];
 
@@ -20,17 +23,18 @@ const statusLabel: Record<Period["status"], string> = { draft: "Draf", published
 
 export default function IuranPage({ userId, role }: { userId: string; role: string | null; onBack: () => void; onSignOut: () => void }) {
   const { can_view: canView, can_add: canAdd, can_edit: canEdit, can_approve: canApprove, permissionLoading } = useModulePermission("iuran", userId, role === "super_admin");
-  const [types, setTypes] = useState<DuesType[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [cashAccounts, setCashAccounts] = useState<CashAccount[]>([]);
-  const [households, setHouseholds] = useState<Household[]>([]);
-  const [periods, setPeriods] = useState<Period[]>([]);
+  const cachedData = iuranDataCache.get(userId);
+  const [types, setTypes] = useState<DuesType[]>(cachedData?.types ?? []);
+  const [categories, setCategories] = useState<Category[]>(cachedData?.categories ?? []);
+  const [cashAccounts, setCashAccounts] = useState<CashAccount[]>(cachedData?.cashAccounts ?? []);
+  const [households, setHouseholds] = useState<Household[]>(cachedData?.households ?? []);
+  const [periods, setPeriods] = useState<Period[]>(cachedData?.periods ?? []);
   const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null);
   const [selectedHouseholds, setSelectedHouseholds] = useState<string[]>([]);
   const [form, setForm] = useState<PeriodForm>(emptyForm);
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedData);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -42,7 +46,8 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
 
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); setError("Koneksi Supabase belum tersedia. Periksa konfigurasi aplikasi."); return; }
-    setLoading(true);
+    const hasCachedData = iuranDataCache.has(userId);
+    if (!hasCachedData) setLoading(true);
     setError("");
     try {
       const [typeResult, categoryResult, familyResult, periodResult, accountResult] = await Promise.all([
@@ -54,14 +59,23 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       ]);
       const failed = typeResult.error || categoryResult.error || familyResult.error || periodResult.error || accountResult.error;
       if (failed) throw failed;
-      setTypes((typeResult.data ?? []) as DuesType[]);
-      setCategories((categoryResult.data ?? []) as Category[]);
-      setHouseholds((familyResult.data ?? []) as Household[]);
-      setPeriods((periodResult.data ?? []) as Period[]);
-      setCashAccounts((accountResult.data ?? []) as CashAccount[]);
+      const nextData: IuranData = {
+        types: (typeResult.data ?? []) as DuesType[],
+        categories: (categoryResult.data ?? []) as Category[],
+        households: (familyResult.data ?? []) as Household[],
+        periods: (periodResult.data ?? []) as Period[],
+        cashAccounts: (accountResult.data ?? []) as CashAccount[],
+      };
+      iuranDataCache.set(userId, nextData);
+      setTypes(nextData.types);
+      setCategories(nextData.categories);
+      setHouseholds(nextData.households);
+      setPeriods(nextData.periods);
+      setCashAccounts(nextData.cashAccounts);
     } catch {
-      setError("Data Iuran belum dapat dimuat. Periksa koneksi dan hak akses pengurus, lalu coba perbarui.");
-      setTypes([]); setCategories([]); setHouseholds([]); setPeriods([]); setCashAccounts([]);
+      setError(hasCachedData
+        ? "Pembaruan data gagal. Data terakhir yang berhasil dimuat tetap ditampilkan."
+        : "Data Iuran belum dapat dimuat. Periksa koneksi dan hak akses pengurus, lalu coba perbarui.");
     } finally { setLoading(false); }
   }, []);
 
@@ -251,6 +265,11 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
         <div className="family-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 6h13M8 10h8M8 13h6M4 19v-2.5A2.5 2.5 0 0 1 6.5 14H20"/></svg></div>
         <div className="family-title-copy"><h2>Iuran</h2><p>Kelola jenis iuran, periode penagihan, dan keluarga penerima.</p></div>
         
+      </div>
+      <div className="iuran-refresh-row">
+        <button className="secondary-button" type="button" onClick={() => void load()} disabled={loading}>
+          {loading ? "Memperbarui…" : "Perbarui data"}
+        </button>
       </div>
       <div className="family-summary iuran-summary">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><strong>{activeTypes.length}</strong><span>Jenis aktif</span></div>
