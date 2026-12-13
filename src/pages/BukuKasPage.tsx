@@ -107,13 +107,13 @@ export default function BukuKasPage({ userId, role, onBack, onSignOut }: { userI
 
   return <section className="page-section">
     <div className="page-heading"><div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div><p className="eyebrow">PENGELOLAAN KEUANGAN</p><h2>Buku Kas</h2><p className="muted">Catat seluruh pemasukan dan pengeluaran berdasarkan kategori kas, rekening, dan tanggal transaksi.</p></div>
-    <div className="cash-toolbar"><label>Periode laporan<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>{canAdd && canRecordRole(role) && <button className="primary-button" type="button" onClick={() => { setDirection("income"); setShowForm((v) => !v); }}>+ Catat transaksi</button>}</div>
+    <div className="cash-toolbar"><label>Periode laporan<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>{canAdd && canRecordRole(role) && <button className="primary-button" type="button" aria-expanded={showForm} aria-controls="cash-transaction-form" onClick={() => { setDirection("income"); setError(""); setShowForm(true); }}>+ Catat transaksi</button>}</div>
     <div className="family-summary cash-summary"><div><strong>{money(income)}</strong><span>Total pemasukan</span></div><div><strong>{money(expense)}</strong><span>Total pengeluaran</span></div><div><strong>{money(income - expense)}</strong><span>Selisih periode</span></div></div>
     <CashAccountManager role={role} onChanged={() => void load()} />
     <FinancialReversalManager role={role} onChanged={() => void load()} />
     {!permissionLoading && !canView && <p className="alert error" role="alert">Anda belum memiliki izin melihat modul Buku Kas.</p>}
     {error && <p className="alert error" role="alert">{error}</p>}{notice && <p className="alert success" role="status">{notice}</p>}
-    {showForm && canAdd && canRecordRole(role) && <form className="family-form cash-form" onSubmit={save}>
+    {showForm && canAdd && canRecordRole(role) && <form id="cash-transaction-form" className="family-form cash-form" onSubmit={save}>
       <div className="section-heading"><h3>Catat transaksi kas</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}>Tutup</button></div>
       <div className="cash-direction"><button type="button" className={direction === "income" ? "selected" : ""} onClick={() => setDirection("income")}>Pemasukan</button><button type="button" className={direction === "expense" ? "selected" : ""} onClick={() => setDirection("expense")}>Pengeluaran</button></div>
       <div className="form-grid">
