@@ -1850,17 +1850,7 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 }
 
 
-/* Tagihan Iuran — consistent compact card headers and functional period picker. */
-.iuran-page-redesign .iuran-content-panel,
-.iuran-page-redesign .iuran-periods-panel,
-.iuran-page-redesign .iuran-residents-panel {
-  margin:0 0 14px;
-  padding:13px;
-  border:1px solid #dbe3ef;
-  border-radius:16px;
-  background:#fff;
-  box-shadow:0 3px 12px rgb(15 23 42 / 3%);
-}
+/* Panel frame is defined once in the Iuran master panel rules above. */
 .iuran-page-redesign .iuran-content-heading {
   display:flex;
   align-items:center;
@@ -1968,13 +1958,6 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
   outline-offset:2px;
 }
 @media(max-width:520px) {
-  .iuran-page-redesign .iuran-content-panel,
-  .iuran-page-redesign .iuran-periods-panel,
-  .iuran-page-redesign .iuran-residents-panel {
-    margin-bottom:14px;
-    padding:12px;
-    border-radius:15px;
-  }
   .iuran-page-redesign .iuran-heading-title h3 { font-size:14px; }
   .iuran-page-redesign .iuran-card-back { min-height:30px; padding:0 7px; font-size:10px; }
   .iuran-page-redesign .iuran-period-picker select { min-height:40px; font-size:11px; }
