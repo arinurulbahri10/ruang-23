@@ -198,3 +198,36 @@
   .family-redesign .family-id-chip { font-size:7px; }
   .family-redesign .family-table-name { font-size:8px; }
 }
+
+
+/* Refined compact page heading */
+.family-redesign .family-titlebar { gap:10px; margin:6px 0 14px; }
+.family-redesign .family-title-icon {
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  border-radius:0;
+  color:#1e3a8a;
+  background:transparent;
+}
+.family-redesign .family-title-icon svg {
+  width:25px;
+  height:25px;
+  stroke-width:1.8;
+}
+.family-redesign .family-title-copy h2 {
+  margin-bottom:2px;
+  font-size:22px;
+  line-height:1.12;
+  letter-spacing:-.045em;
+}
+.family-redesign .family-title-copy p {
+  font-size:10px;
+  line-height:1.35;
+}
+@media (max-width:520px) {
+  .family-redesign .family-title-icon { flex-basis:32px; width:32px; }
+  .family-redesign .family-title-icon svg { width:23px; height:23px; }
+  .family-redesign .family-title-copy h2 { font-size:21px; }
+  .family-redesign .family-title-copy p { font-size:9px; }
+}
