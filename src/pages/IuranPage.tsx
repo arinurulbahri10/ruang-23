@@ -294,7 +294,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           <div className="iuran-resident-list">
             {households.filter((item) => selectedHouseholds.includes(item.id) && [item.kepala_keluarga, item.blok, String(item.nomor_rumah)].some((v) => v.toLocaleLowerCase("id").includes(search.trim().toLocaleLowerCase("id")))).map((item) => (
               <div className="iuran-resident-row" key={item.id}>
-                <span className="iuran-resident-id">{item.id.slice(0, 8).toUpperCase()}</span>
+                <span className="iuran-resident-id">KK</span>
                 <span className="iuran-resident-person"><strong>{item.kepala_keluarga}</strong><small>Blok {item.blok} / {item.nomor_rumah}</small></span>
                 <strong className="iuran-resident-amount">{money(activePeriod.nominal)}</strong>
                 <span className={activePeriod.status === "published" ? "iuran-resident-status published" : "iuran-resident-status draft"}>{activePeriod.status === "published" ? "Tagihan Terbit" : "Masih Draf"}</span>
