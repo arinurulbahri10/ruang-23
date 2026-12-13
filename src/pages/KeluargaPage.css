@@ -297,7 +297,7 @@
     grid-template-rows:19px 21px 12px;
     gap:2px;
     padding:6px 1px;
-    border-radius:11px;
+    border-radius:12px;
   }
   .family-redesign .family-summary-redesign > div svg { width:18px; height:18px; }
   .family-redesign .family-summary-redesign > div strong { font-size:18px; line-height:21px; }
