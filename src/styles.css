@@ -1708,3 +1708,95 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 .iuran-page-redesign .iuran-period-recipient-row { width:100%;box-sizing:border-box; }
 .iuran-page-redesign .iuran-period-form { padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
 @media(max-width:520px){.iuran-page-redesign .iuran-period-recipient-list{max-height:250px}}
+
+
+/* iPhone form grid correction: prevent native date controls from overflowing their columns. */
+.iuran-page-redesign .iuran-period-details .form-grid {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  column-gap:18px;
+  row-gap:14px;
+  align-items:start;
+}
+.iuran-page-redesign .iuran-period-details .form-grid > label {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+}
+.iuran-page-redesign .iuran-period-details .form-grid > label > input,
+.iuran-page-redesign .iuran-period-details .form-grid > label > select {
+  display:block;
+  flex:0 1 auto;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:42px;
+  min-height:42px;
+  box-sizing:border-box;
+  margin:0;
+  padding:0 9px;
+  line-height:normal;
+  font-size:12px;
+}
+.iuran-page-redesign .iuran-period-details .form-grid > label > input[type="date"] {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:42px;
+  min-height:42px;
+  padding:0 7px;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.iuran-page-redesign .iuran-period-details .form-grid > label > textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:72px;
+  box-sizing:border-box;
+}
+.iuran-page-redesign .iuran-period-details .form-grid > .iuran-notes-field {
+  grid-column:1 / -1;
+}
+.iuran-page-redesign .iuran-field-label {
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.iuran-page-redesign .iuran-field-label > svg {
+  flex:0 0 18px;
+}
+@media(max-width:520px) {
+  .iuran-page-redesign .iuran-period-details .form-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:14px;
+    row-gap:13px;
+    padding:12px;
+  }
+  .iuran-page-redesign .iuran-period-details .form-grid > label > input,
+  .iuran-page-redesign .iuran-period-details .form-grid > label > select {
+    height:40px;
+    min-height:40px;
+    padding-inline:7px;
+    font-size:11px;
+  }
+  .iuran-page-redesign .iuran-period-details .form-grid > label > input[type="date"] {
+    height:40px;
+    min-height:40px;
+    padding-inline:5px;
+  }
+}
+@media(max-width:360px) {
+  .iuran-page-redesign .iuran-period-details .form-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .iuran-page-redesign .iuran-period-details .form-grid > .iuran-notes-field {
+    grid-column:1;
+  }
+}
