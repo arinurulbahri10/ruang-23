@@ -115,7 +115,26 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
     setShowForm(true);
   }
 
-  async function handleDelete(family: FamilyRow) {\n    if (!supabase || !canDelete) return;\n    const confirmed = window.confirm(`Hapus data keluarga ${family.kepala_keluarga} (Blok ${family.blok}, No. ${family.nomor_rumah})? Data yang dihapus tidak dapat dipulihkan.`);\n    if (!confirmed) return;\n    setError("");\n    setNotice("");\n    const { data, error: deleteError } = await supabase.from("keluarga").delete().eq("id", family.id).select("id").maybeSingle();\n    if (deleteError) {\n      setError("Data keluarga gagal dihapus. Pastikan akun memiliki izin hapus dan data tidak sedang digunakan.");\n      return;\n    }\n    if (!data?.id) {\n      setError("Data tidak terhapus. Periksa kembali hak akses akun.");\n      return;\n    }\n    setNotice(`Data keluarga ${family.kepala_keluarga} berhasil dihapus.`);\n    await loadFamilies();\n  }\n\n  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleDelete(family: FamilyRow) {
+    if (!supabase || !canDelete) return;
+    const confirmed = window.confirm(`Hapus data keluarga ${family.kepala_keluarga} (Blok ${family.blok}, No. ${family.nomor_rumah})? Data yang dihapus tidak dapat dipulihkan.`);
+    if (!confirmed) return;
+    setError("");
+    setNotice("");
+    const { data, error: deleteError } = await supabase.from("keluarga").delete().eq("id", family.id).select("id").maybeSingle();
+    if (deleteError) {
+      setError("Data keluarga gagal dihapus. Pastikan akun memiliki izin hapus dan data tidak sedang digunakan.");
+      return;
+    }
+    if (!data?.id) {
+      setError("Data tidak terhapus. Periksa kembali hak akses akun.");
+      return;
+    }
+    setNotice(`Data keluarga ${family.kepala_keluarga} berhasil dihapus.`);
+    await loadFamilies();
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !canManageRole(role) || !(editingId ? canEdit : canAdd)) return;
     setSaving(true);
@@ -293,6 +312,8 @@ function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "min
   if (name === "minus") return <svg {...props}><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>;
   if (name === "search") return <svg {...props}><circle cx="10.8" cy="10.8" r="7.2" /><path d="m16.2 16.2 4.3 4.3" /></svg>;
   if (name === "filter") return <svg {...props}><path d="M4 7h16M7 12h10M10 17h4" /><circle cx="8" cy="7" r="2" fill="white" /><circle cx="15" cy="12" r="2" fill="white" /></svg>;
-  if (name === "pin") return <svg {...props}><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>;\n  if (name === "edit") return <svg {...props}><path d="m15 5 4 4M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" /></svg>;\n  if (name === "trash") return <svg {...props}><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3" /></svg>;
+  if (name === "pin") return <svg {...props}><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>;
+  if (name === "edit") return <svg {...props}><path d="m15 5 4 4M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" /></svg>;
+  if (name === "trash") return <svg {...props}><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3" /></svg>;
   return <svg {...props}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r=".8" /><circle cx="3.5" cy="12" r=".8" /><circle cx="3.5" cy="18" r=".8" /></svg>;
 }
