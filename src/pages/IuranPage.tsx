@@ -245,7 +245,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       <div className="family-titlebar iuran-titlebar">
         <div className="family-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 6h13M8 10h8M8 13h6M4 19v-2.5A2.5 2.5 0 0 1 6.5 14H20"/></svg></div>
         <div className="family-title-copy"><h2>Iuran</h2><p>Kelola jenis iuran, periode penagihan, dan keluarga penerima.</p></div>
-        <div className="iuran-title-illustration" aria-hidden="true"><svg viewBox="0 0 100 76" fill="none"><path d="M17 19h52a7 7 0 0 1 7 7v38H24a7 7 0 0 1-7-7V19Z" fill="#EAF2FF" stroke="#60A5FA" strokeWidth="3"/><path d="M29 31h34M29 42h24M29 53h29" stroke="#3B82F6" strokeWidth="4" strokeLinecap="round"/><circle cx="79" cy="18" r="10" fill="#A7F3D0"/><circle cx="12" cy="60" r="8" fill="#BFDBFE"/></svg></div>
+        
       </div>
       <div className="family-summary iuran-summary">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><strong>{activeTypes.length}</strong><span>Jenis aktif</span></div>
