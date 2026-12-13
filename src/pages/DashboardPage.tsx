@@ -41,7 +41,6 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
   const [trendRange, setTrendRange] = useState<"6m" | "year">("6m");
   const [trendYear, setTrendYear] = useState(new Date().getFullYear());
   const [activities, setActivities] = useState<ActivityRow[]>([]);
-  const [activityFilter, setActivityFilter] = useState<"all" | "income" | "expense">("all");
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(false);
   const [timeGreeting, setTimeGreeting] = useState(getTimeGreeting);
@@ -203,7 +202,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
         detail: "Akumulasi pembayaran periode" + (value.notes.size ? " · " + [...value.notes][0] : ""),
         direction: "income", amount: value.amount,
       }));
-      setActivities(activityItems.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8));
+      setActivities(activityItems.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5));
       setSummary({
         families: familyRows.length,
         activeFamilies: familyRows.filter((row) => row.status_pendataan === "aktif").length,
@@ -405,19 +404,31 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
       </section>}
 
       <section className="dashboard-activities" aria-label="Aktivitas keuangan terbaru">
-        <div className="dashboard-section-title"><div><p className="eyebrow">RIWAYAT TERBARU</p><h2>Aktivitas Keuangan</h2></div><button type="button" className="refresh-button" onClick={() => onOpenModule("Buku Kas")}>Lihat semua <AppIcon name="move-right" size={15} /></button></div>
-        <div className="activity-filters" role="group" aria-label="Filter aktivitas keuangan">
-          <button type="button" className={activityFilter === "all" ? "active" : ""} onClick={() => setActivityFilter("all")}>Semua</button>
-          <button type="button" className={activityFilter === "income" ? "active" : ""} onClick={() => setActivityFilter("income")}>Pemasukan</button>
-          <button type="button" className={activityFilter === "expense" ? "active" : ""} onClick={() => setActivityFilter("expense")}>Pengeluaran</button>
+        <div className="dashboard-activity-heading">
+          <div>
+            <p className="eyebrow">TRANSAKSI TERBARU</p>
+            <h2>Aktivitas Keuangan</h2>
+            <p className="dashboard-activity-subtitle">Ringkasan transaksi kas dan iuran warga.</p>
+          </div>
+          <button type="button" className="refresh-button" onClick={() => onOpenModule("Buku Kas")}>Lihat Semua <AppIcon name="move-right" size={15} /></button>
         </div>
         <div className="dashboard-activity-list">
-          {loading ? <p className="empty-state">Memuat aktivitas keuangan…</p> : activities.filter((item) => activityFilter === "all" || item.direction === activityFilter).length === 0 ? <p className="empty-state">Belum ada aktivitas keuangan.</p> : activities.filter((item) => activityFilter === "all" || item.direction === activityFilter).map((item) => <div className="dashboard-activity-row" key={item.id}>
-            <span className={"activity-direction-icon " + (item.direction === "income" ? "is-income" : "is-expense")}><AppIcon name={item.direction === "income" ? "arrow-down-left" : "arrow-up-right"} size={19} /></span>
-            <span className="dashboard-activity-copy"><strong>{item.title}</strong><small>{new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.date + "T00:00:00"))} · {item.detail}</small></span>
-            <strong className={item.direction === "income" ? "activity-income" : "activity-expense"}>{item.direction === "income" ? "+" : "−"}{money(item.amount)}</strong>
+          {loading ? <p className="empty-state">Memuat aktivitas keuangan…</p> : activities.length === 0 ? <div className="dashboard-activity-empty"><AppIcon name="receipt-text" size={22} /><strong>Belum ada aktivitas keuangan</strong><span>Transaksi yang tercatat akan muncul di sini.</span></div> : activities.slice(0, 5).map((item) => <div className="dashboard-activity-row" key={item.id}>
+            <span className={"activity-direction-icon " + (item.direction === "income" ? "is-income" : "is-expense")} aria-label={item.direction === "income" ? "Pemasukan" : "Pengeluaran"}>
+              <AppIcon name={item.direction === "income" ? "arrow-down-left" : "arrow-up-right"} size={19} />
+            </span>
+            <span className="dashboard-activity-copy">
+              <strong>{item.title}</strong>
+              <small>{item.detail || "Transaksi kas"}</small>
+              <span className={"activity-kind " + (item.direction === "income" ? "is-income" : "is-expense")}>{item.direction === "income" ? "Pemasukan" : "Pengeluaran"}</span>
+            </span>
+            <span className="dashboard-activity-amount">
+              <strong className={item.direction === "income" ? "activity-income" : "activity-expense"}>{item.direction === "income" ? "+" : "−"}{money(item.amount)}</strong>
+              <small>{new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.date + "T00:00:00"))}</small>
+            </span>
           </div>)}
         </div>
+        {!loading && activities.length > 0 && <p className="dashboard-activity-footnote"><AppIcon name="info" size={14} /> Menampilkan {Math.min(activities.length, 5)} aktivitas terbaru</p>}
       </section>
 
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
