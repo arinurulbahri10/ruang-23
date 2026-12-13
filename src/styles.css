@@ -1682,3 +1682,29 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
   .iuran-recipient-heading { flex-wrap:wrap; }
   .iuran-select-results { margin-left:auto; }
 }
+
+
+/* Correct native outline icon sizing and enable reliable touch scrolling in recipient list. */
+.iuran-page-redesign .iuran-field-label > svg,
+.iuran-page-redesign .iuran-form-section-icon svg,
+.iuran-page-redesign .iuran-recipient-heading-icon svg,
+.iuran-page-redesign .iuran-select-results svg,
+.iuran-page-redesign .iuran-recipient-search > svg,
+.iuran-page-redesign .iuran-recipient-person-icon svg,
+.iuran-page-redesign .iuran-save-icon svg {
+  display:block;width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.iuran-page-redesign .iuran-form-section-icon svg { width:19px;height:19px; }
+.iuran-page-redesign .iuran-recipient-heading-icon svg { width:22px;height:22px; }
+.iuran-page-redesign .iuran-recipient-person-icon svg { width:19px;height:19px; }
+.iuran-page-redesign .iuran-save-icon { display:inline-flex;align-items:center; }
+.iuran-page-redesign .iuran-save-icon svg { width:21px;height:21px; }
+.iuran-page-redesign .iuran-period-recipient-list {
+  display:block;max-height:260px;overflow-x:hidden;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;
+  scrollbar-width:thin;
+}
+.iuran-page-redesign .iuran-period-recipient-row { width:100%;box-sizing:border-box; }
+.iuran-page-redesign .iuran-period-form { padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+@media(max-width:520px){.iuran-page-redesign .iuran-period-recipient-list{max-height:250px}}
