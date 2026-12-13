@@ -10,6 +10,7 @@ type FamilyRow = {
   kepala_keluarga: string;
   blok: string;
   nomor_rumah: number;
+  alamat: string | null;
   jumlah_anggota: number;
   status_hunian: "tetap" | "kontrak";
   status_pendataan: "aktif" | "pindah" | "nonaktif";
@@ -21,6 +22,7 @@ type FamilyForm = {
   kepala_keluarga: string;
   blok: string;
   nomor_rumah: string;
+  alamat: string;
   jumlah_anggota: string;
   status_hunian: "tetap" | "kontrak";
   status_pendataan: "aktif" | "pindah" | "nonaktif";
@@ -33,6 +35,7 @@ const emptyForm: FamilyForm = {
   kepala_keluarga: "",
   blok: "",
   nomor_rumah: "",
+  alamat: "",
   jumlah_anggota: "1",
   status_hunian: "tetap",
   status_pendataan: "aktif",
@@ -67,7 +70,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
     try {
       const { data, error: queryError } = await supabase
         .from("keluarga")
-        .select("id,kode_kk,kepala_keluarga,blok,nomor_rumah,jumlah_anggota,status_hunian,status_pendataan,no_hp,created_at")
+        .select("id,kode_kk,kepala_keluarga,blok,nomor_rumah,alamat,jumlah_anggota,status_hunian,status_pendataan,no_hp,created_at")
         .order("blok", { ascending: true })
         .order("nomor_rumah", { ascending: true });
 
@@ -85,7 +88,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 
   const visibleFamilies = families.filter((family) => {
     const needle = search.trim().toLocaleLowerCase("id");
-    const matchesSearch = !needle || [family.kode_kk, family.kepala_keluarga, family.blok, String(family.nomor_rumah)]
+    const matchesSearch = !needle || [family.kode_kk, family.kepala_keluarga, family.blok, String(family.nomor_rumah), family.alamat ?? ""]
       .some((value) => value.toLocaleLowerCase("id").includes(needle));
     const matchesStatus = statusFilter === "semua" || family.status_pendataan === statusFilter;
     return matchesSearch && matchesStatus;
@@ -105,6 +108,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
       kepala_keluarga: family.kepala_keluarga,
       blok: family.blok,
       nomor_rumah: String(family.nomor_rumah),
+      alamat: family.alamat ?? "",
       jumlah_anggota: String(family.jumlah_anggota),
       status_hunian: family.status_hunian,
       status_pendataan: family.status_pendataan,
@@ -175,6 +179,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         kepala_keluarga: name,
         blok: block,
         nomor_rumah: houseNumber,
+        alamat: form.alamat.trim() || null,
         jumlah_anggota: memberCount,
         status_hunian: form.status_hunian,
         status_pendataan: form.status_pendataan,
@@ -255,23 +260,70 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
       {notice && <p className="alert success" role="status">{notice}</p>}
 
       {showForm && (
-        <form className="family-form" onSubmit={handleSubmit}>
-          <div className="section-heading"><h3>{editingId ? "Ubah data keluarga" : "Tambah keluarga"}</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}>Tutup</button></div>
-          <div className="form-grid">
-            <label>Nama kepala keluarga<input value={form.kepala_keluarga} onChange={(event) => setForm({ ...form, kepala_keluarga: event.target.value })} required /></label>
-            <label>Blok<input value={form.blok} onChange={(event) => setForm({ ...form, blok: event.target.value })} placeholder="Contoh: A" required /></label>
-            <label>Nomor rumah<input type="number" min="1" step="1" value={form.nomor_rumah} onChange={(event) => setForm({ ...form, nomor_rumah: event.target.value })} required /></label>
-            <label>Jumlah anggota keluarga<input type="number" min="1" step="1" value={form.jumlah_anggota} onChange={(event) => setForm({ ...form, jumlah_anggota: event.target.value })} required /></label>
-            <label>Status hunian<select value={form.status_hunian} onChange={(event) => setForm({ ...form, status_hunian: event.target.value as FamilyForm["status_hunian"] })}><option value="tetap">Tetap</option><option value="kontrak">Kontrak</option></select></label>
-            <label>Status pendataan<select value={form.status_pendataan} onChange={(event) => setForm({ ...form, status_pendataan: event.target.value as FamilyForm["status_pendataan"] })}><option value="aktif">Aktif</option><option value="pindah">Pindah</option><option value="nonaktif">Nonaktif</option></select></label>
-            <label className="full-field">WhatsApp (opsional)<input type="tel" value={form.no_hp} onChange={(event) => setForm({ ...form, no_hp: event.target.value })} placeholder="08…" /></label>
+        <form className="family-form family-form-modern" onSubmit={handleSubmit}>
+          <div className="family-form-header">
+            <div className="family-form-heading-icon"><FamilyIcon name="users" /></div>
+            <div className="family-form-heading-copy">
+              <h3>{editingId ? "Ubah Data Keluarga" : "Tambah Data Keluarga"}</h3>
+              <p>{editingId ? "Perbarui informasi keluarga dengan benar." : "Lengkapi informasi keluarga dengan benar."}</p>
+            </div>
+            <button className="family-form-close" type="button" onClick={() => setShowForm(false)}>Tutup</button>
           </div>
-          <p className="small-note">Tidak meminta NIK atau nomor KK. Duplikasi dicegah berdasarkan nama kepala keluarga, blok, dan nomor rumah.</p>
-          <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan keluarga"}</button></div>
+
+          <div className="family-form-section">
+            <div className="family-form-section-title"><FamilyIcon name="user" /><h4>Identitas Keluarga</h4></div>
+            <label>Nama Kepala Keluarga <span className="required-mark">*</span>
+              <div className="family-input-wrap"><FamilyIcon name="user" /><input value={form.kepala_keluarga} onChange={(event) => setForm({ ...form, kepala_keluarga: event.target.value })} placeholder="Masukkan nama kepala keluarga" required /></div>
+            </label>
+          </div>
+
+          <div className="family-form-section">
+            <div className="family-form-section-title"><FamilyIcon name="pin" /><h4>Lokasi Rumah</h4></div>
+            <div className="family-form-two-columns">
+              <label>Blok <span className="required-mark">*</span>
+                <div className="family-input-wrap"><FamilyIcon name="list" /><input value={form.blok} onChange={(event) => setForm({ ...form, blok: event.target.value })} placeholder="Contoh: A" required /></div>
+              </label>
+              <label>Nomor Rumah <span className="required-mark">*</span>
+                <div className="family-input-wrap"><FamilyIcon name="home" /><input type="number" min="1" step="1" value={form.nomor_rumah} onChange={(event) => setForm({ ...form, nomor_rumah: event.target.value })} placeholder="Nomor" required /></div>
+              </label>
+            </div>
+            <label>Alamat (opsional)
+              <div className="family-input-wrap family-textarea-wrap"><FamilyIcon name="pin" /><textarea rows={2} value={form.alamat} onChange={(event) => setForm({ ...form, alamat: event.target.value })} placeholder="Masukkan alamat lengkap" /></div>
+            </label>
+          </div>
+
+          <div className="family-form-section">
+            <div className="family-form-section-title"><FamilyIcon name="users" /><h4>Informasi Keluarga</h4></div>
+            <label>Jumlah Anggota Keluarga <span className="required-mark">*</span>
+              <div className="family-input-wrap"><FamilyIcon name="users" /><input type="number" min="1" step="1" value={form.jumlah_anggota} onChange={(event) => setForm({ ...form, jumlah_anggota: event.target.value })} required /></div>
+            </label>
+          </div>
+
+          <div className="family-form-section">
+            <div className="family-form-section-title"><FamilyIcon name="shield" /><h4>Status Keluarga</h4></div>
+            <div className="family-form-two-columns">
+              <label>Status Hunian <span className="required-mark">*</span>
+                <div className="family-input-wrap"><FamilyIcon name="home" /><select value={form.status_hunian} onChange={(event) => setForm({ ...form, status_hunian: event.target.value as FamilyForm["status_hunian"] })}><option value="tetap">Tetap</option><option value="kontrak">Kontrak</option></select></div>
+              </label>
+              <label>Status Pendataan <span className="required-mark">*</span>
+                <div className="family-input-wrap"><FamilyIcon name="shield" /><select value={form.status_pendataan} onChange={(event) => setForm({ ...form, status_pendataan: event.target.value as FamilyForm["status_pendataan"] })}><option value="aktif">Aktif</option><option value="pindah">Pindah</option><option value="nonaktif">Nonaktif</option></select></div>
+              </label>
+            </div>
+          </div>
+
+          <div className="family-form-section">
+            <div className="family-form-section-title"><FamilyIcon name="phone" /><h4>Kontak</h4></div>
+            <label>WhatsApp (opsional)
+              <div className="family-input-wrap"><FamilyIcon name="phone" /><input type="tel" value={form.no_hp} onChange={(event) => setForm({ ...form, no_hp: event.target.value })} placeholder="08xxxxxxxxxx" /></div>
+            </label>
+          </div>
+
+          <p className="family-form-note"><FamilyIcon name="info" /> <span>Tidak meminta NIK atau nomor KK. Duplikasi dicegah berdasarkan nama kepala keluarga, blok, dan nomor rumah.</span></p>
+          <div className="form-actions family-form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}><FamilyIcon name="close" /> Batal</button><button className="primary-button" type="submit" disabled={saving}><FamilyIcon name="save" /> {saving ? "Menyimpan…" : editingId ? "Simpan Perubahan" : "Simpan Keluarga"}</button></div>
         </form>
       )}
 
-      {viewingFamily && <div className="family-detail-backdrop" role="presentation" onClick={() => setViewingFamily(null)}><section className="family-detail-sheet" role="dialog" aria-modal="true" aria-labelledby="family-detail-title" onClick={(event) => event.stopPropagation()}><div className="family-detail-heading"><h3 id="family-detail-title">Detail Data Warga</h3><button type="button" className="family-detail-close" aria-label="Tutup detail" onClick={() => setViewingFamily(null)}>×</button></div><strong className="family-detail-name">{viewingFamily.kepala_keluarga}</strong><dl><div><dt>ID KK</dt><dd>{viewingFamily.kode_kk}</dd></div><div><dt>Status hunian</dt><dd>{viewingFamily.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</dd></div><div><dt>Status pendataan</dt><dd>{viewingFamily.status_pendataan === "aktif" ? "Aktif" : viewingFamily.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</dd></div><div><dt>Jumlah anggota</dt><dd>{viewingFamily.jumlah_anggota} orang</dd></div><div><dt>Lokasi</dt><dd>Blok {viewingFamily.blok} · No. {viewingFamily.nomor_rumah}</dd></div><div><dt>WhatsApp</dt><dd>{viewingFamily.no_hp || "Belum diisi"}</dd></div></dl><button type="button" className="primary-button family-detail-done" onClick={() => setViewingFamily(null)}>Tutup</button></section></div>}
+      {viewingFamily && <div className="family-detail-backdrop" role="presentation" onClick={() => setViewingFamily(null)}><section className="family-detail-sheet" role="dialog" aria-modal="true" aria-labelledby="family-detail-title" onClick={(event) => event.stopPropagation()}><div className="family-detail-heading"><h3 id="family-detail-title">Detail Data Warga</h3><button type="button" className="family-detail-close" aria-label="Tutup detail" onClick={() => setViewingFamily(null)}>×</button></div><strong className="family-detail-name">{viewingFamily.kepala_keluarga}</strong><dl><div><dt>ID KK</dt><dd>{viewingFamily.kode_kk}</dd></div><div><dt>Status hunian</dt><dd>{viewingFamily.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</dd></div><div><dt>Status pendataan</dt><dd>{viewingFamily.status_pendataan === "aktif" ? "Aktif" : viewingFamily.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</dd></div><div><dt>Jumlah anggota</dt><dd>{viewingFamily.jumlah_anggota} orang</dd></div><div><dt>Lokasi</dt><dd>Blok {viewingFamily.blok} · No. {viewingFamily.nomor_rumah}</dd></div><div><dt>Alamat</dt><dd>{viewingFamily.alamat || "Belum diisi"}</dd></div><div><dt>WhatsApp</dt><dd>{viewingFamily.no_hp || "Belum diisi"}</dd></div></dl><button type="button" className="primary-button family-detail-done" onClick={() => setViewingFamily(null)}>Tutup</button></section></div>}
 
       <div className="family-list family-list-redesign">
         <div className="list-heading family-list-heading">
@@ -306,7 +358,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 }
 
 
-function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" | "pin" | "edit" | "trash" | "eye" }) {
+function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" | "pin" | "edit" | "trash" | "eye" | "user" | "shield" | "phone" | "info" | "close" | "save" }) {
   const props = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "users") return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
   if (name === "home" || name === "house") return <svg {...props}><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9" />{name === "home" && <path d="M9 20v-6h6v6" />}</svg>;
@@ -318,5 +370,11 @@ function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "min
   if (name === "edit") return <svg {...props}><path d="m15 5 4 4M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" /></svg>;
   if (name === "trash") return <svg {...props}><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3" /></svg>;
   if (name === "eye") return <svg {...props}><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>;
+  if (name === "user") return <svg {...props}><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>;
+  if (name === "shield") return <svg {...props}><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>;
+  if (name === "phone") return <svg {...props}><path d="M5 4h3l2 5-2 2a15 15 0 0 0 5 5l2-2 5 2v3c0 1-1 2-2 2C10 20 4 14 3 6c0-1 1-2 2-2Z"/></svg>;
+  if (name === "info") return <svg {...props}><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>;
+  if (name === "close") return <svg {...props}><path d="m6 6 12 12M18 6 6 18"/></svg>;
+  if (name === "save") return <svg {...props}><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>;
   return <svg {...props}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r=".8" /><circle cx="3.5" cy="12" r=".8" /><circle cx="3.5" cy="18" r=".8" /></svg>;
 }
