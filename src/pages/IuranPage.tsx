@@ -269,11 +269,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
         </button>
       </div>
 
-      <section id="iuran-types" className="period-detail dues-type-panel">
-        <div className="dues-type-list">{types.map((item) => <div className="dues-type-row" key={item.id}><div><strong>{item.nama}</strong><small>{item.tipe === "monthly" ? "Bulanan" : "Insidental"} · {categoryName(item.kategori_kas_id)}</small></div><span className={item.is_active ? "type-active" : "type-inactive"}>{item.is_active ? "Aktif" : "Nonaktif"}</span>{canEdit && ["super_admin", "bendahara"].includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEditType(item)}>Ubah</button>}</div>)}</div>
-        {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
-      </section>
-
       <section id="iuran-periods" className="iuran-content-panel iuran-periods-panel">
         <div className="iuran-content-heading"><h3>Periode / Jenis Iuran Terbit</h3><span>{periods.filter((p) => p.status === "published").length} Terbit</span></div>
 
@@ -308,6 +303,11 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
             {households.filter((item) => selectedHouseholds.includes(item.id) && [item.kepala_keluarga, item.blok, String(item.nomor_rumah)].some((v) => v.toLocaleLowerCase("id").includes(search.trim().toLocaleLowerCase("id")))).length === 0 && <div className="iuran-resident-empty">Tidak ada keluarga yang cocok dengan pencarian.</div>}
           </div>
         )}
+      </section>
+
+      <section id="iuran-types" className="period-detail dues-type-panel">
+        <div className="dues-type-list">{types.map((item) => <div className="dues-type-row" key={item.id}><div><strong>{item.nama}</strong><small>{item.tipe === "monthly" ? "Bulanan" : "Insidental"} · {categoryName(item.kategori_kas_id)}</small></div><span className={item.is_active ? "type-active" : "type-inactive"}>{item.is_active ? "Aktif" : "Nonaktif"}</span>{canEdit && ["super_admin", "bendahara"].includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEditType(item)}>Ubah</button>}</div>)}</div>
+        {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
       </section>
 
       {showForm && (
