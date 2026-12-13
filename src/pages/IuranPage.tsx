@@ -350,7 +350,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/></svg>
             <h3>Periode / Jenis Iuran Terbit</h3>
           </div>
-          <button className="iuran-card-back" type="button" onClick={() => setContentView("overview")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Kembali</span></button>
         </div>
 
       {activeTypes.length === 0 && <p className="alert error">Belum ada jenis iuran aktif. Aktifkan jenis iuran terlebih dahulu.</p> }
@@ -394,7 +393,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>
             <h3>Menu Jenis Iuran</h3>
           </div>
-          <button className="iuran-card-back" type="button" onClick={() => setContentView("overview")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Kembali</span></button>
         </div>
         <div className="iuran-type-menu">
           <button type="button" onClick={() => { setNewTypeForm({ kode: "", nama: "", tipe: "monthly", kategori_kas_id: categories[0]?.id ?? "", kantong_dana_id: cashAccounts[0]?.kantong_dana_id ?? "" }); setContentView("jenis-create"); }}>
@@ -417,7 +415,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
         } catch { setError("Koneksi terputus. Status penyimpanan belum dapat dipastikan."); }
         finally { setSaving(false); }
       }}>
-        <div className="section-heading iuran-subpage-heading"><div className="iuran-heading-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><h3>Buat Jenis Iuran</h3></div><button className="iuran-card-back" type="button" onClick={() => setContentView("jenis-menu")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Kembali</span></button></div>
+        <div className="section-heading iuran-subpage-heading"><div className="iuran-heading-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><h3>Buat Jenis Iuran</h3></div></div>
         <div className="form-grid">
           <label>Kode<input value={newTypeForm.kode} onChange={(e) => setNewTypeForm({ ...newTypeForm, kode: e.target.value })} required /></label>
           <label>Nama jenis<input value={newTypeForm.nama} onChange={(e) => setNewTypeForm({ ...newTypeForm, nama: e.target.value })} required /></label>
@@ -430,7 +428,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       {contentView === "jenis-list" && <section id="iuran-types" className="period-detail dues-type-panel">
         <div className="iuran-content-heading">
           <div className="iuran-heading-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><h3>Daftar &amp; Pengaturan Jenis Iuran</h3></div>
-          <button className="iuran-card-back" type="button" onClick={() => setContentView("jenis-menu")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Kembali</span></button>
         </div>
 <div className="dues-type-list">{types.map((item) => <div className="dues-type-row" key={item.id}><div><strong>{item.nama}</strong><small>{item.tipe === "monthly" ? "Bulanan" : "Insidental"} · {categoryName(item.kategori_kas_id)}</small></div><span className={item.is_active ? "type-active" : "type-inactive"}>{item.is_active ? "Aktif" : "Nonaktif"}</span>{canEdit && ["super_admin", "bendahara"].includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEditType(item)}>Ubah</button>}</div>)}</div>
         {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
@@ -444,10 +441,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
                 <span className="iuran-form-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
                 <h4>{selectedPeriod ? "Ubah Draf Periode" : "Buat Periode Baru"}</h4>
               </div>
-              <button className="iuran-form-back" type="button" onClick={() => { setShowForm(false); setContentView("tagihan"); }} aria-label="Kembali ke daftar tagihan">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Kembali</span>
-              </button>
             </div>
             <div className="form-grid">
               <label><span className="iuran-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>Jenis Iuran</span><select value={form.jenis_iuran_id} onChange={(e) => setForm({ ...form, jenis_iuran_id: e.target.value })} required><option value="">Pilih jenis iuran</option>{activeTypes.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.tipe === "monthly" ? "Bulanan" : "Insidental"}</option>)}</select></label>
