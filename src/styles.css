@@ -2577,3 +2577,15 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
     margin-right:12px;
   }
 }
+
+
+/* RUANG 23 — match the vertical inset of the Periode header to the padded Jenis Iuran panel.
+   Keep the existing horizontal inset and form-grid sizing unchanged. */
+.iuran-page-redesign .iuran-period-details {
+  padding-top:13px;
+}
+@media(max-width:520px) {
+  .iuran-page-redesign .iuran-period-details {
+    padding-top:12px;
+  }
+}
