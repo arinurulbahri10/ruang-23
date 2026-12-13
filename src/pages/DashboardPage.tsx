@@ -428,7 +428,7 @@ export default function DashboardPage({ displayName, avatarUrl, role, userId, no
             </span>
           </div>)}
         </div>
-        {!loading && activities.length > 0 && <p className="dashboard-activity-footnote"><AppIcon name="circle-alert" size={14} /> Menampilkan {Math.min(activities.length, 5)} aktivitas terbaru</p>}
+        {!loading && activities.length > 0 && <p className="dashboard-activity-footnote"><AppIcon name="info" size={14} /> Menampilkan {Math.min(activities.length, 5)} aktivitas terbaru</p>}
       </section>
 
       <footer>RUANG 23 · Kelurahan Pabuaran · Cibinong · Bogor</footer>
