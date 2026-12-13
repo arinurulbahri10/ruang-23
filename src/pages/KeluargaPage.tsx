@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useModulePermission } from "../hooks/useModulePermission";
+import "./KeluargaPage.css";
 
 type FamilyRow = {
   id: string;
@@ -188,25 +189,29 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
   if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Keluarga</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Keluarga."}</p></section>;
 
   return (
-    <section className="page-section">
-      <div className="page-heading">
-        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
-        <p className="eyebrow">DATA WARGA</p>
-        <h2>Keluarga</h2>
-        <p className="muted">Kelola kepala keluarga dan data hunian RT 02 RW 03.</p>
+    <section className="page-section family-redesign">
+      <div className="family-titlebar">
+        <div className="family-title-icon" aria-hidden="true"><FamilyIcon name="users" /></div>
+        <div className="family-title-copy">
+          <h2>Data Warga</h2>
+          <p>Kelola kepala keluarga dan data hunian RT 02 RW 03.</p>
+        </div>
       </div>
 
-      <div className="family-summary">
-        <div><strong>{families.length}</strong><span>Total keluarga</span></div>
-        <div><strong>{families.filter((item) => item.status_hunian === "tetap" && item.status_pendataan === "aktif").length}</strong><span>Tetap</span></div>
-        <div><strong>{families.filter((item) => item.status_hunian === "kontrak" && item.status_pendataan === "aktif").length}</strong><span>Kontrak</span></div>
-        <div><strong>{families.filter((item) => item.status_pendataan === "pindah").length}</strong><span>Pindah</span></div>
-        <div><strong>{families.filter((item) => item.status_pendataan === "nonaktif").length}</strong><span>Nonaktif</span></div>
+      <div className="family-summary family-summary-redesign" aria-label="Ringkasan data warga">
+        <div className="summary-total"><FamilyIcon name="users" /><strong>{families.length}</strong><span>Total keluarga</span></div>
+        <div className="summary-fixed"><FamilyIcon name="home" /><strong>{families.filter((item) => item.status_hunian === "tetap" && item.status_pendataan === "aktif").length}</strong><span>Tetap</span></div>
+        <div className="summary-rent"><FamilyIcon name="house" /><strong>{families.filter((item) => item.status_hunian === "kontrak" && item.status_pendataan === "aktif").length}</strong><span>Kontrak</span></div>
+        <div className="summary-moved"><FamilyIcon name="move" /><strong>{families.filter((item) => item.status_pendataan === "pindah").length}</strong><span>Pindah</span></div>
+        <div className="summary-inactive"><FamilyIcon name="minus" /><strong>{families.filter((item) => item.status_pendataan === "nonaktif").length}</strong><span>Nonaktif</span></div>
       </div>
 
-      <div className="family-toolbar">
-        <input aria-label="Cari keluarga" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, blok, nomor rumah…" />
-        {canAdd && canManageRole(role) && <button className="primary-button" type="button" onClick={startCreate}>+ Tambah keluarga</button>}
+      <div className="family-toolbar family-toolbar-redesign">
+        <label className="family-search">
+          <FamilyIcon name="search" />
+          <input aria-label="Cari keluarga" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, blok, nomor rumah…" />
+        </label>
+        {canAdd && canManageRole(role) && <button className="primary-button family-add-button" type="button" onClick={startCreate}><span aria-hidden="true">+</span> Tambah</button>}
       </div>
 
       {error && <p className="alert error" role="alert">{error}</p>}
@@ -229,17 +234,22 @@ export default function KeluargaPage({ userId, role, onBack, onSignOut }: { user
         </form>
       )}
 
-      <div className="family-list">
-        <div className="list-heading"><h3>Daftar keluarga</h3><span>{visibleFamilies.length} data</span></div>
+      <div className="family-list family-list-redesign">
+        <div className="list-heading family-list-heading"><div className="family-list-heading-title"><FamilyIcon name="list" /><h3>Daftar Warga</h3></div><span>{visibleFamilies.length} data</span></div>
         {loading ? <p className="empty-state">Memuat data keluarga…</p> : visibleFamilies.length === 0 ? <p className="empty-state">Belum ada data keluarga. Tambahkan data pertama untuk memulai.</p> : visibleFamilies.map((family) => (
-          <article className="family-row" key={family.id}>
-            <div className="family-avatar">{family.kepala_keluarga.trim().slice(0,1).toUpperCase()}</div>
-            <div className="family-main">
+          <article className="family-row family-row-redesign" key={family.id}>
+            <div className="family-avatar family-avatar-redesign">{family.kepala_keluarga.trim().slice(0,1).toUpperCase()}</div>
+            <div className="family-main family-main-redesign">
               <strong>{family.kepala_keluarga}</strong>
-              <span>Blok {family.blok} · No. {family.nomor_rumah} · {family.jumlah_anggota} anggota</span>
-              <span className="family-meta">{family.status_hunian === "tetap" ? "Tetap" : "Kontrak"} · {family.status_pendataan}</span>
+              <span className="family-location"><FamilyIcon name="home" /> Blok {family.blok} <i>·</i> No. {family.nomor_rumah}</span>
+              <span className="family-members"><FamilyIcon name="users" /> {family.jumlah_anggota} anggota keluarga</span>
+              {family.no_hp && <span className="family-phone">WhatsApp: {family.no_hp}</span>}
             </div>
-            {canEdit && canManageRole(role) && <button className="text-button" type="button" onClick={() => startEdit(family)}>Ubah</button>}
+            <div className="family-status-column">
+              <span className={family.status_hunian === "tetap" ? "family-status-chip status-fixed" : "family-status-chip status-rent"}><FamilyIcon name="house" /> {family.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</span>
+              <span className={family.status_pendataan === "aktif" ? "family-active-state" : "family-other-state"}><i />{family.status_pendataan === "aktif" ? "Aktif" : family.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span>
+            </div>
+            {canEdit && canManageRole(role) && <button className="text-button family-edit-button" type="button" onClick={() => startEdit(family)} aria-label={`Ubah data ${family.kepala_keluarga}`}>Ubah</button>}
           </article>
         ))}
       </div>
