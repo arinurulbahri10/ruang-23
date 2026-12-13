@@ -54,6 +54,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [viewingFamily, setViewingFamily] = useState<FamilyRow | null>(null);
 
   const loadFamilies = useCallback(async () => {
     if (!supabase) {
@@ -270,6 +271,8 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         </form>
       )}
 
+      {viewingFamily && <div className="family-detail-backdrop" role="presentation" onClick={() => setViewingFamily(null)}><section className="family-detail-sheet" role="dialog" aria-modal="true" aria-labelledby="family-detail-title" onClick={(event) => event.stopPropagation()}><div className="family-detail-heading"><h3 id="family-detail-title">Detail Data Warga</h3><button type="button" className="family-detail-close" aria-label="Tutup detail" onClick={() => setViewingFamily(null)}>×</button></div><strong className="family-detail-name">{viewingFamily.kepala_keluarga}</strong><dl><div><dt>ID KK</dt><dd>{viewingFamily.kode_kk}</dd></div><div><dt>Status hunian</dt><dd>{viewingFamily.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</dd></div><div><dt>Status pendataan</dt><dd>{viewingFamily.status_pendataan === "aktif" ? "Aktif" : viewingFamily.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</dd></div><div><dt>Jumlah anggota</dt><dd>{viewingFamily.jumlah_anggota} orang</dd></div><div><dt>Lokasi</dt><dd>Blok {viewingFamily.blok} · No. {viewingFamily.nomor_rumah}</dd></div><div><dt>WhatsApp</dt><dd>{viewingFamily.no_hp || "Belum diisi"}</dd></div></dl><button type="button" className="primary-button family-detail-done" onClick={() => setViewingFamily(null)}>Tutup</button></section></div>}
+
       <div className="family-list family-list-redesign">
         <div className="list-heading family-list-heading">
           <div className="family-list-heading-title"><FamilyIcon name="users" /><h3>Daftar Warga</h3></div>
@@ -292,7 +295,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
                     <span><FamilyIcon name="pin" />Blok {family.blok} · No. {family.nomor_rumah}</span>
                   </div>
                 </div>
-                <div className="family-row-actions" aria-label={`Aksi ${family.kepala_keluarga}`}>{canEdit && canManageRole(role) && <button className="family-row-action edit" type="button" aria-label={`Ubah ${family.kepala_keluarga}`} title="Ubah data" onClick={() => startEdit(family)}><FamilyIcon name="edit" /></button>}{canDelete && <button className="family-row-action delete" type="button" aria-label={`Hapus ${family.kepala_keluarga}`} title="Hapus data" onClick={() => void handleDelete(family)}><FamilyIcon name="trash" /></button>}</div>
+                <div className="family-row-actions" aria-label={`Aksi ${family.kepala_keluarga}`}>{canEdit && canManageRole(role) && <button className="family-row-action edit" type="button" aria-label={`Ubah ${family.kepala_keluarga}`} title="Edit" onClick={() => startEdit(family)}><FamilyIcon name="edit" /></button>}{canDelete && <button className="family-row-action delete" type="button" aria-label={`Hapus ${family.kepala_keluarga}`} title="Hapus" onClick={() => void handleDelete(family)}><FamilyIcon name="trash" /></button>}<button className="family-row-action view" type="button" aria-label={`Lihat ${family.kepala_keluarga}`} title="Lihat detail" onClick={() => setViewingFamily(family)}><FamilyIcon name="eye" /></button></div>
               </article>
             ))}
           </div>
@@ -303,7 +306,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 }
 
 
-function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" | "pin" | "edit" | "trash" }) {
+function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" | "pin" | "edit" | "trash" | "eye" }) {
   const props = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "users") return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
   if (name === "home" || name === "house") return <svg {...props}><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9" />{name === "home" && <path d="M9 20v-6h6v6" />}</svg>;
@@ -314,5 +317,6 @@ function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "min
   if (name === "pin") return <svg {...props}><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>;
   if (name === "edit") return <svg {...props}><path d="m15 5 4 4M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" /></svg>;
   if (name === "trash") return <svg {...props}><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3" /></svg>;
+  if (name === "eye") return <svg {...props}><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>;
   return <svg {...props}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r=".8" /><circle cx="3.5" cy="12" r=".8" /><circle cx="3.5" cy="18" r=".8" /></svg>;
 }
