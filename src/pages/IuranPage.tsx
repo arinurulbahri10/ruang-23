@@ -28,10 +28,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
   const [selectedHouseholds, setSelectedHouseholds] = useState<string[]>([]);
   const [form, setForm] = useState<PeriodForm>(emptyForm);
   const [showForm, setShowForm] = useState(false);
-  const [activeModal, setActiveModal] = useState<"tagihan" | "jenis" | "periode" | null>(null);
-  const [showTypeCreate, setShowTypeCreate] = useState(false);
-  const [showTypeList, setShowTypeList] = useState(false);
-  const [newTypeForm, setNewTypeForm] = useState({ kode: "", nama: "", tipe: "monthly" as "monthly" | "incidental", kategori_kas_id: "", kantong_dana_id: "" });
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -97,7 +93,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
   }
 
   function startCreate() {
-    setActiveModal("periode");
     recipientRequest.current += 1;
     setSelectedPeriod(null);
     setSelectedHouseholds(households.map((item) => item.id));
@@ -109,7 +104,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
 
   function startEdit(period: Period) {
     if (period.status !== "draft") return;
-    setActiveModal("periode");
     recipientRequest.current += 1;
     setSelectedPeriod(period.id);
     setForm({ jenis_iuran_id: period.jenis_iuran_id, nama_periode: period.nama_periode, tanggal_mulai: period.tanggal_mulai, tanggal_akhir: period.tanggal_akhir, jatuh_tempo: period.jatuh_tempo, nominal: String(period.nominal), catatan: period.catatan ?? "" });
@@ -264,10 +258,10 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
       {notice && <p className="alert success" role="status">{notice}</p>}
 
       <div className="iuran-action-grid" aria-label="Aksi iuran">
-        <button type="button" className="iuran-action-button" onClick={() => { setActiveModal("tagihan"); setError(""); }}>
+        <button type="button" className="iuran-action-button" onClick={() => document.getElementById("iuran-periods")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H5V3z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg><span>Tagihan Iuran</span>
         </button>
-        <button type="button" className="iuran-action-button" onClick={() => { setActiveModal("jenis"); setShowTypeCreate(false); setShowTypeList(false); setError(""); }}>
+        <button type="button" className="iuran-action-button" onClick={() => document.getElementById("iuran-types")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Jenis Iuran</span>
         </button>
         <button type="button" className="iuran-action-button" onClick={startCreate} disabled={!canAdd || !draftRoles.includes(role ?? "") || activeTypes.length === 0}>
@@ -275,9 +269,6 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
         </button>
       </div>
 
-      {activeModal === "tagihan" && <div className="iuran-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveModal(null); }}>
-        <section className="iuran-modal iuran-modal-full" role="dialog" aria-modal="true" aria-labelledby="iuran-tagihan-title">
-          <div className="iuran-modal-header"><h3 id="iuran-tagihan-title">Tagihan Iuran</h3><button type="button" className="iuran-modal-close" onClick={() => setActiveModal(null)} aria-label="Tutup">×</button></div>
       <section id="iuran-periods" className="iuran-content-panel iuran-periods-panel">
         <div className="iuran-content-heading"><h3>Periode / Jenis Iuran Terbit</h3><span>{periods.filter((p) => p.status === "published").length} Terbit</span></div>
 
@@ -313,60 +304,13 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           </div>
         )}
       </section>
-            {activePeriod && !showForm && activeModal === "tagihan" && (
-        <section className="period-detail">
-          <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
-          <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
-          {activePeriod.status === "draft" && canApprove && publishRoles.includes(role ?? "") && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
-          {activePeriod.status === "published" && canApprove && publishRoles.includes(role ?? "") && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
-        </section>
-      )}
-      <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>
-      </section>
-      </div>}
 
-      {activeModal === "jenis" && <div className="iuran-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { setActiveModal(null); setShowTypeCreate(false); setShowTypeList(false); } }}>
-        <section className="iuran-modal iuran-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="iuran-jenis-title">
-          <div className="iuran-modal-header"><h3 id="iuran-jenis-title">Jenis Iuran</h3><button type="button" className="iuran-modal-close" onClick={() => { setActiveModal(null); setShowTypeCreate(false); setShowTypeList(false); }} aria-label="Tutup">×</button></div>
-          {!showTypeCreate && !showTypeList && <div className="iuran-type-menu">
-            <button type="button" onClick={() => { setShowTypeCreate(true); setNewTypeForm({ kode: "", nama: "", tipe: "monthly", kategori_kas_id: categories[0]?.id ?? "", kantong_dana_id: cashAccounts[0]?.kantong_dana_id ?? "" }); }}><span className="iuran-menu-icon">＋</span><span><strong>Buat Jenis Iuran</strong><small>Tambahkan jenis iuran baru</small></span><span>›</span></button>
-            <button type="button" onClick={() => setShowTypeList(true)}><span className="iuran-menu-icon">≡</span><span><strong>Daftar &amp; Pengaturan</strong><small>Lihat dan ubah jenis iuran</small></span><span>›</span></button>
-          </div>}
-          {showTypeCreate && <form className="type-edit-form" onSubmit={async (event) => {
-            event.preventDefault();
-            if (!supabase || !canAdd || !["super_admin", "bendahara"].includes(role ?? "")) return;
-            if (!newTypeForm.kode.trim() || !newTypeForm.nama.trim() || !newTypeForm.kategori_kas_id || !newTypeForm.kantong_dana_id) { setError("Lengkapi seluruh data jenis iuran."); return; }
-            setSaving(true); setError(""); setNotice("");
-            try {
-              const { error: insertError } = await supabase.from("jenis_iuran").insert({ kode: newTypeForm.kode.trim().toUpperCase(), nama: newTypeForm.nama.trim(), tipe: newTypeForm.tipe, kategori_kas_id: newTypeForm.kategori_kas_id, kantong_dana_id: newTypeForm.kantong_dana_id, is_active: true });
-              if (insertError) setError(insertError.message || "Jenis iuran gagal dibuat.");
-              else { setNotice("Jenis iuran berhasil dibuat."); setShowTypeCreate(false); setActiveModal(null); await load(); }
-            } catch { setError("Koneksi terputus. Status penyimpanan belum dapat dipastikan."); }
-            finally { setSaving(false); }
-          }}>
-            <h4>Buat Jenis Iuran</h4><div className="form-grid">
-              <label>Kode<input value={newTypeForm.kode} onChange={(e) => setNewTypeForm({ ...newTypeForm, kode: e.target.value })} required /></label>
-              <label>Nama jenis<input value={newTypeForm.nama} onChange={(e) => setNewTypeForm({ ...newTypeForm, nama: e.target.value })} required /></label>
-              <label>Tipe<select value={newTypeForm.tipe} onChange={(e) => setNewTypeForm({ ...newTypeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label>
-              <label>Kategori kas<select value={newTypeForm.kategori_kas_id} onChange={(e) => setNewTypeForm({ ...newTypeForm, kategori_kas_id: e.target.value })} required><option value="">Pilih kategori kas</option>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label>
-              <label className="full-field">Kantong dana<select value={newTypeForm.kantong_dana_id} onChange={(e) => setNewTypeForm({ ...newTypeForm, kantong_dana_id: e.target.value })} required><option value="">Pilih kantong dana</option>{[...new Set(cashAccounts.map((account) => account.kantong_dana_id))].map((id) => <option key={id} value={id}>{id}</option>)}</select></label>
-            </div><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowTypeCreate(false)}>Kembali</button><button className="primary-button" type="submit" disabled={saving || !canAdd}>{saving ? "Menyimpan…" : "Simpan jenis iuran"}</button></div>
-          </form>}
-          {error && <p className="alert error" role="alert">{error}</p>}
-          {showTypeList && <div className="iuran-type-list-wrap">
-            <button type="button" className="text-button" onClick={() => { setShowTypeList(false); setEditingType(null); }}>‹ Kembali ke menu</button>
       <section id="iuran-types" className="period-detail dues-type-panel">
         <div className="dues-type-list">{types.map((item) => <div className="dues-type-row" key={item.id}><div><strong>{item.nama}</strong><small>{item.tipe === "monthly" ? "Bulanan" : "Insidental"} · {categoryName(item.kategori_kas_id)}</small></div><span className={item.is_active ? "type-active" : "type-inactive"}>{item.is_active ? "Aktif" : "Nonaktif"}</span>{canEdit && ["super_admin", "bendahara"].includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEditType(item)}>Ubah</button>}</div>)}</div>
         {editingType && <form className="type-edit-form" onSubmit={saveType}><h4>Ubah jenis iuran</h4><label>Nama jenis<input value={typeForm.nama} onChange={(e) => setTypeForm({ ...typeForm, nama: e.target.value })} required /></label><div className="form-grid"><label>Tipe<select value={typeForm.tipe} onChange={(e) => setTypeForm({ ...typeForm, tipe: e.target.value as "monthly" | "incidental" })}><option value="monthly">Bulanan</option><option value="incidental">Insidental</option></select></label><label>Kategori kas<select value={typeForm.kategori_kas_id} onChange={(e) => setTypeForm({ ...typeForm, kategori_kas_id: e.target.value })} required>{categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.nama}</option>)}</select></label></div><label className="type-active-toggle"><input type="checkbox" checked={typeForm.is_active} onChange={(e) => setTypeForm({ ...typeForm, is_active: e.target.checked })} /> Jenis iuran aktif</label><div className="form-actions"><button className="secondary-button" type="button" onClick={() => setEditingType(null)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button></div></form>}
       </section>
-          </div>}
-        </section>
-      </div>}
 
-      {activeModal === "periode" && showForm && (
-        <div className="iuran-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { setShowForm(false); setActiveModal(null); } }}>
-        <section className="iuran-modal iuran-modal-full" role="dialog" aria-modal="true" aria-labelledby="iuran-periode-title">
-        <div className="iuran-modal-header"><h3 id="iuran-periode-title">{selectedPeriod ? "Ubah Draf Periode" : "Buat Periode"}</h3><button type="button" className="iuran-modal-close" onClick={() => { setShowForm(false); setActiveModal(null); }} aria-label="Tutup">×</button></div>
+      {showForm && (
         <form className="family-form iuran-form" onSubmit={handleSave}>
           <div className="section-heading"><h3>{selectedPeriod ? "Ubah draf periode" : "Buat draf periode"}</h3><button className="text-button" type="button" onClick={() => setShowForm(false)}>Tutup</button></div>
           <div className="form-grid">
@@ -383,11 +327,17 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
           <div className="recipient-list">{filteredHouseholds.map((item) => <label key={item.id} className="recipient-row"><input type="checkbox" checked={selectedHouseholds.includes(item.id)} onChange={(e) => toggleHousehold(item.id, e.target.checked)} /><span><strong>{item.kepala_keluarga}</strong><small>Blok {item.blok} · No. {item.nomor_rumah}</small></span></label>)}</div>
           <div className="form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}>Batal</button><button className="primary-button" type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Simpan draf"}</button></div>
         </form>
-        </section>
-        </div>
       )}
 
-
+      {activePeriod && !showForm && (
+        <section className="period-detail">
+          <div className="section-heading"><div><p className="eyebrow">DETAIL PERIODE</p><h3>{activePeriod.nama_periode}</h3></div>{activePeriod.status === "draft" && canEdit && draftRoles.includes(role ?? "") && <button className="text-button" type="button" onClick={() => startEdit(activePeriod)}>Ubah draf</button>}</div>
+          <div className="period-facts"><div><span>Jenis</span><strong>{typeName(activePeriod.jenis_iuran_id)}</strong></div><div><span>Nominal</span><strong>{money(activePeriod.nominal)}</strong></div><div><span>Penerima dipilih</span><strong>{selectedHouseholds.length} keluarga</strong></div><div><span>Kategori kas</span><strong>{categoryName(types.find((item) => item.id === activePeriod.jenis_iuran_id)?.kategori_kas_id ?? "")}</strong></div></div>
+          {activePeriod.status === "draft" && canApprove && publishRoles.includes(role ?? "") && <button className="primary-button publish-button" type="button" disabled={saving || selectedHouseholds.length === 0} onClick={() => void publishPeriod(activePeriod)}>Terbitkan tagihan</button>}
+          {activePeriod.status === "published" && canApprove && publishRoles.includes(role ?? "") && <button className="secondary-button publish-button" type="button" disabled={saving} onClick={() => void closePeriod(activePeriod)}>Tutup periode</button>}
+        </section>
+      )}
+      <p className="small-note">Penerbitan tagihan dibatasi untuk Super Admin, Ketua RT, dan Bendahara. Setiap keluarga hanya memperoleh satu tagihan dalam satu periode. QRIS belum diaktifkan; pembayaran awal menggunakan tunai.</p>
     </section>
   );
 }
