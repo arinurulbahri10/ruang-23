@@ -270,15 +270,13 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
             <button className="family-form-close" type="button" onClick={() => setShowForm(false)}>Tutup</button>
           </div>
 
-          <div className="family-form-section">
-            <div className="family-form-section-title"><FamilyIcon name="user" /><h4>Identitas Keluarga</h4></div>
+          <div className="family-form-section family-form-section-compact">
             <label>Nama Kepala Keluarga <span className="required-mark">*</span>
               <div className="family-input-wrap"><FamilyIcon name="user" /><input value={form.kepala_keluarga} onChange={(event) => setForm({ ...form, kepala_keluarga: event.target.value })} placeholder="Masukkan nama kepala keluarga" required /></div>
             </label>
           </div>
 
-          <div className="family-form-section">
-            <div className="family-form-section-title"><FamilyIcon name="pin" /><h4>Lokasi Rumah</h4></div>
+          <div className="family-form-section family-form-section-compact">
             <div className="family-form-two-columns">
               <label>Blok <span className="required-mark">*</span>
                 <div className="family-input-wrap"><FamilyIcon name="list" /><input value={form.blok} onChange={(event) => setForm({ ...form, blok: event.target.value })} placeholder="Contoh: A" required /></div>
@@ -292,15 +290,18 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
             </label>
           </div>
 
-          <div className="family-form-section">
-            <div className="family-form-section-title"><FamilyIcon name="users" /><h4>Informasi Keluarga</h4></div>
-            <label>Jumlah Anggota Keluarga <span className="required-mark">*</span>
-              <div className="family-input-wrap"><FamilyIcon name="users" /><input type="number" min="1" step="1" value={form.jumlah_anggota} onChange={(event) => setForm({ ...form, jumlah_anggota: event.target.value })} required /></div>
-            </label>
+          <div className="family-form-section family-form-section-compact">
+            <div className="family-form-two-columns family-form-contact-grid">
+              <label>Jumlah Anggota <span className="required-mark">*</span>
+                <div className="family-input-wrap"><FamilyIcon name="users" /><input type="number" min="1" step="1" value={form.jumlah_anggota} onChange={(event) => setForm({ ...form, jumlah_anggota: event.target.value })} required /></div>
+              </label>
+              <label>WhatsApp (opsional)
+                <div className="family-input-wrap"><FamilyIcon name="phone" /><input type="tel" value={form.no_hp} onChange={(event) => setForm({ ...form, no_hp: event.target.value })} placeholder="08xxxxxxxxxx" /></div>
+              </label>
+            </div>
           </div>
 
-          <div className="family-form-section">
-            <div className="family-form-section-title"><FamilyIcon name="shield" /><h4>Status Keluarga</h4></div>
+          <div className="family-form-section family-form-section-compact">
             <div className="family-form-two-columns">
               <label>Status Hunian <span className="required-mark">*</span>
                 <div className="family-input-wrap"><FamilyIcon name="home" /><select value={form.status_hunian} onChange={(event) => setForm({ ...form, status_hunian: event.target.value as FamilyForm["status_hunian"] })}><option value="tetap">Tetap</option><option value="kontrak">Kontrak</option></select></div>
@@ -311,14 +312,6 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
             </div>
           </div>
 
-          <div className="family-form-section">
-            <div className="family-form-section-title"><FamilyIcon name="phone" /><h4>Kontak</h4></div>
-            <label>WhatsApp (opsional)
-              <div className="family-input-wrap"><FamilyIcon name="phone" /><input type="tel" value={form.no_hp} onChange={(event) => setForm({ ...form, no_hp: event.target.value })} placeholder="08xxxxxxxxxx" /></div>
-            </label>
-          </div>
-
-          <p className="family-form-note"><FamilyIcon name="info" /> <span>Tidak meminta NIK atau nomor KK. Duplikasi dicegah berdasarkan nama kepala keluarga, blok, dan nomor rumah.</span></p>
           <div className="form-actions family-form-actions"><button className="secondary-button" type="button" onClick={() => setShowForm(false)}><FamilyIcon name="close" /> Batal</button><button className="primary-button" type="submit" disabled={saving}><FamilyIcon name="save" /> {saving ? "Menyimpan…" : editingId ? "Simpan Perubahan" : "Simpan Keluarga"}</button></div>
         </form>
       )}
