@@ -35,7 +35,7 @@ export default function IuranPage({ userId, role }: { userId: string; role: stri
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editingType, setEditingType] = useState<string | null>(null);
-  const [contentView, setContentView] = useState<ContentView>("overview");
+  const [contentView, setContentView] = useState<ContentView>("tagihan");
   const [newTypeForm, setNewTypeForm] = useState({ kode: "", nama: "", tipe: "monthly" as "monthly" | "incidental", kategori_kas_id: "", kantong_dana_id: "" });
   const [typeForm, setTypeForm] = useState({ nama: "", tipe: "monthly" as "monthly" | "incidental", kategori_kas_id: "", is_active: true });
   const recipientRequest = useRef(0);
