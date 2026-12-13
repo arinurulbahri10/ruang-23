@@ -213,8 +213,9 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
       <div className="family-toolbar family-toolbar-redesign">
         <label className="family-search">
           <FamilyIcon name="search" />
-          <input aria-label="Cari keluarga" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, blok, nomor rumah…" />
+          <input aria-label="Cari keluarga" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, ID KK, blok, nomor rumah…" />
         </label>
+        <button className={showFilters ? "family-filter-button active" : "family-filter-button"} type="button" aria-label="Tampilkan filter" aria-expanded={showFilters} onClick={() => setShowFilters((value) => !value)}><FamilyIcon name="filter" /></button>
         {canAdd && canManageRole(role) && <button className="primary-button family-add-button" type="button" onClick={startCreate}><span aria-hidden="true">+</span> Tambah</button>}
       </div>
 
