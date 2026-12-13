@@ -323,7 +323,28 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
         </form>
       )}
 
-      {viewingFamily && <div className="family-detail-backdrop" role="presentation" onClick={() => setViewingFamily(null)}><section className="family-detail-sheet" role="dialog" aria-modal="true" aria-labelledby="family-detail-title" onClick={(event) => event.stopPropagation()}><div className="family-detail-heading"><h3 id="family-detail-title">Detail Data Warga</h3><button type="button" className="family-detail-close" aria-label="Tutup detail" onClick={() => setViewingFamily(null)}>×</button></div><strong className="family-detail-name">{viewingFamily.kepala_keluarga}</strong><dl><div><dt>ID KK</dt><dd>{viewingFamily.kode_kk}</dd></div><div><dt>Status hunian</dt><dd>{viewingFamily.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</dd></div><div><dt>Status pendataan</dt><dd>{viewingFamily.status_pendataan === "aktif" ? "Aktif" : viewingFamily.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</dd></div><div><dt>Jumlah anggota</dt><dd>{viewingFamily.jumlah_anggota} orang</dd></div><div><dt>Lokasi</dt><dd>Blok {viewingFamily.blok} · No. {viewingFamily.nomor_rumah}</dd></div><div><dt>Alamat</dt><dd>{viewingFamily.alamat || "Belum diisi"}</dd></div><div><dt>WhatsApp</dt><dd>{viewingFamily.no_hp || "Belum diisi"}</dd></div></dl><button type="button" className="primary-button family-detail-done" onClick={() => setViewingFamily(null)}>Tutup</button></section></div>}
+      {viewingFamily && <div className="family-detail-backdrop" role="presentation" onClick={() => setViewingFamily(null)}><section className="family-detail-sheet family-detail-modern" role="dialog" aria-modal="true" aria-labelledby="family-detail-title" onClick={(event) => event.stopPropagation()}>
+        <div className="family-detail-heading">
+          <div className="family-detail-heading-icon"><FamilyIcon name="users" /></div>
+          <div className="family-detail-heading-copy"><h3 id="family-detail-title">Detail Data Warga</h3><p>Informasi lengkap data keluarga.</p></div>
+          <button type="button" className="family-detail-close" aria-label="Tutup detail" onClick={() => setViewingFamily(null)}><FamilyIcon name="close" /></button>
+        </div>
+        <div className="family-detail-person">
+          <span className="family-detail-person-icon"><FamilyIcon name="user" /></span>
+          <strong>{viewingFamily.kepala_keluarga}</strong>
+          <span className={viewingFamily.status_pendataan === "aktif" ? "family-detail-badge active" : "family-detail-badge other"}><i />{viewingFamily.status_pendataan === "aktif" ? "Aktif" : viewingFamily.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span>
+        </div>
+        <dl className="family-detail-list">
+          <div><dt><FamilyIcon name="id-card" />ID KK</dt><dd>{viewingFamily.kode_kk}</dd></div>
+          <div><dt><FamilyIcon name="home" />Status Hunian</dt><dd><span className={viewingFamily.status_hunian === "tetap" ? "family-detail-value fixed" : "family-detail-value rent"}>{viewingFamily.status_hunian === "tetap" ? "Tetap" : "Kontrak"}</span></dd></div>
+          <div><dt><FamilyIcon name="shield" />Status Pendataan</dt><dd><span className={viewingFamily.status_pendataan === "aktif" ? "family-detail-value fixed" : "family-detail-value neutral"}>{viewingFamily.status_pendataan === "aktif" ? "Aktif" : viewingFamily.status_pendataan === "pindah" ? "Pindah" : "Nonaktif"}</span></dd></div>
+          <div><dt><FamilyIcon name="users" />Jumlah Anggota</dt><dd>{viewingFamily.jumlah_anggota} orang</dd></div>
+          <div><dt><FamilyIcon name="pin" />Lokasi</dt><dd>Blok {viewingFamily.blok} · No. {viewingFamily.nomor_rumah}</dd></div>
+          <div><dt><FamilyIcon name="map" />Alamat</dt><dd className="family-detail-address">{viewingFamily.alamat || "Belum diisi"}</dd></div>
+          <div><dt><FamilyIcon name="whatsapp" />WhatsApp</dt><dd className={!viewingFamily.no_hp ? "family-detail-muted" : ""}>{viewingFamily.no_hp || "Belum diisi"}</dd></div>
+        </dl>
+        <div className="family-detail-footer"><button type="button" className="primary-button family-detail-done" onClick={() => setViewingFamily(null)}><FamilyIcon name="close" />Tutup</button></div>
+      </section></div>}
 
       <div className="family-list family-list-redesign">
         <div className="list-heading family-list-heading">
@@ -358,7 +379,7 @@ export default function KeluargaPage({ userId, role, onBack }: { userId: string;
 }
 
 
-function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" | "pin" | "edit" | "trash" | "eye" | "user" | "shield" | "phone" | "info" | "close" | "save" }) {
+function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "minus" | "search" | "list" | "filter" | "pin" | "edit" | "trash" | "eye" | "user" | "shield" | "phone" | "info" | "close" | "save" | "id-card" | "map" | "whatsapp" }) {
   const props = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (name === "users") return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
   if (name === "home" || name === "house") return <svg {...props}><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9" />{name === "home" && <path d="M9 20v-6h6v6" />}</svg>;
@@ -376,5 +397,8 @@ function FamilyIcon({ name }: { name: "users" | "home" | "house" | "move" | "min
   if (name === "info") return <svg {...props}><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>;
   if (name === "close") return <svg {...props}><path d="m6 6 12 12M18 6 6 18"/></svg>;
   if (name === "save") return <svg {...props}><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>;
+  if (name === "id-card") return <svg {...props}><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16c.7-1.7 4.3-1.7 5 0M13 10h5M13 14h5"/></svg>;
+  if (name === "map") return <svg {...props}><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>;
+  if (name === "whatsapp") return <svg {...props}><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 8.2c.4 3 2.5 5.1 5.5 6l1.2-1.3 2 .9c-.2 1.5-1.2 2.2-2.5 2.1-3.8-.5-7.2-3.8-7.6-7.5C6.5 7.2 7.2 6.2 8.7 6l.9 2-1.6.2Z"/></svg>;
   return <svg {...props}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r=".8" /><circle cx="3.5" cy="12" r=".8" /><circle cx="3.5" cy="18" r=".8" /></svg>;
 }
