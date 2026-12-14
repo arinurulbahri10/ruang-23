@@ -2606,3 +2606,48 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
     padding-top:12px;
   }
 }
+
+
+/* Payment page heading — scoped to preserve other modules and card layouts. */
+.payment-redesign .payment-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+.payment-redesign .payment-title-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: #fff;
+  background: #2563eb;
+}
+.payment-redesign .payment-title-icon svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+.payment-redesign .payment-title-copy { min-width: 0; }
+.payment-redesign .payment-title-copy h2 {
+  margin: 0 0 2px;
+  color: #0f172a;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.payment-redesign .payment-title-copy p {
+  margin: 0;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.35;
+}
+@media (max-width: 520px) {
+  .payment-redesign .payment-title-copy h2 { font-size: 21px; }
+  .payment-redesign .payment-title-copy p { font-size: 9px; }
+}
+:root[data-theme="dark"] .payment-redesign .payment-title-copy h2 { color: #f1f5f9; }
+:root[data-theme="dark"] .payment-redesign .payment-title-copy p { color: #94a3b8; }
