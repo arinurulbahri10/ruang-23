@@ -742,3 +742,13 @@ table th, table td { border-color: var(--r23-border); }
   .app-shell-with-mobile-nav > .app-shared-header { margin-top: -20px; }
   .app-shell-with-mobile-nav { padding-top: 20px; }
 }
+
+/* Final shared summary-card sizing — fixed height on all three modules and all breakpoints. */
+.family-redesign .family-summary-redesign > div,
+.iuran-page-redesign .iuran-summary > div,
+.payment-redesign .payment-summary > .payment-summary-card {
+  box-sizing: border-box;
+  height: 78px;
+  min-height: 78px;
+  max-height: 78px;
+}
