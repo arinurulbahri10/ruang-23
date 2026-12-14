@@ -2737,3 +2737,13 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
     font-size:10px;
   }
 }
+
+/* RUANG 23 — unify summary card height across Data Keluarga, Iuran, and Pembayaran. */
+.family-summary > div,
+.iuran-page-redesign .iuran-summary > div,
+.payment-redesign .payment-summary > .payment-summary-card {
+  box-sizing: border-box;
+  min-height: 78px;
+  align-content: center;
+  justify-content: center;
+}
