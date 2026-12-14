@@ -156,7 +156,7 @@ export default function PembayaranPage({ userId, role, onBack }: { userId: strin
         </div>
         <div className="payment-title-copy">
           <h2>Pembayaran</h2>
-          <p>Kelola pembayaran dan pantau riwayat transaksi iuran warga.</p>
+          <p>Catat dan pantau pembayaran iuran warga.</p>
         </div>
       </div>
       <div className="family-summary payment-summary">
