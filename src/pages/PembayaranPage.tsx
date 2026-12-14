@@ -198,7 +198,7 @@ export default function PembayaranPage({ userId, role, onBack }: { userId: strin
               <label className="full-field"><span className="payment-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/></svg>Akun kas</span><select value={selectedAccount?.id ?? ""} disabled required><option value="">{selectedAccount ? "Kas Tunai" : (selected ? "Akun kas tunai belum tersedia" : "Pilih tagihan terlebih dahulu")}</option></select></label>
               <label className="full-field"><span className="payment-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Catatan (opsional)</span><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan tambahan" /></label>
             </div>
-            <div className="form-actions"><button className="primary-button" type="submit" disabled={saving || !selected || !selectedAccount}>{saving ? "Menyimpan…" : "Simpan pembayaran"}</button></div>
+            <div className="form-actions"><button className="primary-button payment-save-button" type="submit" disabled={saving || !selected || !selectedAccount}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg><span>{saving ? "Menyimpan…" : "Simpan pembayaran"}</span></button></div>
           </form>
         )}
       </section>
