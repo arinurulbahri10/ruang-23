@@ -201,7 +201,6 @@ export default function PembayaranPage({ userId, role, onBack }: { userId: strin
             <div className="form-actions"><button className="primary-button" type="submit" disabled={saving || !selected || !selectedAccount}>{saving ? "Menyimpan…" : "Simpan pembayaran"}</button></div>
           </form>
         )}
-        <p className="small-note">Pembayaran hanya menggunakan tunai pada tahap awal. QRIS belum diaktifkan. Nominal tidak boleh melebihi sisa tagihan.</p>
       </section>
 
       <section className="payment-history">
