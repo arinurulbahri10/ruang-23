@@ -3014,3 +3014,97 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
     min-height:42px;
   }
 }
+
+
+/* RUANG 23 — iPhone payment form: prevent native date overflow and use a balanced compact grid. */
+@media(max-width:520px) {
+  .payment-redesign .payment-form {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:9px;
+    row-gap:10px;
+  }
+  .payment-redesign .payment-form > .payment-field {
+    grid-column:1;
+    min-width:0;
+  }
+  .payment-redesign .payment-form > .payment-search-wrap {
+    grid-column:2;
+    align-self:end;
+    width:100%;
+    min-width:0;
+    min-height:42px;
+    margin:0;
+  }
+  .payment-redesign .payment-form > .payment-selected,
+  .payment-redesign .payment-form > .form-grid,
+  .payment-redesign .payment-form > .form-actions {
+    grid-column:1 / -1;
+    min-width:0;
+  }
+  .payment-redesign .payment-form .form-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:9px;
+    row-gap:10px;
+    min-width:0;
+  }
+  .payment-redesign .payment-form .form-grid > label {
+    min-width:0;
+    width:100%;
+  }
+  .payment-redesign .payment-form .form-grid input,
+  .payment-redesign .payment-form .form-grid select {
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    height:42px;
+    min-height:42px;
+    padding:0 6px;
+    font-size:11px;
+  }
+  .payment-redesign .payment-form .form-grid input[type="date"] {
+    -webkit-appearance:none;
+    appearance:none;
+    min-width:0;
+    width:100%;
+    max-width:100%;
+    padding:0 4px;
+    text-align:center;
+    font-size:10px;
+  }
+  .payment-redesign .payment-form .form-grid .full-field {
+    grid-column:auto;
+  }
+  .payment-redesign .payment-form .payment-field select {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    padding:0 7px;
+    font-size:11px;
+  }
+  .payment-redesign .payment-search-wrap .recipient-search {
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:10px;
+  }
+}
+@media(max-width:360px) {
+  .payment-redesign .payment-form,
+  .payment-redesign .payment-form .form-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .payment-redesign .payment-form > .payment-field,
+  .payment-redesign .payment-form > .payment-search-wrap,
+  .payment-redesign .payment-form > .payment-selected,
+  .payment-redesign .payment-form > .form-grid,
+  .payment-redesign .payment-form > .form-actions,
+  .payment-redesign .payment-form .form-grid > .full-field {
+    grid-column:1;
+  }
+  .payment-redesign .payment-form > .payment-search-wrap {
+    align-self:auto;
+  }
+}
