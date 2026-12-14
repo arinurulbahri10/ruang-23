@@ -2659,3 +2659,81 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
 }
 :root[data-theme="dark"] .payment-redesign .payment-title-copy h2 { color: #f1f5f9; }
 :root[data-theme="dark"] .payment-redesign .payment-title-copy p { color: #94a3b8; }
+
+
+/* RUANG 23 — compact three-column payment summary cards for mobile and desktop. */
+.payment-redesign .payment-summary {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.payment-redesign .payment-summary > .payment-summary-card {
+  display:grid;
+  align-content:start;
+  justify-items:start;
+  gap:4px;
+  min-width:0;
+  min-height:0;
+  padding:11px 10px;
+  border:1px solid #dbeafe;
+  border-radius:14px;
+  background:#eff6ff;
+}
+.payment-redesign .payment-summary-card .payment-summary-icon {
+  display:block;
+  width:19px;
+  height:19px;
+  margin:0 0 3px;
+  fill:none;
+  stroke:#2563eb;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.payment-redesign .payment-summary-card strong {
+  min-width:0;
+  color:#172554;
+  font-size:clamp(17px,5vw,21px);
+  font-weight:750;
+  line-height:1.15;
+  letter-spacing:-.04em;
+  overflow-wrap:anywhere;
+}
+.payment-redesign .payment-summary-card span {
+  color:#64748b;
+  font-size:10px;
+  line-height:1.35;
+}
+.payment-redesign .payment-summary-arrears {
+  border-color:#bbf7d0 !important;
+  background:#ecfdf5 !important;
+}
+.payment-redesign .payment-summary-arrears .payment-summary-icon {
+  stroke:#059669;
+}
+.payment-redesign .payment-summary-transactions {
+  border-color:#fde68a !important;
+  background:#fffbeb !important;
+}
+.payment-redesign .payment-summary-transactions .payment-summary-icon {
+  stroke:#d97706;
+}
+@media(max-width:520px) {
+  .payment-redesign .payment-summary {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+  }
+  .payment-redesign .payment-summary > .payment-summary-card {
+    padding:10px 9px;
+    border-radius:14px;
+  }
+  .payment-redesign .payment-summary-card .payment-summary-icon {
+    width:18px;
+    height:18px;
+  }
+  .payment-redesign .payment-summary-card strong {
+    font-size:clamp(16px,4.8vw,20px);
+  }
+  .payment-redesign .payment-summary-card span {
+    font-size:10px;
+  }
+}
