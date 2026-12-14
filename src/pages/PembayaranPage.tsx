@@ -180,17 +180,23 @@ export default function PembayaranPage({ userId, role, onBack }: { userId: strin
       {notice && <p className="alert success" role="status">{notice}</p>}
 
       <section className="period-detail payment-panel">
-        <div className="section-heading"><div><p className="eyebrow">PENCATATAN</p><h3>Catat pembayaran tunai</h3></div><span className="small-note">Bendahara / Ketua RT / Super Admin</span></div>
+        <div className="payment-form-heading">
+          <div className="payment-form-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 8h10M7 12h6M7 16h4"/></svg>
+            <h3>Catat Pembayaran Iuran</h3>
+          </div>
+          <span className="small-note">Bendahara / Ketua RT / Super Admin</span>
+        </div>
         {!canAdd || !canRecordRole(role) ? <p className="muted">Akun Anda hanya dapat melihat riwayat pembayaran. Pencatatan dilakukan oleh Bendahara, Ketua RT, atau Super Admin.</p> : (
           <form className="payment-form" onSubmit={submitPayment}>
-            <label className="payment-field">Pilih tagihan<select value={selectedBill} onChange={(e) => { setSelectedBill(e.target.value); setAmount(""); }} required><option value="">Pilih tagihan warga</option>{filteredBills.map((bill) => { const family = familyMap.get(bill.keluarga_id); const period = periodMap.get(bill.periode_iuran_id); return <option key={bill.tagihan_iuran_id} value={bill.tagihan_iuran_id}>{family?.kepala_keluarga ?? "Keluarga"} · {period?.nama_periode ?? "Periode"} · Sisa {money(Number(bill.sisa_tagihan))}</option>; })}</select></label>
-            <input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Saring nama, blok, nomor rumah, periode…" aria-label="Cari tagihan" />
+            <label className="payment-field"><span className="payment-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg>Pilih tagihan</span><select value={selectedBill} onChange={(e) => { setSelectedBill(e.target.value); setAmount(""); }} required><option value="">Pilih tagihan warga</option>{filteredBills.map((bill) => { const family = familyMap.get(bill.keluarga_id); const period = periodMap.get(bill.periode_iuran_id); return <option key={bill.tagihan_iuran_id} value={bill.tagihan_iuran_id}>{family?.kepala_keluarga ?? "Keluarga"} · {period?.nama_periode ?? "Periode"} · Sisa {money(Number(bill.sisa_tagihan))}</option>; })}</select></label>
+            <label className="payment-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input className="recipient-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Saring nama, blok, nomor rumah, periode…" aria-label="Cari tagihan" /></label>
             {selected && <div className="payment-selected"><strong>{selectedFamily?.kepala_keluarga ?? "Keluarga"}</strong><span>Blok {selectedFamily?.blok ?? "-"} · No. {selectedFamily?.nomor_rumah ?? "-"}</span><span>{selectedPeriod?.nama_periode ?? "Periode"} · {selectedPeriod?.jenis_iuran?.nama ?? "Iuran"}</span><div><small>Tagihan awal</small><b>{money(Number(selected.nominal_awal))}</b><small>Sudah dibayar</small><b>{money(Number(selected.total_dibayar))}</b><small>Sisa tagihan</small><b className="payment-remaining">{money(Number(selected.sisa_tagihan))}</b></div></div>}
             <div className="form-grid">
-              <label>Tanggal pembayaran<input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} required /></label>
-              <label>Nominal diterima (Rp)<input type="number" min="1" max={selected ? Number(selected.sisa_tagihan) : undefined} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Masukkan nominal" required /></label>
-              <label className="full-field">Akun kas<select value={selectedAccount?.id ?? ""} disabled required><option value="">{selectedAccount ? "Kas Tunai" : (selected ? "Akun kas tunai belum tersedia" : "Pilih tagihan terlebih dahulu")}</option></select></label>
-              <label className="full-field">Catatan (opsional)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan tambahan" /></label>
+              <label><span className="payment-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Tanggal pembayaran</span><input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} required /></label>
+              <label><span className="payment-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Nominal diterima (Rp)</span><input type="number" min="1" max={selected ? Number(selected.sisa_tagihan) : undefined} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Masukkan nominal" required /></label>
+              <label className="full-field"><span className="payment-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/></svg>Akun kas</span><select value={selectedAccount?.id ?? ""} disabled required><option value="">{selectedAccount ? "Kas Tunai" : (selected ? "Akun kas tunai belum tersedia" : "Pilih tagihan terlebih dahulu")}</option></select></label>
+              <label className="full-field"><span className="payment-field-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Catatan (opsional)</span><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan tambahan" /></label>
             </div>
             <div className="form-actions"><button className="primary-button" type="submit" disabled={saving || !selected || !selectedAccount}>{saving ? "Menyimpan…" : "Simpan pembayaran"}</button></div>
           </form>
