@@ -2747,3 +2747,157 @@ footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
   align-content: center;
   justify-content: center;
 }
+
+
+/* RUANG 23 — Payment form follows the Iuran submenu heading and field visual system. */
+.payment-redesign .payment-panel {
+  box-sizing:border-box;
+  margin-top:16px;
+  padding:15px;
+  border:1px solid #dbe3ef;
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 3px 12px rgb(15 23 42 / 3%);
+}
+.payment-redesign .payment-form-heading {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:4px;
+  min-height:54px;
+  margin:0 0 12px;
+  padding:0 0 9px;
+  border-bottom:1px solid #e2e8f0;
+}
+.payment-redesign .payment-form-title {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.payment-redesign .payment-form-title > svg,
+.payment-redesign .payment-field-label > svg,
+.payment-redesign .payment-search-wrap > svg {
+  display:block;
+  width:20px;
+  height:20px;
+  flex:0 0 20px;
+  fill:none;
+  stroke:#2563eb;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.payment-redesign .payment-form-title h3 {
+  margin:0;
+  color:#172554;
+  font-size:15px;
+  font-weight:750;
+  line-height:1.3;
+  letter-spacing:-.025em;
+}
+.payment-redesign .payment-form-heading .small-note {
+  margin:0 0 0 28px;
+  color:#64748b;
+  font-size:10px;
+  line-height:1.35;
+}
+.payment-redesign .payment-form {
+  gap:10px;
+}
+.payment-redesign .payment-field,
+.payment-redesign .form-grid > label {
+  display:grid;
+  gap:5px;
+  color:#334155;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.35;
+}
+.payment-redesign .payment-field-label {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:20px;
+  color:#334155;
+  font-size:11px;
+  font-weight:700;
+}
+.payment-redesign .payment-field-label > svg,
+.payment-redesign .payment-search-wrap > svg {
+  width:17px;
+  height:17px;
+  flex-basis:17px;
+}
+.payment-redesign .payment-field select,
+.payment-redesign .form-grid input,
+.payment-redesign .form-grid select {
+  box-sizing:border-box;
+  width:100%;
+  min-height:42px;
+  padding:0 10px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  background:#fff;
+  color:#0f172a;
+  font-size:12px;
+}
+.payment-redesign .payment-search-wrap {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:42px;
+  padding:0 10px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  background:#fff;
+  color:#64748b;
+}
+.payment-redesign .payment-search-wrap .recipient-search {
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  margin:0;
+  padding:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  box-shadow:none;
+  color:#0f172a;
+  font-size:11px;
+}
+.payment-redesign .payment-search-wrap:focus-within,
+.payment-redesign .payment-field select:focus,
+.payment-redesign .form-grid input:focus,
+.payment-redesign .form-grid select:focus {
+  border-color:#60a5fa;
+  outline:0;
+  box-shadow:0 0 0 3px rgb(37 99 235 / 10%);
+}
+.payment-redesign .form-grid {
+  gap:10px;
+}
+.payment-redesign .payment-selected {
+  gap:4px;
+  padding:11px;
+  border-color:#dbeafe;
+  border-radius:12px;
+  background:#f8fbff;
+}
+.payment-redesign .payment-selected > div {
+  gap:5px 10px;
+  margin-top:6px;
+  padding-top:8px;
+}
+.payment-redesign .form-actions {
+  margin-top:4px;
+}
+@media(max-width:520px) {
+  .payment-redesign .payment-panel { padding:13px; border-radius:15px; }
+  .payment-redesign .payment-form-title h3 { font-size:14px; }
+  .payment-redesign .payment-form-title > svg { width:20px; height:20px; flex-basis:20px; }
+  .payment-redesign .payment-field select,
+  .payment-redesign .form-grid input,
+  .payment-redesign .form-grid select { min-height:42px; font-size:12px; }
+}
