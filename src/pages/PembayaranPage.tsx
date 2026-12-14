@@ -145,11 +145,19 @@ export default function PembayaranPage({ userId, role, onBack, onSignOut }: { us
   if (permissionLoading || !canView) return <section className="page-section"><div className="page-heading"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><h2>Pembayaran</h2></div><p className={permissionLoading ? "muted" : "alert error"} role={permissionLoading ? "status" : "alert"}>{permissionLoading ? "Memeriksa hak akses…" : "Anda belum memiliki izin melihat modul Pembayaran."}</p></section>;
 
   return (
-    <section className="page-section">
-      <div className="page-heading">
-        <div className="family-page-actions"><button className="back-button" type="button" onClick={onBack}>← Beranda</button><button className="text-button" type="button" onClick={onSignOut}>Keluar</button></div>
-        <p className="eyebrow">TRANSAKSI KEUANGAN</p><h2>Pembayaran</h2>
-        <p className="muted">Catat pembayaran tunai, termasuk pembayaran sebagian, dan pantau sisa tagihan.</p>
+    <section className="page-section payment-redesign master-page-layout">
+      <div className="payment-titlebar master-page-heading">
+        <div className="payment-title-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="6" width="18" height="15" rx="2" />
+            <path d="M3 10h18M7 6V4a1 1 0 0 1 1-1h11" />
+            <path d="M16 15h2" />
+          </svg>
+        </div>
+        <div className="payment-title-copy">
+          <h2>Pembayaran</h2>
+          <p>Kelola pembayaran dan pantau riwayat transaksi iuran warga.</p>
+        </div>
       </div>
       <div className="family-summary payment-summary">
         <div><strong>{bills.length}</strong><span>Tagihan tersisa</span></div>
