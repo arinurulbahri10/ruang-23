@@ -160,9 +160,21 @@ export default function PembayaranPage({ userId, role, onBack }: { userId: strin
         </div>
       </div>
       <div className="family-summary payment-summary">
-        <div><strong>{bills.length}</strong><span>Tagihan tersisa</span></div>
-        <div><strong>{money(bills.reduce((sum, item) => sum + Number(item.sisa_tagihan), 0))}</strong><span>Total tunggakan</span></div>
-        <div><strong>{payments.length}</strong><span>Transaksi terbaru</span></div>
+        <div className="payment-summary-card payment-summary-bills">
+          <svg className="payment-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>
+          <strong>{bills.length}</strong>
+          <span>Tagihan tersisa</span>
+        </div>
+        <div className="payment-summary-card payment-summary-arrears">
+          <svg className="payment-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3z" /><path d="M3 7V5a2 2 0 0 1 2-2h14M3 11h18M16 15h2" /></svg>
+          <strong>{money(bills.reduce((sum, item) => sum + Number(item.sisa_tagihan), 0))}</strong>
+          <span>Total tunggakan</span>
+        </div>
+        <div className="payment-summary-card payment-summary-transactions">
+          <svg className="payment-summary-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>
+          <strong>{payments.length}</strong>
+          <span>Transaksi terbaru</span>
+        </div>
       </div>
       {!permissionLoading && !canView && <p className="alert error" role="alert">Anda belum memiliki izin melihat modul Pembayaran.</p>}{error && <p className="alert error" role="alert">{error}</p>}
       {notice && <p className="alert success" role="status">{notice}</p>}
